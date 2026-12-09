@@ -371,6 +371,16 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .mood:active { transform: translateY(3px); } .mood.cur { outline: 2px solid #ffe2bd; }
 .mood .me2 { font-size: 32px; } .mood b { font: 600 19px 'Cormorant Garamond', serif; } .mood small { font-size: 12px; opacity: .7; line-height: 1.3; }
 .mood:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.spark .sq { font: 600 22px/1.25 'Cormorant Garamond', serif; text-align: center; margin: 4px 0; }
+.sa { padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; text-align: left; }
+.sa small { display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; margin-bottom: 2px; }
+.sa.me { background: rgba(255,143,184,.18); box-shadow: inset 0 0 0 1px rgba(255,143,184,.35); } .sa.them { background: rgba(170,140,255,.18); box-shadow: inset 0 0 0 1px rgba(170,140,255,.35); }
+.streak.risk { background: linear-gradient(180deg, #ffd1a8, #ff8f6b); color: #3a1208; animation: pulse 1.6s ease-in-out infinite; }
+.ttlrow { display: grid; grid-template-columns: 1fr 48px; gap: 8px; margin-top: 8px; }
+.ttlrow .lie { border: 0; border-radius: 14px; font-size: 22px; cursor: pointer; background: rgba(255,255,255,.08); opacity: .55; }
+.ttlrow .lie.on { opacity: 1; background: linear-gradient(180deg, #ffe2bd, #ffb98f); box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+.wyr .opt.liar { outline: 3px solid #ff8f6b; } .wyr .opt.wrong { opacity: .55; text-decoration: line-through; }
+.emo { display: block; font-size: 38px; line-height: 1.2; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 </style>
 </head>
@@ -463,6 +473,12 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 
     <div style="margin-top:14px"><button class="btn drop" id="dropBtn">Drop now 💥</button></div>
     <p class="center" id="outChip" hidden style="margin-top:10px"><button class="chip" id="outChipBtn" style="border:0;cursor:pointer"><i class="dot"></i><span id="outChipTxt">Ringing…</span></button></p>
+
+    <div class="glass stack spark" id="sparkCard" style="margin-top:8px" hidden>
+      <div class="row2"><span class="chip" style="margin:0"><i class="dot"></i>Today's spark ✨</span><span class="streak" id="coupleStreak">🔥 0 days</span></div>
+      <p class="sq" id="sparkQ"></p>
+      <div id="sparkBody"></div>
+    </div>
 
     <div class="glass stack center" style="margin-top:8px">
       <div class="row2"><span>Your love points 💞</span><span class="streak" id="streakHome" hidden>🔥 0</span></div>
@@ -880,6 +896,7 @@ $('mute').addEventListener('click', () => { soundOn = !soundOn; store.set('sound
 
 // ======================= SERVER =======================
 let token = store.get('token', null), state = null;
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 async function api(path, body) {
   try {
     const r = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-token': token || '' }, body: body ? JSON.stringify(body) : undefined });
@@ -904,7 +921,7 @@ async function route() {
   if (joinCode) document.getElementById('manifest').href = '/manifest.webmanifest?start=/join/' + joinCode;
   if (ios && !standalone && store.get('skipInstall', '0') !== '1') return view('vInstall');
   if (token) {
-    const s = await api('/state');
+    const s = await api('/state?day=' + today());
     if (s.status === 401) { token = null; store.set('token', null); }
     else if (s.ok && !(joinCode && !s.partner)) { if (joinCode) history.replaceState(null, '', '/'); return render(s); }
     else if (state) return;   // offline: keep what we have
@@ -985,6 +1002,7 @@ function render(s) {
   } else { $('ruleStatus').hidden = true; $('setBtn').textContent = 'Set it 😏'; }
   drawPoints(s); notifyUI(); extrasUI(); tick(); drawGame(); callerSync(s);
   $('playBtn').textContent = gamesHot(s) ? 'Games 🎮 · your move!' : 'Games 🎮';
+  drawSpark(s);
 }
 const overlayBusy = () => $('over').classList.contains('show') && ['scIncoming', 'scCalling', 'scSession', 'scDone'].some(id => !$(id).hidden);
 function tick() {
@@ -1163,7 +1181,7 @@ function finish(fromServer, serverMins) {
   $('statMin').textContent = mins; $('statPts').textContent = state ? state.points.me : 0;
   $('doneMsg').textContent = `${mins} minute${mins > 1 ? 's' : ''} where nothing mattered except ${active.from}.`;
   show('scDone'); petals(26); playMain('end');
-  if (!fromServer) api('/done', { mins, whose: sess.caller ? 'them' : 'me' });
+  if (!fromServer) api('/done', { mins, whose: sess.caller ? 'them' : 'me', day: today() });
   const k = 'tally-' + new Date().toLocaleDateString(); store.set(k, +store.get(k, 0) + 1);
   $('tally').textContent = store.get('tally-' + new Date().toLocaleDateString(), 0); sess = null;
 }
@@ -1292,7 +1310,7 @@ function drawGame(force) {
 setInterval(() => { if ((gameFrom || walletOpen) && !document.hidden) route().then(() => { drawGame(); if (walletOpen) drawWallet(); }); }, 3000);
 
 // ======================= POINTS, WALLET & REWARDS =======================
-let shownPts = null, walletOpen = false;
+let shownPts = null, walletOpen = false, redeeming = false;
 function goal(s) {
   const next = s.rewards.find(([c]) => c > s.points.me) || s.rewards[s.rewards.length - 1];
   const prev = [...s.rewards].reverse().find(([c]) => c <= s.points.me);
@@ -1302,6 +1320,10 @@ function goal(s) {
 }
 function drawPoints(s) {
   const from = shownPts == null ? s.points.me : shownPts; shownPts = s.points.me;
+  if (from > s.points.me && !redeeming) {   // you lost points: say why
+    const why = (s.ledger.find(x => x.n < 0) || {}).why; play('nope', .7); haptic([80, 40, 80]);
+    floater(`−${from - s.points.me} 💔`, $('walletPill')); if (why) toast(`−${from - s.points.me} love points: ${why}`);
+  }
   countUp($('ptsMe'), from, s.points.me, from < s.points.me);
   $('walletPill').hidden = false; $('pillNum').textContent = s.points.me;
   if (from !== s.points.me) { $('walletPill').classList.remove('bump'); void $('walletPill').offsetWidth; $('walletPill').classList.add('bump'); }
@@ -1378,6 +1400,32 @@ function drawVouchers(s) {
   $('vouchers').innerHTML = s.redeemed.map(v => ticketHTML(v, true)).join('');
   $('vouchers').querySelectorAll('.ticket').forEach((el, i) => el.onclick = () => { play('tap'); openVoucher(s.redeemed[i]); });
 }
+// ======================= DAILY SPARK + COUPLE STREAK =======================
+let sparkKey = '';
+function drawSpark(s) {
+  const G = s.games || {}, S = G.spark, K = G.streak || { n: 0 }; if (!S) { $('sparkCard').hidden = true; return; }
+  $('sparkCard').hidden = false;
+  $('coupleStreak').textContent = K.n ? `🔥 ${K.n} day${K.n > 1 ? 's' : ''}${K.atRisk && !K.today ? ' · keep it alive!' : ''}` : '🔥 start a streak';
+  $('coupleStreak').classList.toggle('risk', !!(K.atRisk && !K.today));
+  const key = JSON.stringify(S); if (key === sparkKey && $('sparkBody').innerHTML) return;
+  const wasWaiting = sparkKey && JSON.parse(sparkKey).mine && !JSON.parse(sparkKey).theirs; sparkKey = key;
+  if (document.activeElement && document.activeElement.id === 'sparkIn') return;   // don't wipe your typing
+  const them = esc(s.partner.name);
+  $('sparkQ').textContent = S.q;
+  if (!S.mine) {
+    $('sparkBody').innerHTML = `<textarea class="field" id="sparkIn" rows="2" maxlength="300" placeholder="Your answer… ${S.theirsIn ? `(${them} has answered 👀)` : ''}"></textarea>
+      <button class="btn wide" id="sparkGo">Send my answer ✨</button>
+      <p class="muted small center">Answer together every day to grow your streak. Longer streaks pay more.</p>`;
+    $('sparkGo').onclick = async () => { const t = $('sparkIn').value.trim(); if (!t) return $('sparkIn').focus(); audio(); play('lock');
+      await api('/g/spark/answer', { text: t, day: today() }); sparkKey = ''; await route(); };
+  } else if (!S.theirs) $('sparkBody').innerHTML = `<div class="sa me"><small>You</small>${esc(S.mine)}</div><p class="muted small center">Waiting for ${them}… their answer appears once they're in 🤫</p>`;
+  else {
+    $('sparkBody').innerHTML = `<div class="sa me"><small>You</small>${esc(S.mine)}</div><div class="sa them"><small>${them}</small>${esc(S.theirs)}</div>
+      <p class="center" style="color:var(--gold)">+${S.bonus || 5} each ✨ See you tomorrow</p>`;
+    if (wasWaiting) { play('win'); confetti(70); }
+  }
+}
+
 // ======================= GAMES HUB =======================
 let tdPicking = false, hubOpen = false, playing = null, hubFrom = null, playKey = '', wsDrag = false, wsPending = false, wsTap = null, prevG = {};
 const GAMES = [
@@ -1385,7 +1433,10 @@ const GAMES = [
   { k: 'c4', e: '💗', t: 'Four Hearts', d: 'Drop hearts. Four in a row wins' },
   { k: 'wyr', e: '🤔', t: 'Would You Rather', d: 'Pick, then see if you match' },
   { k: 'td', e: '🔥', t: 'Truth or Dare', d: 'Flirty and phone-friendly. Take turns' },
-  { k: 'quiz', e: '🔮', t: 'How Well Do You Know Me', d: 'Guess their answers' }
+  { k: 'quiz', e: '🔮', t: 'How Well Do You Know Me', d: 'Guess their answers' },
+  { k: 'mlt', e: '👉', t: "Who's More Likely To", d: 'Point at one of you. Agree to win' },
+  { k: 'nhie', e: '🙈', t: 'Never Have I Ever', d: 'Confess and it costs you… unless you both have' },
+  { k: 'ttl', e: '🤥', t: 'Two Truths & a Lie', d: 'Catch the lie or get fooled' }
 ];
 function badge(k, s) {
   const G = (s && s.games) || {}, them = s.partner.name;
@@ -1396,6 +1447,11 @@ function badge(k, s) {
     if (T.status === 'choose') return T.turn === 'me' ? ['Your turn!', true] : [`${them} is choosing`];
     if (T.status === 'doing') return T.turn === 'me' ? ['Do it! 🔥', true] : ['Judge them!', true];
     return ['Next turn']; }
+  if (k === 'mlt' || k === 'nhie') { const Q = G[k]; return !Q ? ['Start'] : Q.both ? ['Next one'] : Q.mine == null ? ['Your turn!', true] : [`Waiting for ${them}`]; }
+  if (k === 'ttl') { const Q = G.ttl; if (!Q) return ['Start'];
+    if (Q.status === 'write') return Q.role === 'writer' ? ['Write yours!', true] : [`${them} is writing`];
+    if (Q.status === 'guess') return Q.role === 'guesser' ? ['Spot the lie!', true] : [`${them} is guessing`];
+    return ['Next round']; }
   if (k === 'quiz') { const R = s.round; return R && R.status === 'answer' && !R.mine ? ['Your turn!', true] : R && R.status === 'judge' && R.role === 'subject' ? ['Judge it!', true] : ['Play']; }
   return [''];
 }
@@ -1407,7 +1463,7 @@ function drawHub() {
     return `<button class="glass gcard" data-k="${g.k}"><span class="ge">${g.e}</span><span><b>${g.t}</b><small>${g.d}</small></span><span class="gb${hot ? ' hot' : ''}">${esc(b)}</span></button>`; }).join('');
   $('hubList').querySelectorAll('[data-k]').forEach(el => el.onclick = () => { audio(); el.dataset.k === 'quiz' ? (hubOpen = false, openGame('hub')) : openPlay(el.dataset.k); });
 }
-const START = { ws: '/g/ws/new', c4: '/g/c4/new', wyr: '/g/wyr/next', td: '/g/td/start' };
+const START = { ws: '/g/ws/new', c4: '/g/c4/new', wyr: '/g/wyr/next', td: '/g/td/start', mlt: '/g/mlt/next', nhie: '/g/nhie/next', ttl: '/g/ttl/start' };
 async function openPlay(k) {
   playing = k; playKey = ''; hubOpen = false; show('scPlay'); $('playCard').innerHTML = '<p class="muted center">Setting up… ✨</p>';
   if (!state.games || !state.games[k] || k === 'td') await api(START[k], {});
@@ -1425,9 +1481,10 @@ function drawPlay(force) {
   const g = state.games[playing], key = playing + JSON.stringify(g);
   if (!force && key === playKey) return;
   if (playing === 'ws' && wsDrag) { wsPending = true; return; }
+  if (playing === 'ttl' && !force && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.t != null) return;
   playKey = key; const c = $('playCard'), them = esc(state.partner.name), prev = prevG[playing]; prevG[playing] = g;
   if (!g) { c.innerHTML = '<p class="muted center">Loading…</p>'; return; }
-  ({ ws: drawWS, c4: drawC4, wyr: drawWYR, td: drawTD })[playing](g, c, them, prev && prev.id === g.id ? prev : null);
+  ({ ws: drawWS, c4: drawC4, wyr: drawWYR, td: drawTD, mlt: drawMLT, nhie: drawNHIE, ttl: drawTTL })[playing](g, c, them, prev && prev.id === g.id ? prev : null);
 }
 
 // ---------- word search ----------
@@ -1534,6 +1591,65 @@ function drawTD(T, c, them, prev) {
   if ($('tdNext')) $('tdNext').onclick = () => gAct('/g/td/next');
   if ($('moodBtn')) $('moodBtn').onclick = () => { tdPicking = true; play('tap'); drawPlay(true); };
 }
+// ---------- who's more likely to ----------
+function drawMLT(Q, c, them, prev) {
+  if (prev && !prev.both && Q.both) { Q.mine === Q.theirs ? (play('win'), confetti(60)) : play('reveal'); }
+  else if (prev && !prev.theirsIn && Q.theirsIn && !Q.both) play('check', .6);
+  const who = x => x === 'me' ? 'You' : them, pickBtn = (k, label) => `<button class="btn opt${Q.mine === k ? ' mine' : ''}${Q.mine && Q.mine !== k ? ' ghost' : ''}" data-who="${k}">${label}</button>`;
+  c.innerHTML = `<div class="gtop"><b style="font:600 20px 'Cormorant Garamond',serif">Who's more likely to…</b><span class="sc me">${Q.stats.match}/${Q.stats.total} agreed</span></div>
+    <div class="tdcard center">${esc(Q.q)}?</div>
+    <div class="td2">${pickBtn('me', '🙋 Me')}${pickBtn('them', `👉 ${them}`)}</div>
+    <p class="center" style="margin-top:14px">${Q.both ? `You said <b>${who(Q.mine)}</b> · ${them} said <b>${Q.theirs === 'me' ? 'you' : 'themselves'}</b><br>${Q.mine === Q.theirs ? 'You agree! +3 each 👉' : 'You disagree 😤 Fight it out.'}`
+      : Q.mine ? `Locked in 🔒 waiting for ${them}…` : Q.theirsIn ? `${them} has pointed. Your turn!` : 'Point at one of you 👆'}</p>
+    ${Q.both ? '<button class="btn wide" id="gNext" style="margin-top:10px">Next →</button>' : ''}`;
+  if (Q.both) $('gNext').onclick = () => gAct('/g/mlt/next');
+  else if (!Q.mine) c.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { play('lock', .7); haptic(20); gAct('/g/mlt/pick', { who: b.dataset.who }); });
+}
+// ---------- never have I ever ----------
+function drawNHIE(Q, c, them, prev) {
+  if (prev && !prev.both && Q.both) { (Q.mine && Q.theirs) ? (play('win'), confetti(50)) : (Q.mine ? play('nope') : play('reveal')); }
+  const lvl = ['😇 Mild', '😏 Cheeky', '🔥 Spicy'][Q.lv || 0], tag = v => v ? '🙈 I have' : '😇 Never';
+  c.innerHTML = `<div class="gtop"><b style="font:600 20px 'Cormorant Garamond',serif">Never have I ever</b><span class="sc them">${lvl}</span></div>
+    <div class="tdcard center">${esc(Q.q.replace(/^Never have I ever /, '…'))}</div>
+    ${Q.mine == null ? `<div class="td2"><button class="btn ghost" data-h="0">😇<span>Never</span></button><button class="btn" data-h="1">🙈<span>I have</span></button></div>
+      <p class="muted small center" style="margin-top:10px">Confessing costs 1 point… unless ${them} has too (+2 each)</p>`
+    : Q.both ? `<div class="pts" style="margin-top:6px"><div><span class="emo">${Q.mine ? '🙈' : '😇'}</span>You: ${Q.mine ? 'I have' : 'Never'}</div><div><span class="emo">${Q.theirs ? '🙈' : '😇'}</span>${them}: ${Q.theirs ? 'I have' : 'Never'}</div></div>
+      <p class="center" style="margin-top:12px">${Q.mine && Q.theirs ? 'Partners in crime 🙈 +2 each' : Q.mine || Q.theirs ? `${Q.mine ? 'You' : them} confessed. −1 🙈` : 'Two angels 😇'}</p>
+      <button class="btn wide" id="gNext" style="margin-top:10px">Next →</button>`
+    : `<p class="center" style="margin-top:12px">You said: ${tag(Q.mine)} · waiting for ${them}… 🤫</p>`}`;
+  if ($('gNext')) $('gNext').onclick = () => gAct('/g/nhie/next');
+  c.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { play('lock', .7); gAct('/g/nhie/answer', { have: b.dataset.h === '1' }); });
+}
+// ---------- two truths and a lie ----------
+let ttlDraft = null;
+function drawTTL(Q, c, them, prev) {
+  if (prev && prev.status !== 'done' && Q.status === 'done') { const won = (Q.role === 'guesser') === (Q.guess === Q.lie); won ? (play('win'), confetti(60)) : play('nope'); }
+  if (prev && prev.status === 'write' && Q.status === 'guess' && Q.role === 'guesser') play('check');
+  let h = `<div class="gtop"><b style="font:600 20px 'Cormorant Garamond',serif">Two truths &amp; a lie</b><span class="sc ${Q.role === 'writer' ? 'me' : 'them'}">${Q.role === 'writer' ? 'You write' : them + ' writes'}</span></div>`;
+  if (Q.status === 'write' && Q.role === 'writer') {
+    if (!ttlDraft || ttlDraft.id !== Q.id) ttlDraft = { id: Q.id, st: ['', '', ''], lie: null };
+    h += `<p class="muted small">Write two true things about you and one lie. Tap 🤥 next to the lie.</p>
+      ${[0, 1, 2].map(i => `<div class="ttlrow"><input class="field" data-t="${i}" maxlength="120" placeholder="${['Something true…', 'Something else true…', 'Or is this one the lie? 😏'][i]}" value="${esc(ttlDraft.st[i])}"><button class="lie${ttlDraft.lie === i ? ' on' : ''}" data-l="${i}" aria-label="This is the lie">🤥</button></div>`).join('')}
+      <button class="btn wide" id="ttlGo" style="margin-top:10px">Send to ${them} 🤥</button>
+      <p class="muted small center">Fool them: +5 for you, −2 for them. Get caught: the opposite.</p>`;
+  } else if (Q.status === 'write') h += `<p class="center muted" style="margin:24px 0">${them} is cooking up two truths and a lie… 🤥</p>`;
+  else {
+    const done = Q.status === 'done';
+    h += `<p class="center">${done ? '' : Q.role === 'guesser' ? `Which one is ${them}'s lie?` : `${them} is hunting for your lie… 🕵️`}</p>
+      <div class="wyr">${Q.st.map((t, i) => `<button class="btn opt ghost${done && i === Q.lie ? ' liar' : ''}${done && i === Q.guess && i !== Q.lie ? ' wrong' : ''}${!done && Q.role === 'writer' && i === Q.lie ? ' mine' : ''}" data-g="${i}">${esc(t)}${done && i === Q.lie ? ' <small>🤥 the lie</small>' : ''}</button>`).join('')}</div>`;
+    if (done) h += `<h3 class="center" style="margin-top:12px">${Q.guess === Q.lie ? (Q.role === 'guesser' ? 'You caught it! +5 🕵️' : `${them} caught you 🤥 −2`) : (Q.role === 'guesser' ? `${them} fooled you 😈 −2` : 'You fooled them! +5 😈')}</h3>
+      <button class="btn wide" id="gNext" style="margin-top:10px">Swap: ${Q.role === 'writer' ? `${them} writes` : 'you write'} →</button>`;
+  }
+  c.innerHTML = h;
+  c.querySelectorAll('[data-t]').forEach(inp => inp.oninput = () => { ttlDraft.st[+inp.dataset.t] = inp.value; });
+  c.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { ttlDraft.lie = +b.dataset.l; play('tap'); c.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b)); });
+  if ($('ttlGo')) $('ttlGo').onclick = () => {
+    if (ttlDraft.st.some(x => !x.trim())) return toast('Fill in all three.'); if (ttlDraft.lie == null) return toast('Tap 🤥 next to your lie.');
+    play('lock'); gAct('/g/ttl/write', { st: ttlDraft.st, lie: ttlDraft.lie });
+  };
+  if (Q.status === 'guess' && Q.role === 'guesser') c.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { play('lock'); haptic(20); gAct('/g/ttl/guess', { i: +b.dataset.g }); });
+  if ($('gNext')) $('gNext').onclick = () => gAct('/g/ttl/next');
+}
 setInterval(() => { if ((hubOpen || playing) && !document.hidden && token) route().then(() => { if (playing) drawPlay(); else if (hubOpen && !$('scHub').hidden) drawHub(); }); }, 2000);
 
 let wShown = 0;
@@ -1550,7 +1666,7 @@ function drawWallet(first) {
     return `<div class="rw"><span>${esc(text)}</span><small>${cost}</small><button class="btn small${ok ? '' : ' ghost'}" data-i="${i}" ${ok ? '' : 'disabled'}>${ok ? 'Redeem' : '🔒'}</button></div>`;
   }).join('');
   $('rewards').querySelectorAll('[data-i]').forEach(b => b.onclick = async () => {
-    b.disabled = true; const r = await api('/redeem', { i: +b.dataset.i });
+    b.disabled = true; redeeming = true; const r = await api('/redeem', { i: +b.dataset.i }); setTimeout(() => redeeming = false, 4000);
     if (!r.ok) return toast('Not enough points yet.');
     play('redeem'); confetti(80); haptic([30, 40, 30, 40, 150]); floater('🎁', b);
     await route(); drawWallet();

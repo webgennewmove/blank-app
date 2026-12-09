@@ -104,6 +104,22 @@ const ROADS = {"horny": {"name": "Horny", "e": "😈", "d": "Flirty to steamy to
 ROADS.mix = { name: 'Mix it up', e: '🎲', d: 'A bit of everything, climbing to unhinged', lv: HEAT, c: TD };
 const ROAD_ORDER = ['horny', 'corny', 'brave', 'deep', 'mix'];
 
+// ---------------- endless extras ----------------
+const MLT = ["fall asleep first on a call", "cry at a film", "forget our anniversary", "start a fight over food", "get lost with a map in hand", "say 'I love you' first after an argument", "send a risky text", "plan a surprise date", "eat the last slice without asking", "become famous", "stay up all night talking", "laugh at the wrong moment", "get jealous over nothing", "spend all our money on a holiday", "cancel plans to stay in bed", "sing in public", "adopt a pet without asking", "binge a whole series in one night", "text first in the morning", "be late to our own wedding", "flirt with a waiter by accident", "win an argument", "cry during a proposal", "make the first move", "get us lost on a road trip", "order for the other person", "fall for the other person all over again", "stalk the other's old photos", "say something cheesy on purpose", "forget where they parked", "survive a zombie apocalypse", "burn dinner", "start a dance in the kitchen", "steal the blanket", "be the big spoon", "blush at a compliment", "send 20 messages in a row", "plan our whole future already", "get a matching tattoo", "propose first", "fall asleep during a film", "pretend not to be jealous", "keep a secret gift secret", "laugh until they cry", "eat dessert before dinner", "get recognised by strangers", "post about us online", "forgive first", "miss the other more", "be the romantic one"];
+const NHIE = [[0, "Never have I ever stalked my partner's ex online."], [0, "Never have I ever pretended to like a gift."], [0, "Never have I ever fallen asleep on a call with someone."], [0, "Never have I ever re-read our old messages."], [0, "Never have I ever practised a conversation in the mirror."], [0, "Never have I ever lied about being 'nearly there'."], [0, "Never have I ever cried at a cartoon."], [0, "Never have I ever sent a text to the wrong person."], [0, "Never have I ever laughed so hard I snorted."], [0, "Never have I ever eaten food off the floor."], [0, "Never have I ever forgotten someone's name mid-conversation."], [0, "Never have I ever pretended to be busy to avoid someone."], [0, "Never have I ever sung into a hairbrush."], [0, "Never have I ever googled myself."], [0, "Never have I ever faked being ill to skip something."], [1, "Never have I ever screenshotted my partner's messages to show a friend."], [1, "Never have I ever had a crush on a teacher."], [1, "Never have I ever written my crush's name in a notebook."], [1, "Never have I ever saved a photo of my partner to look at later."], [1, "Never have I ever imagined our wedding."], [1, "Never have I ever been jealous of my partner's friend."], [1, "Never have I ever deleted a text before they saw it."], [1, "Never have I ever kissed someone on the first date."], [1, "Never have I ever sent a flirty text and instantly regretted it."], [1, "Never have I ever checked when my partner was last online."], [1, "Never have I ever worn my partner's clothes when they weren't around."], [1, "Never have I ever practised my kiss on my hand."], [1, "Never have I ever lied about how many people I've dated."], [1, "Never have I ever dreamt about my partner in a way I'd blush to explain."], [1, "Never have I ever pretended to be asleep to avoid a conversation."], [2, "Never have I ever sent a selfie I'd be embarrassed for anyone else to see."], [2, "Never have I ever had a crush on a friend's partner."], [2, "Never have I ever flirted to get out of trouble."], [2, "Never have I ever thought about my partner during a boring meeting."], [2, "Never have I ever said 'I love you' and not meant it."], [2, "Never have I ever kissed someone I shouldn't have."], [2, "Never have I ever snooped through someone's phone."], [2, "Never have I ever had a dream about a celebrity that I'd never tell anyone."], [2, "Never have I ever sent a voice note I wish I could unsend."], [2, "Never have I ever thought about texting an ex."], [2, "Never have I ever been told I'm a bad kisser."], [2, "Never have I ever faked laughing at my partner's joke."], [2, "Never have I ever wanted to kiss my partner in a totally inappropriate place."], [2, "Never have I ever lied in this game."], [2, "Never have I ever done something daring just to impress someone."]];
+const SPARK = ["What's one moment from this week you wish you could replay with me?", "If we could teleport anywhere for tonight, where would we go?", "What's a tiny thing I did recently that made you smile?", "What's something you're looking forward to with me?", "Describe me in one word today, and why.", "What song should be playing right now, for us?", "What's a dream date we haven't done yet?", "What's one thing you want to tell me but haven't yet?", "What made you think of me today?", "If today had a title, what would it be?", "What's your favourite thing about how we talk to each other?", "What would your perfect lazy day with me look like?", "What's something new you'd like us to try this month?", "What do you appreciate about me that you don't say enough?", "What's a memory of us that always makes you laugh?", "What's one goal you want us to chase together?", "When did you last feel really proud of me?", "What would you cook me if we had a date night tonight?", "What's one way I could make your day better tomorrow?", "What do you miss most about me right now?", "What's the best compliment I've ever given you?", "What does a perfect weekend together look like?", "If we wrote a book about us, what would chapter one be called?", "What's something that reminds you of me when we're apart?", "What are you grateful for today?", "What's a promise you want to make me this week?", "Where do you see us a year from today?", "What's your favourite photo of us, and why?", "What's one thing you'd love to learn together?", "If you could relive one day with me, which would it be?", "What small habit of mine do you secretly adore?", "What's the funniest thing I've ever said?", "What would our couple superpower be?", "What's a song that's basically about us?", "What's something you want more of in our relationship?", "What's a place you want to visit with me before we're 30?", "What's your love language today?", "Finish this: 'I knew you were special when…'", "What's one word for how you feel about us right now?", "What should we celebrate this week?"];
+const hashStr = t => { let h = 7; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+const validDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+const prevDay = d => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); };
+export function touchDay(pair, day) {   // the couple streak: days in a row you showed up for each other
+  if (!validDay(day)) return;
+  const S = pair.couple = pair.couple || { n: 0, last: null, best: 0 };
+  if (S.last === day) return;
+  S.n = S.last === prevDay(day) ? S.n + 1 : 1; S.last = day; S.best = Math.max(S.best || 0, S.n);
+}
+const sparkQ = (pair, day) => hashStr(day + pair.id) % SPARK.length;
+const pickFresh = (pair, key, n) => { const used = pair[key] = pair[key] || []; const pool = [...Array(n).keys()].filter(i => !used.includes(i)); const i = pick(pool.length ? pool : [...Array(n).keys()]); pair[key] = [...used, i].slice(-Math.floor(n * .7)); return i; };
+
 // ---------------- API ----------------
 export async function gamesApi(path, body, ctx) {
   const { pair, side, them, award, save, notify } = ctx;
@@ -123,12 +139,13 @@ export async function gamesApi(path, body, ctx) {
       const er = x.r + x.dr * (x.w.length - 1), ec = x.c + x.dc * (x.w.length - 1);
       return (x.r === r1 && x.c === c1 && er === r2 && ec === c2) || (x.r === r2 && x.c === c2 && er === r1 && ec === c1);
     })());
-    if (!hit) return { ok: true, hit: null };
+    if (!hit) { if (Math.max(Math.abs(r2 - r1), Math.abs(c2 - c1)) >= 2) { award(side, -1, 'Wrong guess in the word search'); await save(); return { ok: true, hit: null, lost: 1 }; } return { ok: true, hit: null }; }
     W.found[hit.w] = side; award(side, 3, `Found ${hit.w} in the word search 🔎`);
     if (Object.keys(W.found).length === W.words.length) {
       W.done = true; const n = s => Object.values(W.found).filter(v => v === s).length;
       W.winner = n(side) === n(them) ? 'tie' : n(side) > n(them) ? side : them;
-      if (W.winner === 'tie') { award(side, 5, 'Word search tie 🤝'); award(them, 5, 'Word search tie 🤝'); } else award(W.winner, 10, 'Won the word search 🏆');
+      if (W.winner === 'tie') { award(side, 5, 'Word search tie 🤝'); award(them, 5, 'Word search tie 🤝'); }
+      else { award(W.winner, 10, 'Won the word search 🏆'); award(other(W.winner), -3, 'Lost the word search race 😤'); }
     }
     await save(); return { ok: true, hit: hit.w };
   }
@@ -147,7 +164,7 @@ export async function gamesApi(path, body, ctx) {
     const b = C.board.split(''); b[row * C4_C + col] = side; C.board = b.join(''); C.last = [row, col];
     const line = c4Line(C.board, row, col, side);
     pair.c4wins = pair.c4wins || { a: 0, b: 0 };
-    if (line) { C.winner = side; C.line = line; pair.c4wins[side]++; award(side, 15, 'Won Four Hearts 🏆'); await notify(them, `${name} won Four Hearts 😏`, 'Rematch?'); }
+    if (line) { C.winner = side; C.line = line; pair.c4wins[side]++; award(side, 15, 'Won Four Hearts 🏆'); award(them, -5, 'Lost Four Hearts 💔'); await notify(them, `${name} won Four Hearts 😏`, 'Rematch?'); }
     else if (!C.board.includes('.')) { C.winner = 'draw'; award(side, 5, 'Four Hearts draw 🤝'); award(them, 5, 'Four Hearts draw 🤝'); }
     else { C.turn = them; await notify(them, 'Your move 💗', `${name} played. Four Hearts is waiting.`); }
     return ok();
@@ -210,13 +227,82 @@ export async function gamesApi(path, body, ctx) {
     if (T.turn !== side) await notify(T.turn, 'Truth or dare? 😏', 'Your turn to pick.');
     return ok();
   }
+  // ----- who's more likely to -----
+  if (path === '/g/mlt/next') {
+    const Q = G.mlt; if (Q && !(Q.picks.a && Q.picks.b) && !body.force) return { ok: true };
+    G.mlt = { id: rid(), q: MLT[pickFresh(pair, 'mltUsed', MLT.length)], picks: { a: null, b: null } }; return ok();
+  }
+  if (path === '/g/mlt/pick') {   // pick 'me' or 'them'; stored as the side you pointed at
+    const Q = G.mlt; if (!Q || Q.picks[side] || !['me', 'them'].includes(body.who)) return { ok: false };
+    Q.picks[side] = body.who === 'me' ? side : them;
+    if (Q.picks[them]) {
+      pair.mltStats = pair.mltStats || { match: 0, total: 0 }; pair.mltStats.total++;
+      if (Q.picks[them] === Q.picks[side]) { pair.mltStats.match++; award(side, 3, 'Agreed on who\'s more likely 👉'); award(them, 3, 'Agreed on who\'s more likely 👉'); }
+    } else await notify(them, "Who's more likely… 👉", `${name} pointed. Your turn.`);
+    return ok();
+  }
+  // ----- never have I ever -----
+  if (path === '/g/nhie/next') {
+    const Q = G.nhie; if (Q && !(Q.ans.a != null && Q.ans.b != null) && !body.force) return { ok: true };
+    const i = pickFresh(pair, 'nhieUsed', NHIE.length); G.nhie = { id: rid(), lv: NHIE[i][0], q: NHIE[i][1], ans: { a: null, b: null } }; return ok();
+  }
+  if (path === '/g/nhie/answer') {
+    const Q = G.nhie; if (!Q || Q.ans[side] != null) return { ok: false };
+    Q.ans[side] = !!body.have;
+    if (Q.ans[them] != null) {
+      if (Q.ans.a && Q.ans.b) { award(side, 2, 'Partners in crime 🙈'); award(them, 2, 'Partners in crime 🙈'); }
+      else for (const s2 of [side, them]) if (Q.ans[s2]) award(s2, -1, 'Guilty 🙈 (never have I ever)');
+    } else await notify(them, 'Never have I ever… 🙈', `${name} answered. Your turn.`);
+    return ok();
+  }
+  // ----- two truths and a lie -----
+  if (path === '/g/ttl/start') { if (!G.ttl) { G.ttl = { id: rid(), writer: side, st: null, lie: null, guess: null, status: 'write' }; return ok(); } return { ok: true }; }
+  if (path === '/g/ttl/write') {
+    const Q = G.ttl, st = (body.st || []).map(x => String(x || '').trim().slice(0, 120)), lie = +body.lie;
+    if (!Q || Q.writer !== side || Q.status !== 'write' || st.length !== 3 || st.some(x => !x) || !(lie >= 0 && lie < 3)) return { ok: false };
+    Object.assign(Q, { st, lie, status: 'guess' }); await notify(them, 'Two truths and a lie 🤥', `${name} wrote theirs. Spot the lie.`); return ok();
+  }
+  if (path === '/g/ttl/guess') {
+    const Q = G.ttl, g = +body.i; if (!Q || Q.writer === side || Q.status !== 'guess' || !(g >= 0 && g < 3)) return { ok: false };
+    Q.guess = g; Q.status = 'done';
+    if (g === Q.lie) { award(side, 5, 'Caught the lie 🕵️'); award(them, -2, 'Got caught lying 🤥'); }
+    else { award(them, 5, 'Fooled them 😈'); award(side, -2, 'Fell for the lie 🤥'); }
+    return ok();
+  }
+  if (path === '/g/ttl/next') { const Q = G.ttl; if (!Q || Q.status !== 'done') return { ok: true }; G.ttl = { id: rid(), writer: other(Q.writer), st: null, lie: null, guess: null, status: 'write' }; return ok(); }
+  // ----- daily spark -----
+  if (path === '/g/spark/answer') {
+    const day = body.day, text = String(body.text || '').trim().slice(0, 300); if (!validDay(day) || !text) return { ok: false };
+    if (!pair.spark || pair.spark.day !== day) pair.spark = { day, qi: sparkQ(pair, day), ans: {} };
+    const S = pair.spark; if (S.ans[side]) return { ok: true };
+    S.ans[side] = text;
+    if (S.ans[them]) {
+      touchDay(pair, day); const n = pair.couple.n, bonus = 5 + Math.min(n, 10);
+      S.bonus = bonus; award(side, bonus, `Daily spark ✨ (${n}-day streak)`); award(them, bonus, `Daily spark ✨ (${n}-day streak)`);
+      await notify(them, `${name} answered today's spark ✨`, 'Both in! Open the app to see their answer.');
+    } else await notify(them, `${name} answered today's spark ✨`, "Answer yours to see what they said.");
+    return ok();
+  }
   return null;
 }
 const other = s => s === 'a' ? 'b' : 'a';
 
-export function gamesView(pair, side) {
+export function gamesView(pair, side, day) {
   const G = pair.games || {}, them = other(side), rel = s => s === side ? 'me' : s === them ? 'them' : s;
   const out = {};
+  if (G.mlt) { const Q = G.mlt, both = !!(Q.picks.a && Q.picks.b);
+    out.mlt = { id: Q.id, q: Q.q, mine: rel(Q.picks[side]), theirsIn: !!Q.picks[them], theirs: both ? rel(Q.picks[them]) : null, both, stats: pair.mltStats || { match: 0, total: 0 } }; }
+  if (G.nhie) { const Q = G.nhie, both = Q.ans.a != null && Q.ans.b != null;
+    out.nhie = { id: Q.id, q: Q.q, lv: Q.lv, mine: Q.ans[side], theirsIn: Q.ans[them] != null, theirs: both ? Q.ans[them] : null, both }; }
+  if (G.ttl) { const Q = G.ttl;
+    out.ttl = { id: Q.id, role: Q.writer === side ? 'writer' : 'guesser', status: Q.status, st: Q.status === 'write' && Q.writer !== side ? null : Q.st,
+      lie: Q.writer === side || Q.status === 'done' ? Q.lie : null, guess: Q.guess }; }
+  const C = pair.couple || { n: 0, last: null, best: 0 }, live = validDay(day) && (C.last === day || C.last === prevDay(day));
+  out.streak = { n: live ? C.n : 0, best: C.best || 0, today: C.last === day, atRisk: validDay(day) && C.last === prevDay(day) };
+  if (validDay(day)) {
+    const S = pair.spark && pair.spark.day === day ? pair.spark : { qi: sparkQ(pair, day), ans: {} };
+    out.spark = { q: SPARK[S.qi], mine: S.ans[side] || null, theirsIn: !!S.ans[them], theirs: S.ans[side] && S.ans[them] ? S.ans[them] : null, bonus: S.bonus || null };
+  }
   if (G.ws) {
     const W = G.ws;
     out.ws = { id: W.id, grid: W.grid, done: W.done, winner: rel(W.winner),

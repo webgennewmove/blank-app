@@ -4,7 +4,7 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import FILES from './assets.js';
-import { gamesApi, gamesView } from './games.js';
+import { gamesApi, gamesView, touchDay } from './games.js';
 const bin = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, { type: v.type, body: Uint8Array.from(atob(v.b64), c => c.charCodeAt(0)) }]));
 function serve(path) {
   const f = bin[path === '/' ? '/index.html' : path] || bin['/index.html'];
@@ -164,7 +164,7 @@ async function api(req, env, url) {
   if (path === '/state') {
     await env.KV.put(`seen:${pair.id}:${side}`, String(Date.now()));
     return json({
-      games: gamesView(pair, side),
+      games: gamesView(pair, side, url.searchParams.get('day')),
       me: { name: pair[side].name, side, notify: !!pair[side].sub },
       partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo } : null,
       invite: pair.invite,
@@ -212,7 +212,7 @@ async function api(req, env, url) {
   const save = () => putJ(env, 'pair:' + pair.id, pair);
   const demo = !!pair[them].demo;
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
-  const award = (who, n, why) => { if (!n) return; pair.points[who] += n; pair.ledger.push({ s: who, n, why, at: Date.now() }); pair.ledger = pair.ledger.slice(-120); };
+  const award = (who, n, why) => addPoints(pair, who, n, why);
   if (path.startsWith('/g/') && req.method === 'POST') {   // the games hub
     const notify = async (who, title, msg) => {   // only nudge someone who isn't already looking at the app
       const seen = +(await env.KV.get(`seen:${pair.id}:${who}`)) || 0;
@@ -226,7 +226,7 @@ async function api(req, env, url) {
     const g = R.guesser, subj = pair[R.subject].name;
     pair.streak[g] = v === 2 ? (pair.streak[g] || 0) + 1 : 0;
     R.bonus = v === 2 && pair.streak[g] % 3 === 0 ? 10 : 0;
-    award(g, v * 5, `${['Missed', 'Close on', 'Nailed'][v]} ${subj}'s answer: ${R.q.replace(/^What('s| was| would)? ?(your )?/i, '').replace(/\?$/, '')}`);
+    award(g, v ? v * 5 : -2, `${['Missed', 'Close on', 'Nailed'][v]} ${subj}'s answer: ${R.q.replace(/^What('s| was| would)? ?(your )?/i, '').replace(/\?$/, '')}`);
     award(g, R.bonus, `🔥 ${pair.streak[g]} in a row bonus`);
   }
   if (path === '/round/start' && req.method === 'POST') {
@@ -287,6 +287,7 @@ async function api(req, env, url) {
   if (path === '/answer' && req.method === 'POST') {   // tell the caller they picked up
     const len = Math.min(60, Math.max(1, +body.len || 10)), now = Date.now();
     pair.live = pair.live || {}; pair.live[side] = { at: now, len, end: now + len * 60000, done: false };
+    if (pair.pending) delete pair.pending[side];
     await putJ(env, 'pair:' + pair.id, pair);
     await push(env, pair[them].sub, { title: `💗 ${pair[side].name} answered`, body: `They dropped everything for you. ${len} minutes, all yours. Call them now 📞` }, pair, them);
     return json({ ok: true });
@@ -295,7 +296,12 @@ async function api(req, env, url) {
     const whose = body.whose === 'them' ? them : side, L = (pair.live || {})[whose];
     if (L && L.done) return json({ ok: true });
     const mins = Math.max(1, +body.mins || (L ? Math.round((Date.now() - L.at) / 60000) : 1));
-    if (L) { L.done = true; L.mins = mins; L.doneAt = Date.now(); await putJ(env, 'pair:' + pair.id, pair); }
+    if (L) {
+      L.done = true; L.mins = mins; L.doneAt = Date.now();
+      if (Date.now() < L.at + L.len * 60000 * .5) addPoints(pair, side, -3, 'Ended a session early 🥀');
+      else touchDay(pair, body.day);
+      await putJ(env, 'pair:' + pair.id, pair);
+    }
     await push(env, pair[them].sub, { title: `Session complete 💞`, body: `${mins} minute${mins > 1 ? 's' : ''} of undivided attention.` }, pair, them);
     return json({ ok: true });
   }
@@ -318,6 +324,8 @@ function roundView(R, side, them) {
   };
 }
 async function ringPush(env, pair, side) {
+  const cur = await getJ(env, 'pair:' + pair.id);
+  if (cur) { cur.pending = cur.pending || {}; if (!cur.pending[side]) { cur.pending[side] = Date.now(); await putJ(env, 'pair:' + pair.id, cur); } }
   const from = pair[other(side)].name, msg = n => ({ title: `📞 ${from} is calling…`, body: 'Stop, drop & love 💗 Hang up, wrap up and tap to answer.', ring: true, from, tag: n ? 'sdl-ring-' + n : 'sdl-ring' });
   await push(env, pair[side].sub, msg(0), pair, side);
   // iPhones play the alert sound once per notification, so ring again a few times, like a phone, until it's answered
@@ -337,6 +345,13 @@ async function ringPush(env, pair, side) {
 }
 
 // ---------- cron: ring whoever is due this minute ----------
+function addPoints(pair, who, n, why) {   // losses never take you below zero
+  pair.points = pair.points || { a: 0, b: 0 }; pair.ledger = pair.ledger || [];
+  if (n < 0) n = -Math.min(-n, pair.points[who] || 0);
+  if (!n) return 0;
+  pair.points[who] = (pair.points[who] || 0) + n; pair.ledger.push({ s: who, n, why, at: Date.now() }); pair.ledger = pair.ledger.slice(-120);
+  return n;
+}
 async function cron(env, when) {
   const ids = (await getJ(env, 'pairs')) || [];
   for (const id of ids) {
@@ -346,6 +361,21 @@ async function cron(env, when) {
       const rule = pair.rules[side];
       if (rule && nextTime(rule, when - 60000) <= when) await ringPush(env, pair, side);
     }
+    // a ring left unanswered for 10 minutes costs 5 points
+    const fresh = await getJ(env, 'pair:' + id); if (!fresh || !fresh.pending) continue;
+    let changed = false;
+    for (const side of ['a', 'b']) {
+      const at = fresh.pending[side]; if (!at) continue;
+      const L = (fresh.live || {})[side];
+      if (L && L.at >= at - 2000) { delete fresh.pending[side]; changed = true; continue; }
+      if (when - at > 10 * 60000) {
+        delete fresh.pending[side]; changed = true;
+        const lost = addPoints(fresh, side, -5, `Left ${fresh[other(side)].name} hanging 💔`);
+        if (lost) { await push(env, fresh[side].sub, { title: 'You missed a ring 💔', body: `${fresh[other(side)].name} was waiting. −5 love points.` }, fresh, side);
+          await push(env, fresh[other(side)].sub, { title: `${fresh[side].name} left you hanging 💔`, body: 'They lost 5 love points.' }, fresh, other(side)); }
+      }
+    }
+    if (changed) await putJ(env, 'pair:' + id, fresh);
   }
 }
 
