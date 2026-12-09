@@ -125,7 +125,7 @@ function cleanSub(sub) {   // only real push services, only the fields we need
     return { endpoint: sub.endpoint, keys: { p256dh: k.p256dh, auth: k.auth } };
   } catch (e) { return null; }
 }
-const cleanName = n => String(n || '').replace(/[<>&"]/g, '').trim().slice(0, 20);
+const cleanName = n => [...String(n || '').replace(/[<>&"]/g, '').trim()].slice(0, 20).join('').trim();   // cut on characters, never mid-emoji
 const other = s => s === 'a' ? 'b' : 'a';
 const getJ = async (env, k) => { const v = await env.KV.get(k); return v ? JSON.parse(v) : null; };
 const putJ = (env, k, v) => env.KV.put(k, JSON.stringify(v));
@@ -338,6 +338,7 @@ async function authed(req, env, url, body, path, pair, side) {
   if (path === '/drop' && req.method === 'POST') {
     if (inQuiet(pair[target]) && !body.force) return json({ error: 'quiet', until: pair[target].quiet.to }, 409);
     const len = pair.rules[target] ? pair.rules[target].len : 10;
+    if (pair.instant[target] && Date.now() - pair.instant[target].at < 30000) return json({ ok: true });   // a double tap rings once
     pair.instant[target] = { at: Date.now(), len };
     await putJ(env, 'pair:' + pair.id, pair);
     await ringPush(env, pair, target);
@@ -481,7 +482,9 @@ async function authed(req, env, url, body, path, pair, side) {
     return json({ ok: true });
   }
   if (path === '/answer' && req.method === 'POST') {   // tell the caller they picked up
-    const len = Math.min(60, Math.max(1, +body.len || 10)), now = Date.now();
+    const len = Math.min(60, Math.max(1, +body.len || 10)), now = Date.now(), W = 20 * 60000, R = pair.rules[side];
+    const rang = (pair.instant[side] && now - pair.instant[side].at < W) || (pair.pending && pair.pending[side] && now - pair.pending[side] < W) || (R && nextTime(R, now - W) <= now);
+    if (!rang) return json({ error: 'noring' }, 409);   // a session only starts from a real ring
     pair.live = pair.live || {}; pair.live[side] = { at: now, len, end: now + len * 60000, done: false };
     if (pair.pending) delete pair.pending[side];
     await putJ(env, 'pair:' + pair.id, pair);
@@ -491,7 +494,8 @@ async function authed(req, env, url, body, path, pair, side) {
   if (path === '/done' && req.method === 'POST') {   // either of you can end it; both screens finish
     const whose = body.whose === 'them' ? them : side, L = (pair.live || {})[whose];
     if (L && L.done) return json({ ok: true });
-    const mins = Math.max(1, +body.mins || (L ? Math.round((Date.now() - L.at) / 60000) : 1));
+    if (!L) return json({ ok: true });   // nothing to finish: no points, no push
+    const mins = Math.max(1, +body.mins || Math.round((Date.now() - L.at) / 60000));
     if (L) {
       L.done = true; L.mins = mins; L.doneAt = Date.now();
       const real = Math.min(L.len, Math.max(1, Math.round((Date.now() - L.at) / 60000)));

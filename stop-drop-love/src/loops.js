@@ -1,7 +1,8 @@
 // Three more core loops: a garden you grow together (daily), real-life missions (weekly), and a love map (learn each other).
 const rid = () => [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(36)).join('').slice(0, 6);
 const other = s => s === 'a' ? 'b' : 'a';
-const validDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+// a real 'today' somewhere on Earth: within about a day and a half of now, so days can't be backfilled or faked ahead
+const validDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && Math.abs(Date.parse(d + 'T12:00:00Z') - Date.now()) < 40 * 3600000;
 const dayNum = d => Math.round(Date.parse(d + 'T12:00:00Z') / 86400000);
 const hashStr = t => { let h = 7; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 
@@ -217,7 +218,7 @@ function draw(pair, wk) {
 export function loopsView(pair, side, day) {
   const them = other(side), out = {};
   const G = pair.garden || { xp: 0, water: {}, flowers: [], pend: 0 }, si = stageOf(G.xp), W = G.water || {};
-  const lastW = [W.a, W.b].filter(validDay).sort().pop(), dry = validDay(day) && lastW ? dayNum(day) - dayNum(lastW) : (G.xp ? 0 : null);
+  const lastW = [W.a, W.b].filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d || '')).sort().pop(), dry = validDay(day) && lastW ? dayNum(day) - dayNum(lastW) : (G.xp ? 0 : null);
   out.garden = { xp: G.xp, stage: si, name: STAGES[si][1], e: STAGES[si][2], line: STAGES[si][3], next: STAGES[si + 1] ? { at: STAGES[si + 1][0], name: STAGES[si + 1][1], e: STAGES[si + 1][2] } : null,
     from: STAGES[si][0], mine: W[side] === day, theirs: W[them] === day, wilt: dry != null && dry >= 3, pend: G.pend || 0, toBloom: BLOOM_EVERY - G.xp % BLOOM_EVERY,
     flowers: (G.flowers || []).map(f => ({ e: f.e, name: f.name, mine: f.by === side, at: f.at })) };

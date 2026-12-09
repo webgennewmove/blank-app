@@ -124,7 +124,8 @@ NHIE.push(...NHIE_MORE); NHIE.sort((x, y) => x[0] - y[0]);
 for (let i = 0; i < SPARK.length; i++) SPARK[i] = SPARK_SWAP[SPARK[i]] || SPARK[i];
 SPARK.push(...SPARK_MORE);
 const hashStr = t => { let h = 7; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
-const validDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+// a real 'today' somewhere on Earth: within about a day and a half of now, so days can't be backfilled or faked ahead
+const validDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && Math.abs(Date.parse(d + 'T12:00:00Z') - Date.now()) < 40 * 3600000;
 const prevDay = d => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); };
 const dayDiff = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000);
 export function touchDay(pair, day) {   // the couple streak: days in a row you showed up for each other
