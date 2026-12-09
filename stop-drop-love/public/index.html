@@ -1306,10 +1306,11 @@ muteLbl();
 $('mute').addEventListener('click', () => { soundOn = !soundOn; store.set('sound', soundOn ? '1' : '0'); muteLbl(); if (soundOn) audio(); else fade(); ambUpdate(); });
 
 // ======================= SERVER =======================
-let token = store.get('token', null), state = null;
+let token = store.get('token', null), state = null, lastState = 0;
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const CONN = Math.random().toString(36).slice(2, 12); let pace = 0;
 async function api(path, body) {
+  if (path.startsWith('/state')) lastState = Date.now();
   try {
     const r = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-token': token || '', 'x-conn': CONN }, body: body ? JSON.stringify(body) : undefined });
     const pc = +r.headers.get('x-pace'); if (pc >= 0) pace = pc * 1000;
@@ -1328,7 +1329,7 @@ const standalone = matchMedia('(display-mode: standalone)').matches || navigator
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const joinCode = (location.pathname.match(/^\/join\/([a-z0-9]{8})$/) || [])[1];
 let curView = null;
-  function view(id) { ['vInstall', 'vStart', 'vJoin', 'vHome'].forEach(v => $(v).hidden = v !== id); if (id !== 'vHome') $('walletPill').hidden = true; if (curView !== id) { curView = id; scrollTo(0, 0); } }
+  function view(id) { ['vInstall', 'vStart', 'vJoin', 'vHome'].forEach(v => { if ($(v).hidden !== (v !== id)) $(v).hidden = v !== id; }); if (id !== 'vHome') $('walletPill').hidden = true; if (curView !== id) { curView = id; scrollTo(0, 0); } }
 const initial = n => (n || '?').trim()[0].toUpperCase();
 
 let routeSeq = 0, routeDone = 0;
@@ -1485,10 +1486,10 @@ function tick() {
   const now = Date.now(), r = state.onMe, from = state.partner.name;
   if (r) {
     const last = +store.get('lastRung', 0), due = nextTime(r, Math.max(last, now - 30 * 60000, r.setAt));
-    if (r.mode === 'S') { $('bigTime').textContent = '??:??'; $('bigState').textContent = `${from} could ring you any moment…`; $('prog').style.strokeDashoffset = 0; }
-    else { const step = EVERY[r.opt] * 60, left = (due - now) / 1000; $('bigTime').textContent = fmt(left); $('bigState').textContent = `until ${from} rings you`; $('prog').style.strokeDashoffset = 565.5 * (left / step); }
+    if (r.mode === 'S') { setT($('bigTime'), '??:??'); setT($('bigState'), `${from} could ring you any moment…`); $('prog').style.strokeDashoffset = 0; }
+    else { const step = EVERY[r.opt] * 60, left = (due - now) / 1000; setT($('bigTime'), fmt(left)); setT($('bigState'), `until ${from} rings you`); $('prog').style.strokeDashoffset = 565.5 * (left / step); }
     if (due <= now && !overlayBusy()) { store.set('lastRung', due); ring(from, r.len, r.seed + '|' + due); }
-  } else { $('bigTime').textContent = '—'; $('bigState').textContent = `${from} hasn't set a ring on you yet`; $('prog').style.strokeDashoffset = 565.5; }
+  } else { setT($('bigTime'), '—'); setT($('bigState'), `${from} hasn't set a ring on you yet`); $('prog').style.strokeDashoffset = 565.5; }
   const i = state.instant;
   if (i && i.at > +store.get('lastRung', 0) && now - i.at < 30 * 60000 && !overlayBusy()) { store.set('lastRung', i.at); ring(from, i.len, 'i|' + i.at); }
 }
@@ -2341,7 +2342,7 @@ function openUs() { audio(); usOpen = true; show('scUs'); drawUs(); route().then
 // ======================= LIVE UPDATES =======================
 // A live connection tells this phone the moment something changes, so it only asks the server when there's news.
 // If the connection drops, it falls back to polling, paced by the server so the day's free allowance never runs out.
-let sock = null, wsOK = false, wsTry = 0, wsPing = null, lastPoll = 0, refreshing = null;
+let sock = null, wsOK = false, wsTry = 0, wsPing = null, lastPoll = 0, refreshing = null, wsNext = 0;
 function refresh() {
   if (refreshing) return refreshing; lastPoll = Date.now();
   return refreshing = route().then(() => { if (gameFrom) drawGame(); if (walletOpen) drawWallet(); if (playing) drawPlay(); else if (hubOpen && !$('scHub').hidden) drawHub(); })
@@ -2350,17 +2351,18 @@ function refresh() {
 function wsOpen() {
   if (!token || document.hidden || (sock && sock.readyState < 2)) return;
   try { sock = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/ws?t=' + encodeURIComponent(token) + '&c=' + CONN); } catch (e) { return; }
-  sock.onopen = () => { wsOK = true; wsTry = 0; clearInterval(wsPing); wsPing = setInterval(() => { try { sock.send('ping'); } catch (e) {} }, 40000); refresh(); };
+  sock.onopen = () => { wsOK = true; wsTry = 0; clearInterval(wsPing); wsPing = setInterval(() => { try { sock.send('ping'); } catch (e) {} }, 40000); if (Date.now() - lastState > 3000) refresh(); };   // just fetched: don't ask twice
   sock.onmessage = e => { if (e.data === 'poke') refresh(); };
-  sock.onclose = () => { wsOK = false; clearInterval(wsPing); sock = null; if (!document.hidden && token) setTimeout(wsOpen, Math.min(60000, 2000 * 2 ** wsTry++)); };
+  sock.onclose = () => { wsOK = false; clearInterval(wsPing); sock = null; wsNext = Date.now() + Math.min(60000, 2000 * 2 ** wsTry++); };   // back off: 2s, 4s, 8s… up to a minute
 }
 function pollEvery() {   // how often to ask the server
   if (wsOK) return Math.max(60000, pace);   // live: just a safety net
   const busy = hubOpen || playing ? 3000 : sess || gameFrom || walletOpen || outgoingPending(state) || (state && !state.partner) ? 4000 : 10000;
   return Math.max(busy, pace);
 }
-setInterval(() => { if (document.hidden || !token) return; if (!sock) wsOpen(); if (Date.now() - lastPoll >= pollEvery()) refresh(); }, 1000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (sock) { sock.onclose = null; sock.close(); sock = null; wsOK = false; clearInterval(wsPing); } } else wsOpen(); });
+setInterval(() => { if (document.hidden || !token) return; if (!sock && Date.now() >= wsNext && navigator.onLine !== false) wsOpen(); if (Date.now() - Math.max(lastPoll, lastState) >= pollEvery()) refresh(); }, 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (sock) { sock.onclose = null; sock.close(); sock = null; wsOK = false; clearInterval(wsPing); } } else { wsTry = 0; wsNext = 0; wsOpen(); } });
+addEventListener('online', () => { wsTry = 0; wsNext = 0; wsOpen(); });
 window.__live = () => ({ wsOK, pace, every: pollEvery() });
 
 // ======================= GARDEN · MISSIONS · LOVE MAP =======================

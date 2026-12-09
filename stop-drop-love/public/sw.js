@@ -2,20 +2,26 @@
 const CACHE = 'sdl-v16';
 const SHELL = ['/', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/arc-fx.js', '/arc-core.js', '/arc-pong.js', '/arc-darts.js', '/arc-draw.js', '/arc-hoops.js', '/arc-stack.js', '/arc-pens.js', '/daily.js'];
 const ANDROID = /android/i.test(self.navigator.userAgent);
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
+// CACHE and SHELL are rewritten by build-assets.mjs: the cache name carries a hash of every file, and SHELL lists every file.
+// So a cache is one exact version of the app: served instantly (cache-first), never mixed with another deploy's files.
+// A new deploy changes sw.js; the browser notices on the next open, installs the new copy in the background, and the open after that runs it.
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'sdl-keys').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // network first, but never hang on a weak signal: after 4s, fall back to the saved copy
 const timeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
+const fromNet = (req, key) => timeout(fetch(req), 4000).then(r => {
+  if (r.ok && SHELL.includes(key)) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
+  return r;
+}).catch(() => caches.match(key).then(r => r || caches.match('/')));
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
-  const key = e.request.mode === 'navigate' ? '/' : url.pathname;   // one copy per file, no matter the query
-  e.respondWith(timeout(fetch(e.request), 4000).then(r => {
-    if (r.ok && (key === '/' || SHELL.includes(key) || key === '/sw.js')) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
-    return r;
-  }).catch(() => caches.match(key).then(r => r || caches.match('/'))));
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/') || url.pathname === '/sw.js') return;
+  const nav = e.request.mode === 'navigate', key = nav ? '/' : url.pathname;   // one copy per file, no matter the query
+  if ((nav && url.pathname !== '/') || !SHELL.includes(key)) return e.respondWith(fromNet(e.request, key));   // invite links carry their own manifest
+  // the app shell: straight from this version's cache, no network wait (and no request spent); the network only if it's missing
+  e.respondWith(caches.open(CACHE).then(c => c.match(key)).then(hit => hit || fromNet(e.request, key)));
 });
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
