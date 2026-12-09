@@ -6,7 +6,9 @@ const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(
 const rand = n => b64url(crypto.getRandomValues(new Uint8Array(n)));
 const ACC = env => env.SPOTIFY_ACCOUNTS || 'https://accounts.spotify.com';
 const API = env => env.SPOTIFY_API || 'https://api.spotify.com';
-const TRACK = /^spotify:track:[A-Za-z0-9]{22}$/;
+const TRACK = /^(spotify:track:[A-Za-z0-9]{22}|yt:[A-Za-z0-9_-]{11})$/;
+const YTID = /(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/;
+const EST = 240000;   // until a phone has loaded the video and told us its real length
 const other = s => s === 'a' ? 'b' : 'a';
 
 async function tokenCall(env, params) {
@@ -59,6 +61,7 @@ function onAir(St, now) {
 const startOf = (St, i) => St.tracks.slice(0, i).reduce((a, t) => a + t.dur, 0);
 async function tune(env, pair, sides) {   // start (or re-sync) the station on these phones
   const St = pair.station, A = onAir(St, Date.now()); if (!A) return {};
+  if (St.tracks.some(t => !t.uri.startsWith('spotify:'))) return {};   // YouTube songs play inside the app itself
   const uris = St.tracks.map(t => t.uri), out = {};
   await Promise.all(sides.map(async s => { out[s] = await playOn(env, pair, s, uris, A.idx, A.pos + 250); }));   // +250ms covers the request
   return out;
@@ -100,7 +103,7 @@ export async function radioCallback(env, url, store) {
 // ---------- API ----------
 export async function radioApi(path, body, url, { env, pair, side, push, notify }) {
   const them = other(side), St = pair.station = pair.station || { tracks: [], on: false, startAt: 0, paused: false, pos: 0 };
-  if (!env.SPOTIFY_CLIENT_ID) return { error: 'setup' };
+  if (!env.SPOTIFY_CLIENT_ID && (path === '/radio/connect' || path === '/radio/search')) return { error: 'setup' };
   const nm = pair[side].name, live = () => St.on && !St.paused;
   const res = r => ({ ok: true, me: r[side] || null, them: r[them] || null });
   if (path === '/radio/connect') return { ok: true, url: await radioStart(env, url.origin, pair.id, side) };
@@ -111,13 +114,29 @@ export async function radioApi(path, body, url, { env, pair, side, push, notify 
     const r = await sp(env, pair, who, 'GET', '/v1/search?' + new URLSearchParams({ q, type: 'track', limit: '12' }));
     return { ok: r.status === 200, tracks: r.status === 200 ? ((r.json.tracks && r.json.tracks.items) || []).map(trackOut) : [] };
   }
+  if (path === '/radio/yt') {   // look up a pasted YouTube link: title + thumbnail, no API key needed
+    const m = String(body.url || '').match(YTID) || (/^[A-Za-z0-9_-]{11}$/.test(body.url || '') ? [0, body.url] : null); if (!m) return { error: 'link' };
+    const id = m[1], o = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (!o) return { error: 'novideo' };
+    let name = String(o.title || 'Untitled'), artist = String(o.author_name || '').replace(/\s*-\s*Topic$/, '').replace(/VEVO$/i, '');
+    const d = name.match(/^(.{1,60}?)\s+[-–—]\s+(.+)$/); if (d) { artist = d[1]; name = d[2]; }
+    name = name.replace(/\s*[\(\[](official|lyric|audio|music|video|visuali[sz]er|hd|4k)[^\)\]]*[\)\]]/gi, '').trim() || name;
+    return { ok: true, track: { uri: 'yt:' + id, name: name.slice(0, 120), artist: artist.slice(0, 120), art: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` } };
+  }
+  if (path === '/radio/dur') {   // a phone loaded the video and knows its real length
+    const t = St.tracks.find(x => x.uri === body.uri), d = Math.round(+body.dur || 0); if (!t || !t.est || d < 5000 || d > 30 * 60000) return { ok: true };
+    const A = St.on ? onAir(St, Date.now()) : null; t.dur = d; t.est = false;
+    if (A) { const ap = St.tracks[A.idx] === t ? Math.min(A.pos, d - 1000) : A.pos; if (St.paused) St.pos = startOf(St, A.idx) + ap; else St.startAt = Date.now() - startOf(St, A.idx) - ap; }
+    return { ok: true };
+  }
   if (path === '/radio/add') {   // add a song to your station (with an optional little dedication)
-    const t = body.track || {}; if (!TRACK.test(t.uri || '') || !(+t.dur > 0)) return { error: 'track' };
+    const t = body.track || {}; if (!TRACK.test(t.uri || '')) return { error: 'track' };
+    const yt = t.uri.startsWith('yt:'), dur = +t.dur > 5000 ? +t.dur : yt ? EST : 0; if (!dur) return { error: 'track' };
     if (St.tracks.some(x => x.uri === t.uri)) return { error: 'dupe' };
     if (St.tracks.length >= 100) return { error: 'full' };
     const A = St.on ? onAir(St, Date.now()) : null;
     St.tracks.push({ uri: t.uri, name: String(t.name || '').slice(0, 120), artist: String(t.artist || '').slice(0, 120), art: /^https:\/\//.test(t.art || '') ? t.art : null,
-      dur: Math.min(30 * 60000, Math.round(+t.dur)), note: String(body.note || '').trim().slice(0, 100) || null, by: side, at: Date.now() });
+      dur: Math.min(30 * 60000, Math.round(dur)), est: yt && !(+t.dur > 5000), note: String(body.note || '').trim().slice(0, 100) || null, by: side, at: Date.now() });
     if (A) St.startAt = Date.now() - startOf(St, A.idx) - A.pos;   // keep the clock where it was
     pair.stats = pair.stats || {}; pair.stats.songs = (pair.stats.songs || 0) + 1;
     let r = {};
@@ -156,8 +175,8 @@ export async function radioApi(path, body, url, { env, pair, side, push, notify 
 export function radioView(pair, side, env) {
   const them = other(side), St = pair.station || { tracks: [], on: false }, S = pair[side] && pair[side].spotify, T = pair[them] && pair[them].spotify;
   const A = St.on ? onAir(St, Date.now()) : null;
-  return { configured: !!env.SPOTIFY_CLIENT_ID, me: S ? { name: S.name, premium: S.product ? S.product === 'premium' : null } : null,
+  return { configured: true, spotify: !!env.SPOTIFY_CLIENT_ID, me: S ? { name: S.name, premium: S.product ? S.product === 'premium' : null } : null,
     them: T ? { premium: T.product ? T.product === 'premium' : null } : null,
     on: !!St.on, paused: !!St.paused, idx: A ? A.idx : null, pos: A ? A.pos : null, at: Date.now(),
-    tracks: St.tracks.map(t => ({ uri: t.uri, name: t.name, artist: t.artist, art: t.art, dur: t.dur, note: t.note, by: t.by === side ? 'me' : 'them' })) };
+    tracks: St.tracks.map(t => ({ uri: t.uri, est: !!t.est, name: t.name, artist: t.artist, art: t.art, dur: t.dur, note: t.note, by: t.by === side ? 'me' : 'them' })) };
 }
