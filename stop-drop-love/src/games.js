@@ -1,7 +1,7 @@
 // Stop, Drop & Love: two-player games played live between the two phones.
 // Every game lives on the pair record (pair.games) and is shown relative to the viewer ('me' / 'them').
 
-import { DROP, SWAP, MORE, WYR_SWAP, WYR_MORE, NHIE_DROP, NHIE_MORE, SPARK_SWAP, SPARK_MORE } from './content.js';
+import { DROP, SWAP, MORE, WYR_SWAP, WYR_MORE, NHIE_DROP, NHIE_MORE, SPARK_SWAP, SPARK_MORE, SEASONS, seasonFor } from './content.js';
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const rid = () => [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(36)).join('').slice(0, 6);
 
@@ -137,11 +137,14 @@ function sparkFor(pair, day, make) {   // each local day has its own card, so pa
   if (pair.spark && pair.spark.day && !pair.sparks[pair.spark.day]) pair.sparks[pair.spark.day] = pair.spark;   // old single-card format
   delete pair.spark;
   if (!pair.sparks[day] && make) {
-    pair.sparks[day] = { day, qi: sparkQ(pair, day), ans: {} };
+    const SN = seasonFor(day); pair.sparks[day] = { day, qi: sparkQ(pair, day), q: SN.q, season: SN.idx, sk: SN.S.k, ans: {} };
     for (const k of Object.keys(pair.sparks).sort().slice(0, -4)) delete pair.sparks[k];
   }
-  return pair.sparks[day] || { qi: sparkQ(pair, day), ans: {} };
+  if (pair.sparks[day]) return pair.sparks[day];
+  const SN = seasonFor(day); return { qi: sparkQ(pair, day), q: SN.q, season: SN.idx, sk: SN.S.k, ans: {} };
 }
+const sparkText = S => S.q || SPARK[S.qi];
+export const SEASON_GOAL = 10;
 const pickFresh = (pair, key, n) => { const used = pair[key] = pair[key] || []; const pool = [...Array(n).keys()].filter(i => !used.includes(i)); const i = pick(pool.length ? pool : [...Array(n).keys()]); pair[key] = [...used, i].slice(-Math.floor(n * .7)); return i; };
 
 // ---------------- API ----------------
@@ -336,7 +339,17 @@ export async function gamesApi(path, body, ctx) {
     if (S.ans[them]) {
       touchDay(pair, day); const n = pair.couple.n, pts = 5 + Math.min(n, 10);
       S.bonus = pts; bonus(side, pts, `Daily spark ✨ (${n}-day streak)`); bonus(them, pts, `Daily spark ✨ (${n}-day streak)`);
-      pair.memories = pair.memories || []; pair.memories.push({ day, q: SPARK[S.qi], a: { ...S.ans } }); pair.memories = pair.memories.slice(-400);
+      pair.memories = pair.memories || []; pair.memories.push({ day, q: sparkText(S), sk: S.sk || null, a: { ...S.ans } }); pair.memories = pair.memories.slice(-400);
+      if (S.season != null) {   // season progress: answer 10 of the 14 days together to complete it
+        const L = pair.seasonLog = pair.seasonLog || {}, E = L[S.season] = L[S.season] || { k: S.sk, n: 0, done: false };
+        E.n++;
+        if (!E.done && E.n >= SEASON_GOAL) {
+          E.done = true; const nm = (SEASONS.find(x => x.k === E.k) || {}).name || 'the season';
+          bonus(side, 50, `Completed ${nm} 🏆`); bonus(them, 50, `Completed ${nm} 🏆`);
+          await notify(them, `🏆 You two completed ${nm}`, '+50 love points each. Open your season recap.');
+        }
+        for (const k of Object.keys(L).map(Number).sort((a, b) => a - b).slice(0, -30)) delete L[k];
+      }
       pair.stats = pair.stats || {}; pair.stats.sparks = (pair.stats.sparks || 0) + 1; played('spark');
       await notify(them, `${name} answered today's spark ✨`, 'Both in! Open the app to see their answer.');
     } else await notify(them, `${name} answered today's spark ✨`, "Answer yours to see what they said.");
@@ -361,7 +374,11 @@ export function gamesView(pair, side, day) {
   out.streak = { n: live || graceLive ? C.n : 0, grace: graceLive, best: C.best || 0, today: C.last === day, atRisk: validDay(day) && (C.last === prevDay(day) || graceLive) };
   if (validDay(day)) {
     const S = sparkFor(pair, day, false);
-    out.spark = { q: SPARK[S.qi], mine: S.ans[side] || null, theirsIn: !!S.ans[them], theirs: S.ans[side] && S.ans[them] ? S.ans[them] : null, bonus: S.bonus || null };
+    const SN = seasonFor(day), E = (pair.seasonLog || {})[SN.idx] || { n: 0, done: false };
+    out.season = { k: SN.S.k, name: SN.S.name, e: SN.S.e, blurb: SN.S.blurb, dayIn: SN.dayIn, left: SN.left, n: E.n, goal: SEASON_GOAL, done: E.done,
+      next: (() => { const N = seasonFor(new Date(Date.parse(day + 'T12:00:00Z') + SN.left * 86400000).toISOString().slice(0, 10)).S; return { name: N.name, e: N.e }; })(),
+      past: Object.entries(pair.seasonLog || {}).filter(([i, x]) => x.done && +i !== SN.idx).map(([i, x]) => { const P = SEASONS.find(y => y.k === x.k) || {}; return { idx: +i, name: P.name, e: P.e }; }) };
+    out.spark = { q: sparkText(S), sk: S.sk || null, mine: S.ans[side] || null, theirsIn: !!S.ans[them], theirs: S.ans[side] && S.ans[them] ? S.ans[them] : null, bonus: S.bonus || null };
   }
   if (G.ws) {
     const W = G.ws;

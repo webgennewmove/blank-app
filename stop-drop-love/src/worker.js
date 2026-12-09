@@ -225,7 +225,9 @@ async function authed(req, env, url, body, path, pair, side) {
       seenThem, stats: pair.stats || {}, quest: { ...Q, goal: QUEST }, cap: { used: cap, max: GAME_CAP },
       shop: pair.shop, shopProps: (pair.shopProps || []).map(x => ({ id: x.id, op: x.op, item: x.item, target: x.target || null, mine: x.by === side,
         was: x.target ? (pair.shop.find(y => y.id === x.target) || null) : null })),
-      memories: (pair.memories || []).slice(-120).reverse().map(x => ({ day: x.day, q: x.q, me: x.a[side], them: x.a[them] })),
+      memories: (pair.memories || []).slice(-120).reverse().map(x => ({ day: x.day, q: x.q, sk: x.sk || null, me: x.a[side], them: x.a[them] })),
+      letters: (pair.letters || []).slice(-120).reverse().map(x => ({ id: x.id, mine: x.by === side, when: x.when, at: x.at, unlockAt: x.unlockAt || null, openedAt: x.openedAt || null,
+        text: x.by === side || x.openedAt ? x.text : null })),
       lastSess: pair.lastSess || null, thinkFrom: th ? th.at : null,
       recovery: pair[side].token,
       games: gamesView(pair, side, url.searchParams.get('day')),
@@ -296,6 +298,36 @@ async function authed(req, env, url, body, path, pair, side) {
     pair.thinks.push({ by: side, at: Date.now() }); pair.thinks = pair.thinks.slice(-20); stat(pair, 'thinks'); await save();
     const lines = ['Just a little heartbeat from them 💓', 'No need to reply. They just love you.', 'You crossed their mind. Again. 💭', 'Sending you a soft squeeze 🤍'];
     await push(env, pair[them].sub, { title: `💗 ${pair[side].name} is thinking of you`, body: lines[Math.floor(Math.random() * lines.length)], think: true }, pair, them);
+    return json({ ok: true });
+  }
+  // ----- "Open when…" letters: written now, opened when the moment comes (or sealed until a date) -----
+  if (path === '/letters/write' && req.method === 'POST') {
+    const when = String(body.when || '').trim().slice(0, 60), text = String(body.text || '').trim().slice(0, 2000);
+    let unlockAt = Number(body.unlockAt) || null;
+    if (!text || (!when && !unlockAt)) return json({ error: 'empty' }, 400);
+    if (unlockAt && (unlockAt < Date.now() - 60000 || unlockAt > Date.now() + 400 * 86400000)) return json({ error: 'date' }, 400);
+    pair.letters = pair.letters || [];
+    if (pair.letters.filter(x => x.by === side && !x.openedAt).length >= 60) return json({ error: 'full' }, 409);
+    const L = { id: crypto.randomUUID().slice(0, 8), by: side, when, text, at: Date.now(), unlockAt, openedAt: null };
+    pair.letters.push(L); pair.letters = pair.letters.slice(-200); stat(pair, 'letters'); await save();
+    await push(env, pair[them].sub, { title: `💌 ${pair[side].name} left you a letter`,
+      body: unlockAt ? `It's sealed for now… you'll be told the moment it opens ⏳` : `Open when ${when}. Only when it's true 🤍` }, pair, them);
+    return json({ ok: true, id: L.id });
+  }
+  if (path === '/letters/open' && req.method === 'POST') {
+    const L = (pair.letters || []).find(x => x.id === body.id && x.by === them);
+    if (!L) return json({ error: 'none' }, 404);
+    if (L.unlockAt && L.unlockAt > Date.now()) return json({ error: 'sealed', unlockAt: L.unlockAt }, 409);
+    if (!L.openedAt) {
+      L.openedAt = Date.now(); await save();
+      await push(env, pair[them].sub, { title: `💌 ${pair[side].name} just opened your letter`, body: L.when ? `“Open when ${L.when}”` : 'The sealed one. It reached them 🤍' }, pair, them);
+    }
+    return json({ ok: true, text: L.text });
+  }
+  if (path === '/letters/delete' && req.method === 'POST') {
+    const before = (pair.letters || []).length;
+    pair.letters = (pair.letters || []).filter(x => !(x.id === body.id && x.by === side && !x.openedAt));
+    if (pair.letters.length !== before) await save();
     return json({ ok: true });
   }
   if (path === '/drop' && req.method === 'POST') {
@@ -504,6 +536,17 @@ async function cronPair(env, id, when) {
     for (const side of ['a', 'b']) {
       const rule = pair.rules[side];
       if (rule && nextTime(rule, when - 60000) <= when && !inQuiet(pair[side], when)) await ringPush(env, pair, side);
+    }
+    // sealed letters: tell the other one the moment theirs unlocks (but never during their quiet hours)
+    if ((pair.letters || []).some(x => x.unlockAt && x.unlockAt <= when && !x.told)) {
+      const P = await getJ(env, 'pair:' + id); let ch = false;
+      for (const L of P.letters || []) {
+        if (!L.unlockAt || L.unlockAt > when || L.told || L.openedAt) continue;
+        const to = other(L.by); if (inQuiet(P[to], when)) continue;
+        L.told = true; ch = true;
+        await push(env, P[to].sub, { title: `💌 Your sealed letter from ${P[L.by].name} just opened`, body: 'It waited for exactly this moment. Go read it 🤍' }, P, to);
+      }
+      if (ch) await putJ(env, 'pair:' + id, P);
     }
     // a ring left unanswered for 10 minutes costs 5 points
     const fresh = await getJ(env, 'pair:' + id); if (!fresh || !fresh.pending) return;

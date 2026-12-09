@@ -460,6 +460,27 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .rip { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; pointer-events: none; z-index: 3;
   background: radial-gradient(circle, rgba(255,255,255,.5), rgba(255,255,255,0) 70%); transform: scale(0); animation: rip .55s ease-out forwards; }
 @keyframes rip { to { transform: scale(14); opacity: 0; } }
+/* ---------- Seasons & letters ---------- */
+.season { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(120deg, rgba(255,217,168,.12), rgba(199,125,255,.12)); box-shadow: inset 0 0 0 1px rgba(255,226,189,.22); text-align: left; }
+.season .se { font-size: 26px; line-height: 1; }
+.season b { display: block; font: 600 17px/1.2 'Cormorant Garamond', serif; }
+.season small { display: block; font-size: 12px; color: var(--muted); line-height: 1.35; }
+.season .sbar { height: 4px; border-radius: 4px; background: rgba(255,255,255,.1); margin-top: 6px; overflow: hidden; } .season .sbar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd9a8, #ff8fb8); border-radius: 4px; }
+.ltabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; padding: 4px; border-radius: 16px; background: rgba(0,0,0,.22); }
+.ltabs button { border: 0; cursor: pointer; font: 600 13px 'Inter', sans-serif; color: var(--muted); background: none; padding: 9px 4px; border-radius: 12px; position: relative; }
+.ltabs button.on { color: #3a0d24; background: linear-gradient(180deg, #ffe3ec, #ff9cc0); }
+.ltabs i { font-style: normal; margin-left: 4px; } .ltabs i:not(:empty) { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #ff5c93; color: #fff; font-size: 11px; line-height: 18px; }
+.env { display: flex; align-items: center; gap: 14px; width: 100%; border: 0; cursor: pointer; text-align: left; color: var(--ink); font: inherit; padding: 16px; border-radius: 20px; margin-top: 10px;
+  background: linear-gradient(160deg, rgba(255,226,189,.16), rgba(255,143,184,.1)); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,226,189,.25), 0 6px 0 rgba(0,0,0,.25); }
+.env:active { transform: translateY(3px); }
+.env .ee { font-size: 30px; } .env b { display: block; font: 600 19px/1.2 'Cormorant Garamond', serif; } .env small { color: var(--muted); font-size: 12.5px; }
+.env.sealed { filter: saturate(.6); cursor: default; } .env.read { background: rgba(0,0,0,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.env.new .ee { animation: nudge 1.8s ease-in-out infinite; }
+.paper { margin-top: 12px; padding: 26px 22px 22px; border-radius: 6px 6px 22px 22px; text-align: left; color: #3b1a2a; background: linear-gradient(180deg, #fffaf3, #ffeede); box-shadow: 0 20px 50px rgba(0,0,0,.45); animation: issue .8s cubic-bezier(.2,1.4,.4,1) both; }
+.paper .pw { font: italic 600 15px 'Cormorant Garamond', serif; color: #b2456f; letter-spacing: .02em; }
+.paper .pt { font: 500 22px/1.45 'Cormorant Garamond', serif; white-space: pre-wrap; margin-top: 10px; overflow-wrap: anywhere; }
+.paper .sig { text-align: right; font: italic 600 20px 'Cormorant Garamond', serif; margin-top: 16px; color: #b2456f; }
+.wpick button.on { background: linear-gradient(180deg, #ffe3ec, #ff9cc0); color: #3a0d24; }
 /* perf: the takeover is already blurred, so cards inside it skip their own (nested) blur */
 #over .glass { -webkit-backdrop-filter: none; backdrop-filter: none;
   background: radial-gradient(120% 80% at 30% 0%, rgba(255,255,255,.17), rgba(255,255,255,0) 55%), linear-gradient(160deg, rgba(255,255,255,.11), rgba(255,170,210,.05) 60%, rgba(255,255,255,.08)); }
@@ -564,9 +585,10 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
       <div class="tday" id="tday"></div>
     </div>
 
-    <nav class="qnav" aria-label="Sections" style="grid-template-columns:1fr 1fr">
+    <nav class="qnav" aria-label="Sections" style="grid-template-columns:1fr 1fr 1fr">
       <button class="qn" id="playBtn" style="--i:0"><span class="qi">🎮</span>Games</button>
-      <button class="qn" id="usBtn" style="--i:1"><span class="qi">💞</span>Us</button>
+      <button class="qn" id="letBtn" style="--i:1"><span class="qi">💌</span>Letters</button>
+      <button class="qn" id="usBtn" style="--i:2"><span class="qi">💞</span>Us</button>
     </nav>
     <div class="glass stack" id="partnerPush" hidden>
       <div class="status" style="background:none;border:0;padding:0"><span>🔕</span><span class="grow" id="partnerPushTxt"></span></div>
@@ -592,6 +614,7 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
 
     <div class="glass stack spark" id="sparkCard" style="margin-top:8px" hidden>
       <div class="row2"><span class="chip" style="margin:0"><i class="dot"></i>Today's spark ✨</span><span class="streak" id="coupleStreak">🔥 0 days</span></div>
+      <div class="season" id="season"></div>
       <p class="sq" id="sparkQ"></p>
       <div id="sparkBody"></div>
     </div>
@@ -746,6 +769,15 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
     <button class="link" id="setClose">Close</button>
   </section>
 
+  <section class="screen" id="scLetters" hidden>
+    <div class="glass center">
+      <h2 class="serif" style="font-size:30px">Open when… 💌</h2>
+      <p class="muted small">Letters for the moments you can't be there. Write one now; they open it when it's true.</p>
+      <div class="ltabs" role="tablist"><button data-t="in" role="tab">For you<i id="letInN"></i></button><button data-t="out" role="tab">From you</button><button data-t="write" role="tab">Write ✍️</button></div>
+    </div>
+    <div id="letBody"></div>
+    <button class="link" id="letClose">Close</button>
+  </section>
   <section class="screen" id="scUs" hidden>
     <div class="glass center">
       <div class="couple"><div class="av" id="usMe">Y</div><span class="heart">💗</span><div class="av" id="usThem">P</div></div>
@@ -755,6 +787,7 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
     <div class="glass"><div class="bigstats" id="usStats"></div></div>
     <div class="glass stack" style="text-align:left"><div class="row2"><h3>This month's quest 🏆</h3><span id="usQDone"></span></div><p class="muted small">A shared goal. Hit all three together and you both get +100.</p><div id="usQuest"></div></div>
     <div class="glass stack"><h3 style="text-align:left">Milestones ✨</h3><div class="badges" id="usBadges"></div></div>
+    <div class="glass stack" style="text-align:left"><h3>Seasons 🗓️</h3><p class="muted small">A new two-week season every fortnight. Answer 10 of its 14 sparks together to complete it (+50 each).</p><div id="usSeasons"></div></div>
     <div class="glass stack" style="text-align:left"><h3>Our sparks 📖</h3><p class="muted small">Every daily spark you both answered, kept forever.</p><div id="usMem"></div></div>
     <button class="link" id="usClose">Close</button>
   </section>
@@ -1224,7 +1257,7 @@ function render(s) {
   const dn = $('playBtn').querySelector('.dotn'), hot = gamesHot(s);
   if (dn && !hot) dn.remove(); else if (hot && !dn) $('playBtn').insertAdjacentHTML('beforeend', '<i class="dotn" aria-label="Your move"></i>');
   $('gear').hidden = false;
-  drawSpark(s); drawPresence(s); drawToday(s); drawPartnerPush(s);
+  drawSpark(s); drawPresence(s); drawToday(s); drawPartnerPush(s); lettersNotice(s); if (letOpen) drawLetters();
   setT($('tally'), (s.stats && s.stats.sessions) || 0);
   if (s.thinkFrom && s.thinkFrom > +store.get('thinkSeen', 0)) {
     store.set('thinkSeen', s.thinkFrom);
@@ -1361,7 +1394,7 @@ async function wake() { try { if (navigator.wakeLock && !lock) { lock = await na
 
 // ======================= THE SESSION =======================
 let active = null, ringLoop = null, sess = null, declines = 0;
-function show(id) { ['scIncoming', 'scCalling', 'scSession', 'scHub', 'scPlay', 'scGame', 'scWallet', 'scDone', 'scSettings', 'scUs', 'scOnboard'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
+function show(id) { ['scIncoming', 'scCalling', 'scSession', 'scHub', 'scPlay', 'scGame', 'scWallet', 'scDone', 'scSettings', 'scUs', 'scLetters', 'scOnboard'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
 function petals(n) {
   const bits = ['🌸', '💗', '🌹', '✨', '💕', '🤍'];
   for (let i = 0; i < n; i++) {
@@ -1373,7 +1406,7 @@ function petals(n) {
   }
 }
 function ring(from, len, seed) {
-  active = { from, len, seed }; hubOpen = false; playing = null; gameFrom = null; walletOpen = false; usOpen = false;
+  active = { from, len, seed }; hubOpen = false; playing = null; gameFrom = null; walletOpen = false; usOpen = false; letOpen = false; letReading = null;
   declines = 0; $('declineLbl').textContent = 'Decline'; $('decline').hidden = false;
   $('caller').textContent = from; $('callAv').textContent = initial(from);
   show('scIncoming'); petals(16); document.title = `💗 ${from} is calling…`;
@@ -1712,6 +1745,9 @@ function drawSpark(s) {
   $('sparkCard').hidden = false;
   $('coupleStreak').textContent = K.n ? `🔥 ${K.n} day${K.n > 1 ? 's' : ''}${K.atRisk && !K.today ? ' · keep it alive!' : ''}` : '🔥 start a streak';
   $('coupleStreak').classList.toggle('risk', !!(K.atRisk && !K.today));
+  const SN = G.season;
+  if (SN) setH($('season'), `<span class="se">${SN.e}</span><span style="flex:1"><b>${esc(SN.name)} · day ${SN.dayIn} of 14</b><small>${SN.done ? `Season complete 🏆 ${SN.left <= 3 ? `Next: ${SN.next.e} ${esc(SN.next.name)} in ${SN.left} day${SN.left > 1 ? 's' : ''}` : esc(SN.blurb)}` : SN.left <= 3 ? `${SN.n}/${SN.goal} together · ends in ${SN.left} day${SN.left > 1 ? 's' : ''}. Next up: ${SN.next.e} ${esc(SN.next.name)} 👀` : `${esc(SN.blurb)} ${SN.n}/${SN.goal} together`}</small><div class="sbar"><i style="width:${Math.min(100, SN.n / SN.goal * 100)}%"></i></div></span>`);
+  $('season').hidden = !SN;
   const key = JSON.stringify(S); if (key === sparkKey && $('sparkBody').innerHTML) return;
   const wasWaiting = sparkKey && JSON.parse(sparkKey).mine && !JSON.parse(sparkKey).theirs; sparkKey = key;
   if (document.activeElement && document.activeElement.id === 'sparkIn') return;   // don't wipe your typing
@@ -2110,6 +2146,81 @@ const BADGES = [
   ['🔥', '7-day streak', (S, K) => K.best >= 7], ['🌕', '30-day streak', (S, K) => K.best >= 30], ['💌', 'First coupon honoured', S => S.honoured >= 1],
   ['💭', '25 heartbeats sent', S => S.thinks >= 25], ['🏆', 'Monthly quest', S => S.quests >= 1], ['🗓️', '100 days in the app', (S, K, d) => d >= 100]];
 function openUs() { audio(); usOpen = true; show('scUs'); drawUs(); route().then(() => usOpen && drawUs()); }
+// ======================= OPEN WHEN… LETTERS =======================
+const WHENS = ['you miss me', "you can't sleep", 'you need a laugh', "you're having a hard day", "we've just argued", 'you doubt yourself', "you're proud of yourself", 'you want me', "it's raining", 'you feel far away'];
+let letOpen = false, letTab = 'in', letKey = '', letReading = null, letSeen = null, wSeal = null, wWhen = WHENS[0];
+const lettersReady = s => (s.letters || []).filter(x => !x.mine && !x.openedAt && (!x.unlockAt || x.unlockAt <= Date.now())).length;
+const until = t => { const m = Math.max(1, Math.round((t - Date.now()) / 60000)); return m < 60 ? `${m} min` : m < 2880 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} days`; };
+const nextMorning = () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); return d.getTime(); };
+function openLetters(tab) { audio(); letOpen = true; letReading = null; if (tab) letTab = tab; else if (state && lettersReady(state)) letTab = 'in'; show('scLetters'); drawLetters(true); route().then(() => letOpen && drawLetters()); }
+function lettersNotice(s) {   // home dot + a soft heads-up the moment a new letter lands
+  const n = lettersReady(s), b = $('letBtn'), d = b.querySelector('.dotn');
+  if (n && !d) b.insertAdjacentHTML('beforeend', '<i class="dotn" aria-label="A letter is waiting"></i>'); else if (!n && d) d.remove();
+  const ids = (s.letters || []).filter(x => !x.mine).map(x => x.id).join();
+  if (letSeen !== null && ids !== letSeen) { const L = (s.letters || []).find(x => !x.mine); if (L && !letSeen.split(',').includes(L.id) && !overlayBusy()) { toast(`💌 ${s.partner.name} left you a letter`); play('spark', .6); haptic([60, 90, 60]); } }
+  letSeen = ids;
+}
+function drawLetters(force) {
+  const s = state; if (!s || !letOpen) return;
+  document.querySelectorAll('.ltabs button').forEach(b => b.classList.toggle('on', b.dataset.t === letTab));
+  setT($('letInN'), lettersReady(s) || '');
+  if (letReading) return;
+  if (letTab === 'write') { if (!force && $('letText')) return; return drawWrite(s); }
+  const key = JSON.stringify([letTab, s.letters, Math.floor(Date.now() / 60000)]); if (!force && key === letKey) return; letKey = key;
+  const them = esc(s.partner.name), mine = letTab === 'out', L = (s.letters || []).filter(x => x.mine === mine), now = Date.now();
+  if (!L.length) { $('letBody').innerHTML = `<div class="glass center"><p class="muted">${mine ? `You haven't written ${them} anything yet. Leave one for a moment they'll need it 🤍` : `No letters from ${them} yet. Maybe write one first, and they'll feel the pull to write back 😉`}</p><button class="btn wide" id="letGoW" style="margin-top:12px">Write a letter ✍️</button></div>`; $('letGoW').onclick = () => { letTab = 'write'; drawLetters(true); }; return; }
+  const title = x => x.when ? `Open when ${esc(x.when)}` : 'A sealed letter';
+  $('letBody').innerHTML = `<div class="glass">${L.map(x => {
+    if (mine) return `<div class="env read"><span class="ee">${x.openedAt ? '💌' : '✉️'}</span><span style="flex:1"><b>${title(x)}</b><small>${x.openedAt ? `Opened ${ago(x.openedAt)} 🤍` : x.unlockAt && x.unlockAt > now ? `Sealed · opens in ${until(x.unlockAt)}` : 'Waiting to be opened'}</small></span>${x.openedAt ? '' : `<button class="link" data-del="${x.id}" style="min-height:0">Take back</button>`}</div>`;
+    if (x.unlockAt && x.unlockAt > now) return `<div class="env sealed"><span class="ee">🔒</span><span><b>${title(x)}</b><small>Sealed by ${them} · opens in ${until(x.unlockAt)}</small></span></div>`;
+    return `<button class="env${x.openedAt ? ' read' : ' new'}" data-open="${x.id}"><span class="ee">${x.openedAt ? '💌' : '✉️'}</span><span><b>${title(x)}</b><small>${x.openedAt ? 'Read it again' : `From ${them} · ${ago(x.at)}`}</small></span></button>`;
+  }).join('')}</div>`;
+  $('letBody').querySelectorAll('[data-open]').forEach(b => b.onclick = () => readLetter(L.find(x => x.id === b.dataset.open)));
+  $('letBody').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!(await ask('Take this letter back?', `${them} hasn't opened it yet. It'll disappear as if it was never sent.`, 'Take it back', 'Keep it'))) return; await api('/letters/delete', { id: b.dataset.del }); letKey = ''; await route(); drawLetters(true); });
+}
+async function readLetter(x) {
+  if (!x) return; const them = esc(state.partner.name);
+  if (!x.openedAt && x.when && !(await ask(`Open when ${x.when}?`, `${them} wrote this for exactly that moment. Only open it if it's true right now 🤍`, "It's true. Open it", 'Not yet'))) return;
+  audio(); const r = await api('/letters/open', { id: x.id }); if (!r || !r.ok) return toast(r && r.error === 'sealed' ? 'Still sealed ⏳' : "Couldn't open it. Try again.");
+  letReading = x.id; play('reveal'); haptic([40, 60, 40]);
+  $('letBody').innerHTML = `<div class="paper"><p class="pw">${x.when ? `Open when ${esc(x.when)}` : 'Sealed, until now'}</p><div class="pt">${esc(r.text)}</div><p class="sig">— ${them}</p></div>
+    <button class="btn wide" id="letReply" style="margin-top:16px">Write one back 💌</button><button class="link" id="letBack">Back to letters</button>`;
+  $('letBack').onclick = () => { letReading = null; letKey = ''; drawLetters(true); };
+  $('letReply').onclick = () => { letReading = null; letTab = 'write'; drawLetters(true); };
+  route();
+}
+function drawWrite(s) {
+  const them = esc(s.partner.name), A = s.settings && s.settings.anniv;
+  const annivAt = A ? (() => { const a = new Date(A + 'T09:00:00'), n = new Date(); let t = new Date(n.getFullYear(), a.getMonth(), a.getDate(), 9); if (t < n) t.setFullYear(n.getFullYear() + 1); return t.getTime(); })() : null;
+  const seals = [['Tomorrow morning ☀️', nextMorning()], ['In a week', Date.now() + 7 * 86400000], ['In a month', Date.now() + 30 * 86400000]].concat(annivAt ? [['Our anniversary 💍', annivAt]] : []);
+  $('letBody').innerHTML = `<div class="glass stack" style="text-align:left">
+    <h3>When should ${them} open it?</h3>
+    <div class="ideas wpick" id="wWhens">${WHENS.map(w => `<button data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+    <input class="field" id="wCustom" maxlength="60" placeholder="…or your own: Open when…">
+    <p class="muted small" style="margin-top:4px">Or seal it until a moment:</p>
+    <div class="ideas wpick" id="wSeals">${seals.map(([l, t]) => `<button data-s="${t}">${l}</button>`).join('')}</div>
+    <textarea class="field" id="letText" rows="7" maxlength="2000" placeholder="Write it like they're reading it at exactly that moment. Say the thing you'd say if you were there."></textarea>
+    <button class="btn wide" id="letSend">Seal it &amp; send 💌</button>
+    <p class="muted small center">They'll get a buzz that a letter is waiting, but only see what it says when they open it.</p></div>`;
+  const sync = () => { document.querySelectorAll('#wWhens button').forEach(b => b.classList.toggle('on', !wSeal && !$('wCustom').value.trim() && b.dataset.w === wWhen)); document.querySelectorAll('#wSeals button').forEach(b => b.classList.toggle('on', +b.dataset.s === wSeal)); };
+  document.querySelectorAll('#wWhens button').forEach(b => b.onclick = () => { wWhen = b.dataset.w; wSeal = null; $('wCustom').value = ''; sync(); play('tap'); });
+  document.querySelectorAll('#wSeals button').forEach(b => b.onclick = () => { wSeal = wSeal === +b.dataset.s ? null : +b.dataset.s; sync(); play('tap'); });
+  $('wCustom').oninput = () => { if ($('wCustom').value.trim()) wSeal = null; sync(); };
+  sync();
+  $('letSend').onclick = async () => {
+    const text = $('letText').value.trim(); if (!text) return $('letText').focus();
+    const custom = $('wCustom').value.trim().replace(/^open when\s*/i, ''), when = wSeal ? '' : (custom || wWhen);
+    audio(); $('letSend').disabled = true;
+    const r = await api('/letters/write', { text, when, unlockAt: wSeal || null }); $('letSend').disabled = false;
+    if (!r || !r.ok) return toast(r && r.error === 'full' ? "That's a lot of unopened letters. Let them catch up 🤍" : "Couldn't send it. Try again.");
+    play('lock'); confetti(40); haptic([30, 50, 30]); toast(`Sealed and sent to ${s.partner.name} 💌`);
+    wSeal = null; letTab = 'out'; letKey = ''; await route(); drawLetters(true);
+  };
+}
+document.querySelectorAll('.ltabs button').forEach(b => b.addEventListener('click', () => { letTab = b.dataset.t; letReading = null; letKey = ''; play('tap'); drawLetters(true); }));
+$('letBtn').addEventListener('click', () => openLetters());
+$('letClose').addEventListener('click', () => { letOpen = false; letReading = null; $('over').classList.remove('show'); route(); });
+
 function drawUs() {
   const s = state; if (!s) return; const S = s.stats || {}, K = (s.games && s.games.streak) || {}, set = s.settings || {};
   $('usMe').textContent = initial(s.me.name); $('usThem').textContent = initial(s.partner.name);
@@ -2128,8 +2239,12 @@ function drawUs() {
   $('usQDone').textContent = Q.done ? 'Complete! 🎉' : '';
   $('usQuest').innerHTML = ['sessions', 'sparks', 'games'].map(k => `<div class="qbar"><div class="row2"><span>${lbl[k]}</span><span>${Math.min(Q[k] || 0, Q.goal[k])}/${Q.goal[k]}</span></div><div class="prog2"><i style="width:${Math.min(100, (Q[k] || 0) / Q.goal[k] * 100)}%"></i></div></div>`).join('');
   $('usBadges').innerHTML = BADGES.map(([e, t, f]) => `<div class="bdg${f(S, K, appDays) ? ' on' : ''}"><i>${e}</i>${t}</div>`).join('');
+  const SN = s.games && s.games.season, past = (SN && SN.past) || [];
+  $('usSeasons').innerHTML = (SN ? `<div class="season"><span class="se">${SN.e}</span><span style="flex:1"><b>Now: ${esc(SN.name)}</b><small>Day ${SN.dayIn} of 14 · ${Math.min(SN.n, SN.goal)}/${SN.goal} answered together${SN.done ? ' · complete 🏆' : ''}</small><div class="sbar"><i style="width:${Math.min(100, SN.n / SN.goal * 100)}%"></i></div></span></div>` : '')
+    + (past.length ? `<div class="badges" style="margin-top:10px">${past.map(p => `<div class="bdg on"><i>${p.e}</i>${esc(p.name)}</div>`).join('')}</div>` : '<p class="muted small" style="margin-top:8px">Completed seasons collect here 🏆</p>');
+  const SE = { firsts: '🌱', unspoken: '🤫', senses: '🌹', future: '🌙', tease: '🔥', roots: '🌳', gratitude: '🕯️' };
   const M = s.memories || [], them = esc(s.partner.name);
-  $('usMem').innerHTML = M.length ? M.slice(0, 60).map((m, i) => `<div class="mem" style="animation-delay:${Math.min(i, 8) * 50}ms"><div class="md">${new Date(m.day + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</div><div class="mq">${esc(m.q)}</div><div class="ma"><b>You:</b> ${esc(m.me || '')}</div><div class="ma"><b>${them}:</b> ${esc(m.them || '')}</div></div>`).join('')
+  $('usMem').innerHTML = M.length ? M.slice(0, 60).map((m, i) => `<div class="mem" style="animation-delay:${Math.min(i, 8) * 50}ms"><div class="md">${new Date(m.day + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</div><div class="mq">${m.sk && SE[m.sk] ? SE[m.sk] + ' ' : ''}${esc(m.q)}</div><div class="ma"><b>You:</b> ${esc(m.me || '')}</div><div class="ma"><b>${them}:</b> ${esc(m.them || '')}</div></div>`).join('')
     : '<p class="muted small">Answer today\'s spark together and your first memory lands here ✨</p>';
 }
 $('usBtn').addEventListener('click', openUs);
