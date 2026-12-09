@@ -2325,9 +2325,9 @@ function flyReacts() {
 function flyOne(e) { const f = document.createElement('div'); f.className = 'flyr'; f.textContent = e; f.style.left = (10 + Math.random() * 75) + '%'; f.style.setProperty('--fx', (Math.random() * 80 - 40) + 'px'); document.body.appendChild(f); setTimeout(() => f.remove(), 2700); }
 function drawMovie(force) {
   const s = state; if (!s || !s.movie || !mvOpen) return; const M = s.movie, P = M.party, them = esc(s.partner.name);
-  const key = JSON.stringify([P && { ...P, pos: 0 }, M.chat.length, M.list, M.invite, M.rate, mvTab, mvSvc, mvOn]);
+  const key = JSON.stringify([P && { ...P, pos: 0 }, M.chat.length, M.list, M.links, M.invite, M.rate, mvTab, mvSvc, mvOn]);
   if (!force && key === mvKey) return;
-  if (document.activeElement && ['mvUrl', 'mvTitle', 'mvMsg', 'mvAddT', 'mvWhen', 'mvInvT', 'mvNote', 'mvFrom'].includes(document.activeElement.id)) return;
+  if (document.activeElement && ['mvUrl', 'mvTitle', 'mvMsg', 'mvAddT', 'mvWhen', 'mvInvT', 'mvNote', 'mvFrom', 'mvLkN', 'mvLkU'].includes(document.activeElement.id)) return;
   // the player lives outside the redrawn area, so redraws never reload it
   if (!(P && P.kind === 'yt')) mvKill();
   $('mvHost').hidden = !(P && P.kind === 'yt');
@@ -2364,11 +2364,15 @@ function drawMovie(force) {
   h += `<div class="glass stack" style="text-align:left"><h3>Our watchlist 🎞️</h3><div class="yturl"><input class="field" id="mvAddT" maxlength="100" placeholder="Add a film or show" autocomplete="off"><button class="btn" id="mvAdd">Add</button></div>
     ${todo.map(x => `<div class="wl"><span><b>${esc(x.title)}</b><small>${esc(x.service)} · added by ${x.by === 'me' ? 'you' : them}</small></span>${P ? '' : `<button class="btn" data-watch="${x.id}">Watch</button>`}<button class="rx" data-del="${x.id}" style="border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer">✕</button></div>`).join('') || '<p class="muted small">Add the things you keep saying you\'ll watch together.</p>'}
     ${done.length ? `<p class="muted small" style="margin-top:12px">Watched together</p>${done.map(x => `<div class="wl"><span><b>${esc(x.title)}</b><small>You: ${x.mine ? '⭐'.repeat(x.mine.s) : 'not rated'} · ${them}: ${x.theirs ? '⭐'.repeat(x.theirs.s) : x.theyRated ? 'rated (rate it to see)' : 'not rated'}</small>${x.theirs && x.theirs.note ? `<small>“${esc(x.theirs.note)}”</small>` : ''}</span>${x.mine ? '' : `<div class="stars" data-rate="${x.id}" style="flex:none">${[1, 2, 3, 4, 5].map(n => `<button data-s="${n}" style="font-size:16px">⭐</button>`).join('')}</div>`}</div>`).join('')}` : ''}</div>`;
+  const lk = M.links || [];
+  h += `<div class="glass stack" style="text-align:left"><h3>Our links 🔗</h3><p class="muted small">Your own shortcuts to the sites you watch on. Both of you see them.</p>
+    ${lk.map(x => `<div class="wl"><span><b>${esc(x.name)}</b><small>${esc(x.url.replace(/^https?:\/\//, '').slice(0, 40))}</small></span><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open</a><button class="rx" data-lkdel="${x.id}" style="border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer">✕</button></div>`).join('')}
+    <input class="field" id="mvLkN" maxlength="40" placeholder="Name" autocomplete="off"><div class="yturl"><input class="field" id="mvLkU" placeholder="https://…" inputmode="url" autocomplete="off"><button class="btn" id="mvLkAdd">Add</button></div></div>`;
   $('mvBody').innerHTML = h;
   if (P && P.kind === 'yt') { mvMakePlayer(); $('mvJoinBtn').hidden = mvOn; }
   if ($('mvChat')) $('mvChat').scrollTop = 1e6;
   // wiring
-  const call = async (path, b) => { audio(); const r = await api(path, b || {}); if (r.error) toast({ link: "That doesn't look like a YouTube link", novideo: "Couldn't find that video", title: 'Add a title first', dupe: "That's already on the list", when: 'Pick a time', none: 'That party has ended' }[r.error] || 'Try again'); mvKey = ''; await route(); drawMovie(true); return r; };
+  const call = async (path, b) => { audio(); const r = await api(path, b || {}); if (r.error) toast({ link: "That doesn't look like a YouTube link", novideo: "Couldn't find that video", title: 'Add a title first', dupe: "That's already on the list", when: 'Pick a time', url: "That link doesn't look right", full: 'That list is full', none: 'That party has ended' }[r.error] || 'Try again'); mvKey = ''; await route(); drawMovie(true); return r; };
   $('mvBody').querySelectorAll('[data-mv]').forEach(b => b.onclick = () => call(b.dataset.mv));
   $('mvBody').querySelectorAll('[data-ans]').forEach(b => b.onclick = () => { call('/mv/invite/answer', { yes: b.dataset.ans === '1' }); if (b.dataset.ans === '1') { confetti(50); play('win'); } });
   $('mvBody').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { mvTab = b.dataset.tab; drawMovie(true); play('tap'); });
@@ -2384,6 +2388,8 @@ function drawMovie(force) {
   if ($('mvSend')) { const send = () => { const t = $('mvMsg').value.trim(); if (!t) return; $('mvMsg').value = ''; api('/mv/chat', { t }).then(() => { mvKey = ''; route().then(() => drawMovie(true)); }); play('tap', .5); }; $('mvSend').onclick = send; $('mvMsg').onkeydown = e => { if (e.key === 'Enter') send(); }; }
   if ($('mvEnd')) $('mvEnd').onclick = async () => { if (!(await ask('End movie night?', 'It ends for both of you.', 'End it', 'Keep watching'))) return; if (mvOn && mvP) try { mvP.pauseVideo(); } catch (e) {} call('/mv/end', { finished: true }); };
   if ($('mvAdd')) { const add = () => { const t = $('mvAddT').value.trim(); if (!t) return $('mvAddT').focus(); call('/mv/list/add', { title: t, service: 'Other' }); }; $('mvAdd').onclick = add; $('mvAddT').onkeydown = e => { if (e.key === 'Enter') add(); }; }
+  if ($('mvLkAdd')) { const add = () => { let u = $('mvLkU').value.trim(); if (!u) return $('mvLkU').focus(); if (!/^https?:\/\//i.test(u)) u = 'https://' + u; call('/mv/link/add', { name: $('mvLkN').value, url: u }); }; $('mvLkAdd').onclick = add; $('mvLkU').onkeydown = e => { if (e.key === 'Enter') add(); }; }
+  $('mvBody').querySelectorAll('[data-lkdel]').forEach(b => b.onclick = () => call('/mv/link/del', { id: b.dataset.lkdel }));
   $('mvBody').querySelectorAll('[data-del]').forEach(b => b.onclick = () => call('/mv/list/del', { id: b.dataset.del }));
   $('mvBody').querySelectorAll('[data-watch]').forEach(b => b.onclick = () => { const x = M.list.find(y => y.id === b.dataset.watch); mvTab = 'ext'; call('/mv/start', { kind: 'ext', title: x.title, service: x.service === 'Other' ? mvSvc : x.service, listId: x.id }); });
   $('mvBody').querySelectorAll('[data-rate]').forEach(g => g.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { call('/mv/list/rate', { id: g.dataset.rate, stars: +b.dataset.s, note: $('mvNote') ? $('mvNote').value : '' }); play('win', .6); }));

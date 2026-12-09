@@ -117,6 +117,16 @@ export async function movieApi(path, body, { pair, side, notify, push, bonus, gr
     return { ok: true };
   }
   if (path === '/mv/invite/clear') { M.invite = null; return { ok: true }; }
+  // ----- your own saved links (shared between you both) -----
+  if (path === '/mv/link/add') {
+    M.links = M.links || [];
+    const name = String(body.name || '').trim().slice(0, 40); let u;
+    try { u = new URL(String(body.url || '').trim()); } catch (e) { return { error: 'url' }; }
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return { error: 'url' };
+    if (M.links.length >= 30) return { error: 'full' };
+    M.links.push({ id: rid(), name: name || u.hostname.replace(/^www\./, ''), url: u.href, by: side }); return { ok: true };
+  }
+  if (path === '/mv/link/del') { M.links = (M.links || []).filter(x => x.id !== body.id); return { ok: true }; }
   return null;
 }
 const fmtT = ms => { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
@@ -135,6 +145,7 @@ export function movieView(pair, side) {
     list: M.list.slice(0, 80).map(x => ({ id: x.id, title: x.title, service: x.service, by: rel(x.by), watched: x.watched || null,
       mine: x.ratings && x.ratings[side] ? x.ratings[side] : null, theirs: x.ratings && x.ratings[side] && x.ratings[them] ? x.ratings[them] : null, theyRated: !!(x.ratings && x.ratings[them]) })),
     rate: M.lastWatched || null,
+    links: (M.links || []).map(x => ({ id: x.id, name: x.name, url: x.url, by: rel(x.by) })),
     invite: M.invite ? { by: rel(M.invite.by), when: M.invite.when, title: M.invite.title, ans: M.invite.ans } : null,
     services: SERVICES, reactSet: REACTS, now,
   };
