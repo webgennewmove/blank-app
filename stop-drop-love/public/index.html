@@ -355,6 +355,22 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .tdcard { margin: 14px 0; padding: 22px 18px; border-radius: 20px; font: 600 24px/1.25 'Cormorant Garamond', serif; background: linear-gradient(160deg, rgba(255,143,184,.3), rgba(199,125,255,.22)); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 6px 0 rgba(0,0,0,.3); animation: issue .6s cubic-bezier(.2,1.4,.4,1) both; }
 .td2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .td2 .btn { min-height: 84px; font-size: 20px; flex-direction: column; gap: 2px; }
+.heat { margin-bottom: 12px; }
+.hbar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.hbar i { height: 8px; border-radius: 99px; background: rgba(255,255,255,.1); transition: background .6s; }
+.heat.h0 .hbar i.on { background: #ffd1e3; } .heat.h1 .hbar i.on { background: #ff9cc2; } .heat.h2 .hbar i.on { background: #ff6f91; }
+.heat.h3 .hbar i.on { background: linear-gradient(90deg, #ff6f61, #ff3d6e); box-shadow: 0 0 10px rgba(255,80,100,.6); }
+.heat.h4 .hbar i.on { background: linear-gradient(90deg, #ff3d6e, #b23cff); box-shadow: 0 0 14px rgba(200,60,255,.7); animation: glowp 1.2s ease-in-out infinite; }
+.hrow { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 12.5px; color: rgba(255,255,255,.7); flex-wrap: wrap; }
+.hrow b { color: #fff; font-size: 14px; }
+.heat.h3 ~ .tdcard, .heat.h3 ~ * .tdcard { box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 6px 0 rgba(0,0,0,.3), 0 0 30px rgba(255,80,100,.35); }
+.heat.h4 ~ .tdcard { background: linear-gradient(160deg, rgba(255,61,110,.45), rgba(178,60,255,.4)); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 6px 0 rgba(0,0,0,.3), 0 0 40px rgba(200,60,255,.45); }
+.moods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.mood { border: 0; cursor: pointer; color: var(--ink); font: inherit; text-align: center; padding: 14px 10px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: linear-gradient(160deg, rgba(255,143,184,.22), rgba(199,125,255,.16)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 0 rgba(0,0,0,.3); transition: transform .15s; }
+.mood:active { transform: translateY(3px); } .mood.cur { outline: 2px solid #ffe2bd; }
+.mood .me2 { font-size: 32px; } .mood b { font: 600 19px 'Cormorant Garamond', serif; } .mood small { font-size: 12px; opacity: .7; line-height: 1.3; }
+.mood:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 </style>
 </head>
@@ -1363,7 +1379,7 @@ function drawVouchers(s) {
   $('vouchers').querySelectorAll('.ticket').forEach((el, i) => el.onclick = () => { play('tap'); openVoucher(s.redeemed[i]); });
 }
 // ======================= GAMES HUB =======================
-let hubOpen = false, playing = null, hubFrom = null, playKey = '', wsDrag = false, wsPending = false, wsTap = null, prevG = {};
+let tdPicking = false, hubOpen = false, playing = null, hubFrom = null, playKey = '', wsDrag = false, wsPending = false, wsTap = null, prevG = {};
 const GAMES = [
   { k: 'ws', e: '🔎', t: 'Love Word Search', d: 'Race to find the words first' },
   { k: 'c4', e: '💗', t: 'Four Hearts', d: 'Drop hearts. Four in a row wins' },
@@ -1394,7 +1410,8 @@ function drawHub() {
 const START = { ws: '/g/ws/new', c4: '/g/c4/new', wyr: '/g/wyr/next', td: '/g/td/start' };
 async function openPlay(k) {
   playing = k; playKey = ''; hubOpen = false; show('scPlay'); $('playCard').innerHTML = '<p class="muted center">Setting up… ✨</p>';
-  if (!state.games || !state.games[k]) await api(START[k], {});
+  if (!state.games || !state.games[k] || k === 'td') await api(START[k], {});
+  tdPicking = false;
   await route(); drawPlay(true);
 }
 $('playBtn').addEventListener('click', () => { audio(); openHub('home'); });
@@ -1485,21 +1502,37 @@ function drawWYR(Q, c, them, prev) {
 
 // ---------- truth or dare ----------
 function drawTD(T, c, them, prev) {
+  if (!T.road || (tdPicking && T.status !== 'doing')) {
+    if (prev && prev.road !== T.road) tdPicking = false;
+    c.innerHTML = `<div class="center"><h2>Pick your mood 🎭</h2><p class="muted small" style="margin-top:6px">Every truth or dare you go through with turns up the heat. Chicken out and it cools down.</p></div>
+      <div class="moods">${T.roads.map(m => `<button class="mood${T.road === m.k ? ' cur' : ''}" data-road="${m.k}"><span class="me2">${m.e}</span><b>${m.name}</b><small>${m.d}</small></button>`).join('')}</div>
+      ${T.road ? '<button class="link" id="moodCancel" style="display:block;margin:10px auto 0">Keep the current mood</button>' : ''}`;
+    c.querySelectorAll('[data-road]').forEach(b => b.onclick = () => { play('spark'); haptic([20, 30, 60]); tdPicking = false; gAct('/g/td/road', { road: b.dataset.road }); });
+    if ($('moodCancel')) $('moodCancel').onclick = () => { tdPicking = false; drawPlay(true); };
+    return;
+  }
+  if (prev && prev.road !== T.road && T.road) { floater(`Mood: ${T.roadName}`, c); }
   if (prev && prev.status !== T.status) { if (T.status === 'doing') play('reveal', .8); if (T.status === 'done') T.result === 'done' ? (play('win'), confetti(50)) : play('nope'); if (T.status === 'choose' && T.turn === 'me') play('check'); }
+  if (prev && T.heat > prev.heat) { setTimeout(() => { play('spark'); haptic([30, 30, 30, 30, 120]); floater(`Heat up: ${T.heatName}`, c); }, 600); }
   const mine = T.turn === 'me', who = mine ? 'You' : them;
-  let h = `<div class="gtop"><b style="font:600 20px 'Cormorant Garamond',serif">Truth or Dare</b><span class="sc ${mine ? 'me' : 'them'}">${mine ? 'Your turn' : them + "'s turn"}</span></div>`;
-  if (T.status === 'choose') h += mine ? `<p class="center">Truth or dare? 😏</p><div class="td2"><button class="btn ghost" data-k="truth">🤫<span>Truth</span></button><button class="btn" data-k="dare">🔥<span>Dare</span></button></div>`
-    : `<p class="center muted" style="margin:20px 0">${them} is choosing… 😏</p>`;
+  const meter = `<div class="heat h${T.heat}"><div class="hbar">${[0, 1, 2, 3, 4].map(i => `<i class="${i <= T.heat ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="hrow"><b>${T.roadName} · ${T.heatName}</b><span>${T.heat < 4 ? `${T.toNext} more to heat up` : 'Maximum heat'} · 🐔 you ${T.chickens.me} · ${them} ${T.chickens.them}</span></div></div>`;
+  let h = `<div class="gtop"><b style="font:600 20px 'Cormorant Garamond',serif">Truth or Dare</b><span class="sc ${mine ? 'me' : 'them'}">${mine ? 'Your turn' : them + "'s turn"}</span></div>${meter}`;
+  if (T.status === 'choose') h += (mine ? `<p class="center">Truth or dare? 😏 <span class="muted small">Worth +${T.pts}</span></p><div class="td2"><button class="btn ghost" data-k="truth">🤫<span>Truth</span></button><button class="btn" data-k="dare">🔥<span>Dare</span></button></div>`
+    : `<p class="center muted" style="margin:20px 0">${them} is choosing… 😏</p>`) + '<button class="link" id="moodBtn" style="display:block;margin:12px auto 0">Change mood 🎭</button>';
   else {
     h += `<p class="center muted small">${who} picked <b>${T.kind === 'truth' ? 'Truth 🤫' : 'Dare 🔥'}</b></p><div class="tdcard center">${esc(T.card)}</div>`;
-    if (T.status === 'doing') h += mine ? `<p class="center">Go on then 😌 ${them} will confirm you did it.</p>`
-      : `<p class="center">Did ${them} do it?</p><div class="td2"><button class="btn ghost" data-ok="0">🐔<span style="font-size:15px">Chickened out</span></button><button class="btn" data-ok="1">✅<span style="font-size:15px">Done! +4</span></button></div>`;
-    else h += `<h3 class="center">${T.result === 'done' ? `${who} did it! +4 💗` : `${who} chickened out 🐔`}</h3><button class="btn wide" id="tdNext" style="margin-top:12px">Next turn →</button>`;
+    if (T.status === 'doing') h += mine ? `<p class="center">Go on then 😌 ${them} will confirm you did it. <span class="muted small">+${T.pts}, or 🐔 −2</span></p>`
+      : `<p class="center">Did ${them} do it?</p><div class="td2"><button class="btn ghost" data-ok="0">🐔<span style="font-size:15px">Chickened out</span></button><button class="btn" data-ok="1">✅<span style="font-size:15px">Done! +${T.pts}</span></button></div>`;
+    else h += `<h3 class="center">${T.result === 'done' ? `${who} did it! +${T.pts} 💗` : `${who} chickened out 🐔 −2`}</h3>
+      <p class="center muted small">${T.result === 'done' ? (T.heat < 4 ? "The heat's rising… 🔥" : 'Still at maximum heat 😈') : 'The heat cools down a level.'}</p>
+      <button class="btn wide" id="tdNext" style="margin-top:12px">Next turn →</button>`;
   }
   c.innerHTML = h;
   c.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { play('lock', .7); gAct('/g/td/choose', { kind: b.dataset.k }); });
   c.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => gAct('/g/td/judge', { ok: b.dataset.ok === '1' }));
   if ($('tdNext')) $('tdNext').onclick = () => gAct('/g/td/next');
+  if ($('moodBtn')) $('moodBtn').onclick = () => { tdPicking = true; play('tap'); drawPlay(true); };
 }
 setInterval(() => { if ((hubOpen || playing) && !document.hidden && token) route().then(() => { if (playing) drawPlay(); else if (hubOpen && !$('scHub').hidden) drawHub(); }); }, 2000);
 
