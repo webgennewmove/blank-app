@@ -633,6 +633,7 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
       <button class="qn" id="letBtn" style="--i:4"><span class="qi">💌</span>Letters</button>
       <button class="qn" id="usBtn" style="--i:5"><span class="qi">💞</span>Us</button>
     </nav>
+    <div class="glass stack" id="dailyCard" hidden></div>
     <button class="glass gmini" id="aMini" hidden></button>
     <div class="glass gmini" id="gMini" hidden></div>
     <div class="glass stack" id="partnerPush" hidden>
@@ -1334,6 +1335,7 @@ function render(s) {
   if (dn && !hot) dn.remove(); else if (hot && !dn) $('playBtn').insertAdjacentHTML('beforeend', '<i class="dotn" aria-label="Your move"></i>');
   $('gear').hidden = false;
   drawSpark(s); drawPresence(s); drawToday(s); drawPartnerPush(s); lettersNotice(s); if (letOpen) drawLetters(); drawHomeGarden(s); if (gardenOpen) drawGarden(); if (window.drawHomeArcade) { drawHomeArcade(s); if (arcOpen) drawArcade(); }
+  if (window.drawDaily) drawDaily(s);
   if (misOpen) drawMissions(); if (mapOpen) drawMap();
   setT($('tally'), (s.stats && s.stats.sessions) || 0);
   if (s.thinkFrom && s.thinkFrom > +store.get('thinkSeen', 0)) {
@@ -2473,5 +2475,6 @@ route();
 <script src="/arc-darts.js"></script>
 <script src="/arc-draw.js"></script>
 <script src="/arc-hoops.js"></script>
+<script src="/daily.js"></script>
 </body>
 </html>
