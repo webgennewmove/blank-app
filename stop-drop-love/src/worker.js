@@ -13,6 +13,49 @@ function serve(path) {
 const RANGES = [[5, 15], [15, 45], [30, 90], [60, 180], [120, 360]];
 const EVERY = [30, 60, 120, 180, 240];
 const LENS = [10, 15, 20, 30];
+
+// "How well do you know me?" questions, and what love points buy
+const QUESTIONS = [
+  "What's your favourite colour?",
+  "What's your favourite food?",
+  "What's your go-to comfort snack?",
+  "What's your favourite film of all time?",
+  "What song has been stuck in your head lately?",
+  "Where's your dream holiday?",
+  "What did you want to be when you were little?",
+  "What's your biggest fear?",
+  "What's your go-to drink order?",
+  "What's your favourite season?",
+  "Who's your celebrity crush?",
+  "What's the one thing you'd save in a fire?",
+  "What's your biggest pet peeve?",
+  "What's your favourite thing about me?",
+  "What's your ideal date night?",
+  "What's your favourite memory of us?",
+  "What was your first impression of me?",
+  "What's your most used emoji?",
+  "Which app do you open the most?",
+  "What food would you never eat?",
+  "What's your guilty-pleasure TV show?",
+  "What's your dream car?",
+  "What superpower would you pick?",
+  "What's your favourite smell?",
+  "What makes you laugh the hardest?",
+  "What's your love language?",
+  "What's your karaoke song?",
+  "What phrase do you say way too much?",
+  "What's your perfect lazy Sunday?",
+  "What's your favourite animal?",
+  "What would you do with a million pounds?",
+  "What's your favourite dessert?",
+  "How many kids do you want?",
+  "Where would your dream house be?",
+  "What's your hidden talent?"
+];
+const REWARDS = [
+  [30, 'Pick the film tonight 🎬'], [50, 'Coffee or breakfast on them ☕'], [80, 'A massage, next time you\'re together 💆'],
+  [120, 'A whole hour, phones down, all yours 📵'], [150, 'A date: you plan, they pay 🍝'], [250, 'A surprise gift 🎁'], [400, 'A whole day of yes 💖']
+];
 const DAY = 86400000;
 
 // ---------- shared schedule maths (same as the app) ----------
@@ -69,7 +112,7 @@ async function api(req, env, url) {
   if (path === '/start' && req.method === 'POST') {
     const name = cleanName(body.name); if (!name) return json({ error: 'name' }, 400);
     const id = rand(8), token = rand(), invite = shortCode();
-    await putJ(env, 'pair:' + id, { id, a: { name, token, sub: null }, b: null, invite, rules: { a: null, b: null }, instant: { a: null, b: null }, created: Date.now() });
+    await putJ(env, 'pair:' + id, { id, a: { name, token, sub: null }, b: null, invite, rules: { a: null, b: null }, instant: { a: null, b: null }, points: { a: 0, b: 0 }, round: null, redeemed: [], used: [], created: Date.now() });
     await putJ(env, 'user:' + token, { pair: id, side: 'a' });
     await env.KV.put('invite:' + invite, id, { expirationTtl: 7 * 86400 });
     return json({ token, invite });
@@ -101,13 +144,17 @@ async function api(req, env, url) {
   if (!m) return json({ error: 'auth' }, 401);
   const { pair, side } = m, them = other(side);
 
+  pair.points = pair.points || { a: 0, b: 0 }; pair.redeemed = pair.redeemed || []; pair.used = pair.used || [];
   if (path === '/state') {
     return json({
       me: { name: pair[side].name, side, notify: !!pair[side].sub },
       partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo } : null,
       invite: pair.invite,
       onMe: pair.rules[side], onPartner: pair.rules[them],
-      instant: pair.instant[side], now: Date.now()
+      instant: pair.instant[side], now: Date.now(),
+      points: { me: pair.points[side], them: pair.points[them] || 0 }, rewards: REWARDS,
+      redeemed: pair.redeemed.slice(-12).reverse().map(x => ({ at: x.at, mine: x.by === side, text: REWARDS[x.i][1], cost: REWARDS[x.i][0], done: x.done })),
+      round: roundView(pair.round, side, them)
     });
   }
   if (path === '/demo' && req.method === 'POST') {   // solo testing: pair with a pretend partner
@@ -143,8 +190,53 @@ async function api(req, env, url) {
     await ringPush(env, pair, target);
     return json({ ok: true });
   }
+  // ----- game: How well do you know me? -----
+  const save = () => putJ(env, 'pair:' + pair.id, pair);
+  const demo = !!pair[them].demo;
+  if (path === '/round/start' && req.method === 'POST') {
+    if (pair.round && pair.round.status !== 'done') return json({ ok: true });
+    const pool = QUESTIONS.map((_, i) => i).filter(i => !pair.used.includes(i));
+    const q = pool[Math.floor(Math.random() * pool.length)];
+    pair.used = [...pair.used, q].slice(-20);
+    pair.round = { id: rand(4), q: QUESTIONS[q], ans: { [side]: null, [them]: null }, judge: { [side]: null, [them]: null }, status: 'answer' };
+    if (demo) pair.round.ans[them] = { self: 'test answer', guess: 'test guess' };
+    await save();
+    if (!demo) await push(env, pair[them].sub, { title: `${pair[side].name} started a round 🎲`, body: `How well do you know each other? ${QUESTIONS[q]}` }, pair, them);
+    return json({ ok: true });
+  }
+  if (path === '/round/answer' && req.method === 'POST') {
+    const R = pair.round; if (!R || R.status !== 'answer') return json({ error: 'state' }, 409);
+    const self = cleanName(body.self).slice(0, 60), guess = cleanName(body.guess).slice(0, 60);
+    if (!self || !guess) return json({ error: 'empty' }, 400);
+    R.ans[side] = { self, guess };
+    if (R.ans[them]) {
+      R.status = 'judge';
+      if (demo) { const v = Math.floor(Math.random() * 3); R.judge[them] = v; pair.points[side] += v * 5; }
+      else await push(env, pair[them].sub, { title: `${pair[side].name} answered 👀`, body: 'Both answers are in. Open the app to reveal and judge.' }, pair, them);
+    }
+    await save(); return json({ ok: true });
+  }
+  if (path === '/round/judge' && req.method === 'POST') {
+    const R = pair.round, v = +body.verdict; if (!R || R.status !== 'judge' || R.judge[side] != null || ![0, 1, 2].includes(v)) return json({ error: 'state' }, 409);
+    R.judge[side] = v; if (!demo) pair.points[them] += v * 5;
+    if (R.judge[them] != null) R.status = 'done';
+    await save(); return json({ ok: true });
+  }
+  if (path === '/round/skip' && req.method === 'POST') { pair.round = null; await save(); return json({ ok: true }); }
+  if (path === '/redeem' && req.method === 'POST') {
+    const i = +body.i, rw = REWARDS[i]; if (!rw) return json({ error: 'bad' }, 400);
+    if (pair.points[side] < rw[0]) return json({ error: 'points' }, 409);
+    pair.points[side] -= rw[0]; pair.redeemed.push({ by: side, i, at: Date.now(), done: false }); pair.redeemed = pair.redeemed.slice(-40);
+    await save();
+    if (!demo) await push(env, pair[them].sub, { title: `${pair[side].name} redeemed a reward 🎁`, body: `${rw[1]}. Pay up 😌` }, pair, them);
+    return json({ ok: true });
+  }
+  if (path === '/redeemed/done' && req.method === 'POST') {
+    const x = pair.redeemed.find(x => x.at === +body.at && (x.by === them || demo)); if (x) { x.done = true; await save(); }
+    return json({ ok: true });
+  }
   if (path === '/done' && req.method === 'POST') {
-    await push(env, pair[them].sub, { title: `${pair[side].name} finished your session 💞`, body: `${+body.missions || 0} missions in ${+body.mins || 0} minutes of undivided attention.` }, pair, them);
+    await push(env, pair[them].sub, { title: `${pair[side].name} finished your session 💞`, body: `${+body.mins || 0} minutes of undivided attention.` }, pair, them);
     return json({ ok: true });
   }
   if (path === '/leave' && req.method === 'POST') {
@@ -155,6 +247,14 @@ async function api(req, env, url) {
   return json({ error: 'notfound' }, 404);
 }
 
+function roundView(R, side, them) {
+  if (!R) return null;
+  const both = R.ans[side] && R.ans[them];
+  return {
+    id: R.id, q: R.q, status: R.status, mine: R.ans[side], theirsIn: !!R.ans[them],
+    theirs: both ? R.ans[them] : null, myJudge: R.judge[side], theirJudge: both ? R.judge[them] : null
+  };
+}
 async function ringPush(env, pair, side) {
   const from = pair[other(side)].name;
   await push(env, pair[side].sub, { title: `${from} needs you 💗`, body: 'Stop, drop & love. Hang up, wrap up, and open the app.', ring: true }, pair, side);

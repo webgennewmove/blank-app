@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Stop, Drop &amp; Love</title>
-<meta name="claude:search" content="A love alarm app for couples. Pair once with a one-time invite link, then set a random or regular ring on your partner or hit Drop now; their phone rings like an incoming call and starts a do-not-disturb session of heartfelt online missions. Liquid-glass cards over a real starfield. Like a couples game or attention timer.">
+<meta name="claude:search" content="A love alarm app for couples. Pair once with a one-time invite link, then set a random or regular ring on your partner or hit Drop now; their phone rings like an incoming call and starts a do-not-disturb timer to talk. A guessing game earns love points you spend on rewards. Liquid-glass cards over a real starfield. Like a couples quiz or attention timer.">
 <meta name="theme-color" content="#0b0614">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -109,7 +109,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 40px;
   background-repeat: no-repeat; background-position: right 16px center; }
 select option { color: #111; }
 label.lbl { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px 4px; }
-.grid2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; }
 button:focus-visible, select:focus-visible, .field:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 /* ---------- Hero: the two of you ---------- */
@@ -188,6 +188,23 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .stats div { padding: 14px 8px; border-radius: 18px; background: rgba(0,0,0,.18); font-size: 13px; color: var(--muted); }
 .stats b { display: block; font: 200 40px/1.1 'Inter', sans-serif; color: var(--gold); }
 
+/* points + game */
+.pts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pts div { padding: 14px 8px; border-radius: 18px; background: rgba(0,0,0,.18); text-align: center; font-size: 13px; color: var(--muted); }
+.pts b { display: block; font: 200 38px/1.1 'Inter', sans-serif; color: var(--gold); font-variant-numeric: tabular-nums; }
+.rewards { display: grid; gap: 8px; }
+.rw { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 16px; background: rgba(0,0,0,.16); font-size: 15px; }
+.rw span { flex: 1; }
+.rw small { color: var(--gold); font-weight: 600; white-space: nowrap; }
+.owed { font-size: 14px; display: grid; gap: 6px; }
+.owed div { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 12px; background: rgba(255,217,168,.08); }
+.q { font: italic 600 clamp(28px, 8vw, 36px)/1.15 'Cormorant Garamond', serif; margin: 8px 0 4px; text-wrap: balance; }
+.reveal { display: grid; gap: 10px; text-align: left; margin-top: 12px; }
+.reveal div { padding: 12px 14px; border-radius: 16px; background: rgba(0,0,0,.2); }
+.reveal small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+.reveal b { font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
+.verdicts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.verdicts .btn { padding: 0 6px; font-size: 14px; flex-direction: column; gap: 0; min-height: 64px; line-height: 1.2; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 </style>
 </head>
@@ -273,7 +290,16 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
     <div style="margin-top:14px"><button class="btn drop" id="dropBtn">Drop now 💥</button></div>
     <p class="center" style="margin-top:4px"><button class="link" id="previewBtn">Preview the ring on my phone</button></p>
 
-    <div class="glass stack" id="notifyCard" style="margin-top:8px">
+    <div class="glass stack" style="margin-top:8px">
+      <h3>Love points 💞</h3>
+      <div class="pts"><div><b id="ptsMe">0</b><span id="ptsMeLbl">yours</span></div><div><b id="ptsThem">0</b><span id="ptsThemLbl">theirs</span></div></div>
+      <button class="btn wide" id="playBtn">Play a round 🎲</button>
+      <p class="muted small">"How well do you know me?" Guess each other's answers: nail it for +10, get close for +5. Spend points on rewards below.</p>
+      <div class="rewards" id="rewards"></div>
+      <div class="owed" id="owed"></div>
+    </div>
+
+    <div class="glass stack" id="notifyCard">
       <div class="status" style="background:none;border:0;padding:0"><span>🔔</span><span class="grow" id="notifyText">Turn on notifications so it rings you even when the app is closed.</span></div>
       <button class="btn wide ghost" id="notifyBtn">Turn on notifications</button>
     </div>
@@ -301,24 +327,21 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
   <section class="screen" id="scSession" hidden>
     <div class="glass">
       <span class="chip"><i class="dot"></i>Do not disturb</span>
-      <p class="muted small" id="dropLine" style="margin-top:10px"></p>
-      <div class="ringwrap" style="width:min(48vw,170px);margin-top:12px">
+      <h2 style="margin-top:14px" id="sessTitle">Just you two now.</h2>
+      <p class="muted" id="dropLine" style="margin-top:8px"></p>
+      <div class="ringwrap" style="width:min(56vw,200px);margin-top:16px">
         <svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="90" fill="none" stroke-width="7"/>
           <circle class="prog" id="sprog" cx="100" cy="100" r="90" fill="none" stroke-width="7" stroke-dasharray="565.5" stroke-dashoffset="0"/></svg>
-        <div class="ringin"><div class="big" id="stime" style="font-size:36px">15:00</div><div class="muted" id="sstate">left together</div></div>
+        <div class="ringin"><div class="big" id="stime" style="font-size:40px">15:00</div><div class="muted" id="sstate">left together</div></div>
       </div>
     </div>
-    <div class="glass mission" id="mcard">
-      <div class="muted small" id="mnum">Mission 1</div>
-      <div class="mwhat" id="mwhat"></div>
-      <div id="write" hidden>
-        <textarea class="field" id="wtext" placeholder="Write it here first…"></textarea>
-        <div class="wc"><span id="wcount">0 words</span><button class="link" id="copyW" style="min-height:0;padding:0">Copy to send</button></div>
-      </div>
-      <div id="timed"><div class="bar"><i id="mbar"></i></div><p class="muted small" id="mtime" style="margin-top:8px"></p></div>
-      <button class="btn wide" id="next" style="margin-top:16px" disabled>Done 💞</button>
-    </div>
-    <button class="link" id="endEarly">End session early</button>
+    <button class="btn wide" id="sessPlay">Play a round while you talk 🎲</button>
+    <button class="link" id="endEarly">End session</button>
+  </section>
+
+  <section class="screen" id="scGame" hidden>
+    <div class="glass" id="gameCard"></div>
+    <button class="link" id="gameClose">Close</button>
   </section>
 
   <section class="screen" id="scDone" hidden>
@@ -326,7 +349,7 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
       <div style="font-size:64px;animation:hb 1.4s ease-in-out infinite">💞</div>
       <h2 style="margin-top:6px">Session complete</h2>
       <p class="muted" id="doneMsg" style="margin-top:8px"></p>
-      <div class="stats"><div><b id="statMin">0</b>minutes, all theirs</div><div><b id="statMis">0</b>missions of love</div></div>
+      <div class="stats"><div><b id="statMin">0</b>minutes, all theirs</div><div><b id="statPts">0</b>love points now</div></div>
     </div>
     <button class="btn wide" id="back">Back home</button>
   </section>
@@ -423,28 +446,6 @@ const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute:
 $('timing').innerHTML = RANGE_LBL.map((l, i) => `<option value="S${i}"${i === 1 ? ' selected' : ''}>Randomly, ${l}</option>`).join('')
   + EVERY_LBL.map((l, i) => `<option value="E${i}">Every ${l}</option>`).join('');
 $('len').innerHTML = LENS.map((l, i) => `<option value="${i}"${i === 1 ? ' selected' : ''}>${l} min</option>`).join('');
-
-// ======================= MISSIONS =======================
-const missions = [
-  { t: 'do', s: 120, x: "Record a voice note of at least one minute telling them exactly why you love them. No script. Send it." },
-  { t: 'write', w: 40, x: "Write them a love letter. At least 40 words, then copy it and send it." },
-  { t: 'do', s: 120, x: "Three voice notes saying \"I love you\": your silliest voice, your most serious voice, then your most dramatic movie voice." },
-  { t: 'do', s: 120, x: "Change their contact name to something new and cute. Screenshot it, then send a voice note explaining why you picked it." },
-  { t: 'do', s: 300, x: "Video call. Nothing in your other hand, no other screens. Five minutes, and you're not allowed to talk about your day." },
-  { t: 'write', w: 30, x: "Describe your perfect day together, from waking up to falling asleep. At least 30 words." },
-  { t: 'do', s: 180, x: "Go through your camera roll and send your 3 favourite photos of them, or of you two. Explain each one." },
-  { t: 'do', s: 240, x: "Make them a 5-song playlist right now. Every song has to mean something. Send it with one line about each song." },
-  { t: 'write', w: 30, x: "List 10 tiny things they do that you love. The smaller and more specific, the better." },
-  { t: 'do', s: 120, x: "Voice note: hype them up like a sports commentator for a full minute. Full energy, no breaks." },
-  { t: 'do', s: 240, x: "Plan your next date in detail: where, when, what you'll wear, what you'll eat. Send them the plan." },
-  { t: 'write', w: 25, x: "Write them a poem. At least four lines. Bad poems count double." },
-  { t: 'do', s: 180, x: "Find the oldest message between you two. Screenshot it and send a voice note about what you remember from back then." },
-  { t: 'write', w: 25, x: "Tell them something sweet you've never told them before. Write it out first, then send it." },
-  { t: 'do', s: 300, x: "Video call. For five minutes they talk and you only listen. No interrupting, no phone in your other hand." },
-  { t: 'write', w: 25, x: "Write 3 promises you'll keep to them, and mean every one." },
-  { t: 'do', s: 180, x: "Record a 30-second video saying goodnight (or good morning) to them like it's the last scene of a film." },
-  { t: 'do', s: 180, x: "Take a selfie making the face you make when you think about them. No retakes. Then voice note what you were thinking." }
-];
 
 // ======================= SOUND (pre-rendered, glitch-free) =======================
 let soundOn = store.get('sound', '1') === '1', actx = null, bufs = {}, current = null;
@@ -629,7 +630,7 @@ function render(s) {
     $('ruleText').innerHTML = `Test ring set on you: <b>${ruleLabel(s.onMe)}</b>, ${s.onMe.len} min sessions.`;
     $('setBtn').textContent = 'Update it';
   } else { $('ruleStatus').hidden = true; $('setBtn').textContent = 'Set it 😏'; }
-  notifyUI(); tick();
+  drawPoints(s); notifyUI(); tick(); drawGame();
 }
 function tick() {
   if (!state || !state.partner) return;
@@ -694,7 +695,7 @@ async function wake() { try { if (navigator.wakeLock && !lock) { lock = await na
 
 // ======================= THE SESSION =======================
 let active = null, ringLoop = null, sess = null, declines = 0;
-function show(id) { ['scIncoming', 'scSession', 'scDone'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
+function show(id) { ['scIncoming', 'scSession', 'scGame', 'scDone'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
 function petals(n) {
   const bits = ['🌸', '💗', '🌹', '✨', '💕', '🤍'];
   for (let i = 0; i < n; i++) {
@@ -721,55 +722,112 @@ $('decline').addEventListener('click', () => {
 });
 $('answer').addEventListener('click', () => {
   audio(); wake(); clearInterval(ringLoop); fade(); playMain('begin'); document.title = 'Stop, Drop & Love';
-  $('dropLine').textContent = `Hang up. Wrap up. Put everything down. For the next ${active.len} minutes, it's only ${active.from}.`;
-  const r = rng(active.seed), order = missions.map((_, i) => i);
-  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-  sess = { order, idx: -1, len: active.len * 60, start: Date.now(), end: Date.now() + active.len * 60000, done: 0, m: null, mStart: 0, timer: null };
-  show('scSession'); nextMission(); sess.timer = setInterval(sessTick, 1000); sessTick();
+  $('sessTitle').textContent = `Just you and ${active.from} now.`;
+  $('dropLine').textContent = `Hang up, wrap up, put everything else down. For the next ${active.len} minutes, give ${active.from} all of you. Call them, talk, laugh.`;
+  sess = { len: active.len * 60, start: Date.now(), end: Date.now() + active.len * 60000, timer: null, chimed: false };
+  show('scSession'); sess.timer = setInterval(sessTick, 1000); sessTick();
 });
-function nextMission() {
-  sess.idx++; sess.m = missions[sess.order[sess.idx % sess.order.length]]; sess.mStart = Date.now();
-  const m = sess.m, c = $('mcard'); c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
-  $('mwhat').textContent = m.x; $('write').hidden = m.t !== 'write'; $('timed').hidden = m.t !== 'do';
-  $('wtext').value = ''; $('mbar').style.width = '0%'; updateMission();
-}
-const words = () => ($('wtext').value.trim().match(/\S+/g) || []).length;
-const ready = () => sess.m.t === 'write' ? words() >= sess.m.w : (Date.now() - sess.mStart) / 1000 >= sess.m.s;
-function updateMission() {
-  const m = sess.m, last = Date.now() >= sess.end;
-  $('mnum').textContent = last ? 'Final mission · finish it properly' : `Mission ${sess.idx + 1} · stay with it`;
-  if (m.t === 'write') { const w = words(); $('wcount').textContent = `${w} / ${m.w} words`; $('next').textContent = w >= m.w ? 'Sent it 💞' : `${m.w - w} more word${m.w - w === 1 ? '' : 's'}`; }
-  else { const el = (Date.now() - sess.mStart) / 1000, left = m.s - el; $('mbar').style.width = Math.min(100, el / m.s * 100) + '%';
-    $('mtime').textContent = left > 0 ? `Give it your all: ${fmt(left)} before you can tick it off` : 'You can tick it off now 💞';
-    $('next').textContent = left > 0 ? 'Still going…' : 'Done 💞'; }
-  $('next').disabled = !ready();
-}
 function sessTick() {
+  if (!sess) return;
   const left = (sess.end - Date.now()) / 1000;
-  $('stime').textContent = left > 0 ? fmt(left) : '0:00'; $('sstate').textContent = left > 0 ? 'left together' : 'last one!';
+  $('stime').textContent = fmt(left); $('sstate').textContent = left > 0 ? 'left together' : 'time\'s up 💞';
   $('sprog').style.strokeDashoffset = 565.5 * (1 - Math.max(0, left) / sess.len);
-  const was = $('next').disabled; updateMission(); if (was && !$('next').disabled && sess.m.t === 'do') play('check', .7);
+  if (left <= 0 && !sess.chimed) { sess.chimed = true; if ($('scSession').hidden === false) finish(); else play('spark'); }
 }
-$('wtext').addEventListener('input', () => { const was = $('next').disabled; updateMission(); if (was && !$('next').disabled) play('check', .7); });
-$('copyW').addEventListener('click', () => { const t = $('wtext').value.trim(); if (!t) return;
-  navigator.clipboard.writeText(t).then(() => $('copyW').textContent = 'Copied 💗 now send it', () => $('copyW').textContent = 'Select it and copy');
-  setTimeout(() => $('copyW').textContent = 'Copy to send', 3000); });
-$('next').addEventListener('click', () => { if (!ready()) return; sess.done++; play('spark', .8); if (Date.now() >= sess.end) finish(); else nextMission(); });
 let endArmed = 0;
 $('endEarly').addEventListener('click', () => {
-  if (Date.now() - endArmed < 3000) return finish();
-  endArmed = Date.now(); $('endEarly').textContent = 'Tap again to end. Are you sure? 🥺'; setTimeout(() => $('endEarly').textContent = 'End session early', 3000);
+  if (Date.now() - sess.start > 60000 || Date.now() - endArmed < 3000) return finish();
+  endArmed = Date.now(); $('endEarly').textContent = 'Already? Tap again to end 🥺'; setTimeout(() => $('endEarly').textContent = 'End session', 3000);
 });
 function finish() {
   clearInterval(sess.timer);
   const mins = Math.max(1, Math.round((Date.now() - sess.start) / 60000));
-  $('statMin').textContent = mins; $('statMis').textContent = sess.done;
-  $('doneMsg').textContent = `${mins} minute${mins > 1 ? 's' : ''} where nothing mattered except ${active.from}.${active.preview ? '' : " They'll get a notification that you finished."}`;
+  $('statMin').textContent = mins; $('statPts').textContent = state ? state.points.me : 0;
+  $('doneMsg').textContent = `${mins} minute${mins > 1 ? 's' : ''} where nothing mattered except ${active.from}.`;
   show('scDone'); petals(26); playMain('end');
-  if (!active.preview) { api('/done', { missions: sess.done, mins }); const k = 'tally-' + new Date().toLocaleDateString(); store.set(k, +store.get(k, 0) + 1); }
-  $('tally').textContent = store.get('tally-' + new Date().toLocaleDateString(), 0);
+  if (!active.preview) { api('/done', { mins }); const k = 'tally-' + new Date().toLocaleDateString(); store.set(k, +store.get(k, 0) + 1); }
+  $('tally').textContent = store.get('tally-' + new Date().toLocaleDateString(), 0); sess = null;
 }
 $('back').addEventListener('click', () => { fade(); $('over').classList.remove('show'); sess = null; route(); });
+
+// ======================= GAME: How well do you know me? =======================
+let gameFrom = null, gameKey = '';
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+async function openGame(from) {
+  gameFrom = from; gameKey = '';
+  show('scGame'); $('gameCard').innerHTML = '<p class="muted">Shuffling questions…</p>';
+  if (!state.round || state.round.status === 'done') await api('/round/start', {});
+  await route(); drawGame(true);
+}
+function closeGame() { gameFrom === 'scSession' && sess ? show('scSession') : ($('over').classList.remove('show'), route()); gameFrom = null; }
+$('playBtn').addEventListener('click', () => { audio(); openGame('home'); });
+$('sessPlay').addEventListener('click', () => openGame('scSession'));
+$('gameClose').addEventListener('click', closeGame);
+function drawGame(force) {
+  if (!gameFrom || !state) return;
+  const R = state.round, them = state.partner.name, demo = state.partner.demo;
+  const key = JSON.stringify(R); if (!force && key === gameKey) return; gameKey = key;
+  const c = $('gameCard');
+  if (!R) { c.innerHTML = `<h2>Round skipped</h2><button class="btn wide" id="gNew" style="margin-top:14px">New question 🎲</button>`; $('gNew').onclick = async () => { await api('/round/start', {}); await route(); drawGame(true); }; return; }
+  const head = `<div class="muted small">How well do you know me? 🎲</div><div class="q">${esc(R.q)}</div>`;
+  if (R.status === 'answer' && !R.mine) {
+    c.innerHTML = head + `<p class="muted small">Answer for yourself, then guess ${esc(them)}'s. They do the same.</p>
+      <div class="stack" style="margin-top:12px;text-align:left">
+        <div><label class="lbl" for="gSelf">Your answer</label><input class="field" id="gSelf" maxlength="60" autocomplete="off"></div>
+        <div><label class="lbl" for="gGuess">What you think ${esc(them)} will say</label><input class="field" id="gGuess" maxlength="60" autocomplete="off"></div>
+        <button class="btn wide" id="gSend">Lock it in 🔒</button>
+        <button class="link" id="gSkip" style="justify-self:center">Different question</button>
+      </div>`;
+    $('gSend').onclick = async () => {
+      const self = $('gSelf').value.trim(), guess = $('gGuess').value.trim();
+      if (!self) return $('gSelf').focus(); if (!guess) return $('gGuess').focus();
+      $('gSend').disabled = true; await api('/round/answer', { self, guess }); play('check'); await route(); drawGame(true);
+    };
+    $('gSkip').onclick = async () => { await api('/round/skip', {}); await api('/round/start', {}); await route(); drawGame(true); };
+    return;
+  }
+  if (R.status === 'answer') {
+    c.innerHTML = head + `<div class="reveal"><div><small>You said</small><b>${esc(R.mine.self)}</b></div><div><small>You guessed ${esc(them)} would say</small><b>${esc(R.mine.guess)}</b></div></div>
+      <p style="margin-top:16px"><span class="chip"><i class="dot"></i>Waiting for ${esc(them)} to answer…</span></p>`;
+    return;
+  }
+  const reveal = `<div class="reveal">
+      <div><small>${esc(them)} said</small><b>${esc(R.theirs.self)}</b></div>
+      <div><small>You guessed</small><b>${esc(R.mine.guess)}</b></div>
+      <div><small>You said</small><b>${esc(R.mine.self)}</b></div>
+      <div><small>${esc(them)} guessed</small><b>${esc(R.theirs.guess)}</b></div></div>`;
+  if (R.myJudge == null) {
+    c.innerHTML = head + reveal + `<p style="margin-top:14px">Did ${esc(them)} get <b>yours</b> right?</p>
+      <div class="verdicts"><button class="btn" data-v="2">✅<span>Nailed it</span><small>+10</small></button><button class="btn ghost" data-v="1">🤏<span>Close</span><small>+5</small></button><button class="btn ghost" data-v="0">❌<span>Nope</span><small>0</small></button></div>`;
+    c.querySelectorAll('[data-v]').forEach(b => b.onclick = async () => { c.querySelectorAll('[data-v]').forEach(x => x.disabled = true); await api('/round/judge', { verdict: +b.dataset.v }); play(b.dataset.v === '0' ? 'check' : 'spark'); await route(); drawGame(true); });
+    return;
+  }
+  if (R.status !== 'done') { c.innerHTML = head + reveal + `<p style="margin-top:16px"><span class="chip"><i class="dot"></i>Waiting for ${esc(them)} to judge your guess…</span></p>`; return; }
+  const got = R.theirJudge * 5, gave = R.myJudge * 5, lbl = v => ['❌ Nope', '🤏 Close', '✅ Nailed it'][v];
+  c.innerHTML = head + reveal + `<div class="pts" style="margin-top:14px"><div><b>+${got}</b>for you · ${lbl(R.theirJudge)}</div><div><b>+${gave}</b>for ${esc(them)} · ${lbl(R.myJudge)}</div></div>
+    <p class="muted small" style="margin-top:10px">You now have <b style="color:var(--gold)">${state.points.me}</b> love points.</p>
+    <button class="btn wide" id="gAgain" style="margin-top:14px">Next question 🎲</button>`;
+  if (got) petals(12);
+  $('gAgain').onclick = async () => { await api('/round/start', {}); await route(); drawGame(true); };
+}
+setInterval(() => { if (gameFrom && !document.hidden) route().then(() => drawGame()); }, 3000);
+
+// rewards
+function drawPoints(s) {
+  $('ptsMe').textContent = s.points.me; $('ptsThem').textContent = s.points.them;
+  $('ptsMeLbl').textContent = 'yours'; $('ptsThemLbl').textContent = s.partner.name + "'s";
+  $('rewards').innerHTML = s.rewards.map(([cost, text], i) =>
+    `<div class="rw"><span>${esc(text)}</span><small>${cost} pts</small><button class="btn small${s.points.me >= cost ? '' : ' ghost'}" data-i="${i}" ${s.points.me >= cost ? '' : 'disabled'}>Redeem</button></div>`).join('');
+  $('rewards').querySelectorAll('[data-i]').forEach(b => b.onclick = async () => {
+    b.disabled = true; const r = await api('/redeem', { i: +b.dataset.i });
+    if (!r.ok) return toast('Not enough points yet.');
+    play('spark'); petals(14); toast(`Redeemed 🎁 ${s.partner.demo ? '' : s.partner.name + ' has been told to pay up 😌'}`); route();
+  });
+  const open = s.redeemed.filter(x => !x.done);
+  $('owed').innerHTML = open.length ? '<div class="muted small" style="background:none;padding:0 4px">Redeemed, not yet paid</div>' + open.map(x =>
+    `<div><span>${x.mine ? 'You redeemed' : esc(s.partner.name) + ' redeemed'}: ${esc(x.text)}</span>${!x.mine || s.partner.demo ? `<button class="link" data-at="${x.at}" style="min-height:0;padding:0">Paid ✅</button>` : '<small class="muted">owed</small>'}</div>`).join('') : '';
+  $('owed').querySelectorAll('[data-at]').forEach(b => b.onclick = async () => { await api('/redeemed/done', { at: +b.dataset.at }); route(); });
+}
 $('tally').textContent = store.get('tally-' + new Date().toLocaleDateString(), 0);
 
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {}); } catch (e) {}
