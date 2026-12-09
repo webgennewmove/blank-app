@@ -460,6 +460,21 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .rip { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; pointer-events: none; z-index: 3;
   background: radial-gradient(circle, rgba(255,255,255,.5), rgba(255,255,255,0) 70%); transform: scale(0); animation: rip .55s ease-out forwards; }
 @keyframes rip { to { transform: scale(14); opacity: 0; } }
+/* ---------- Radio ---------- */
+.qnav.q7 { grid-template-columns: repeat(12, 1fr); } .qnav.q7 .qn { grid-column: span 3; } .qnav.q7 .qn:nth-child(n+5) { grid-column: span 4; }
+.rmini { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px; padding: 12px 14px; border: 0; cursor: pointer; color: var(--ink); font: inherit; text-align: left; }
+.rmini img, .rnow img, .rt img { border-radius: 10px; object-fit: cover; background: rgba(255,255,255,.08); flex: none; }
+.rmini b { display: block; font: 600 17px/1.2 'Cormorant Garamond', serif; } .rmini small { display: block; color: var(--muted); font-size: 12px; }
+.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; margin-right: 6px; vertical-align: -1px; } .eq i { width: 3px; background: #9ff0b8; border-radius: 2px; animation: eq .9s ease-in-out infinite; } .eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; }
+@keyframes eq { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+.rnow { display: flex; gap: 14px; align-items: center; text-align: left; } .rnow b { display: block; font: 600 22px/1.2 'Cormorant Garamond', serif; } .rnow small { color: var(--muted); font-size: 13px; }
+.rprog { height: 5px; border-radius: 5px; background: rgba(255,255,255,.12); margin-top: 12px; overflow: hidden; } .rprog i { display: block; height: 100%; background: linear-gradient(90deg, #ffd9a8, #ff8fb8); }
+.rtime { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.rt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border: 0; border-radius: 14px; background: rgba(0,0,0,.16); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.rt + .rt { margin-top: 7px; } .rt.cur { background: rgba(125,255,176,.12); box-shadow: inset 0 0 0 1px rgba(125,255,176,.35); }
+.rt span { flex: 1; min-width: 0; } .rt b { display: block; font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rt small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rt .rx { border: 0; background: none; color: var(--muted); font-size: 16px; padding: 6px; cursor: pointer; }
+.rstat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .rstat div { padding: 10px; border-radius: 14px; background: rgba(0,0,0,.16); font-size: 12.5px; } .rstat b { display: block; font-size: 14px; }
 /* ---------- Garden, missions, love map ---------- */
 .qnav .qn { padding: 11px 4px 9px; } .qnav .qn .qi { font-size: 25px; }
 .gmini { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 14px 16px; text-align: left; cursor: pointer; }
@@ -613,14 +628,16 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
       <div class="tday" id="tday"></div>
     </div>
 
-    <nav class="qnav" aria-label="Sections" style="grid-template-columns:1fr 1fr 1fr">
+    <nav class="qnav q7" aria-label="Sections">
       <button class="qn" id="gardenBtn" style="--i:0"><span class="qi" id="gardenIco">🌱</span>Garden</button>
       <button class="qn" id="playBtn" style="--i:1"><span class="qi">🎮</span>Games</button>
-      <button class="qn" id="misBtn" style="--i:2"><span class="qi">🎯</span>Missions</button>
-      <button class="qn" id="mapBtn" style="--i:3"><span class="qi">🗺️</span>Love map</button>
-      <button class="qn" id="letBtn" style="--i:4"><span class="qi">💌</span>Letters</button>
-      <button class="qn" id="usBtn" style="--i:5"><span class="qi">💞</span>Us</button>
+      <button class="qn" id="radioBtn" style="--i:2"><span class="qi">📻</span>Radio</button>
+      <button class="qn" id="misBtn" style="--i:3"><span class="qi">🎯</span>Missions</button>
+      <button class="qn" id="mapBtn" style="--i:4"><span class="qi">🗺️</span>Love map</button>
+      <button class="qn" id="letBtn" style="--i:5"><span class="qi">💌</span>Letters</button>
+      <button class="qn" id="usBtn" style="--i:6"><span class="qi">💞</span>Us</button>
     </nav>
+    <button class="glass rmini" id="rMini" hidden></button>
     <div class="glass gmini" id="gMini" hidden></div>
     <div class="glass stack" id="partnerPush" hidden>
       <div class="status" style="background:none;border:0;padding:0"><span>🔕</span><span class="grow" id="partnerPushTxt"></span></div>
@@ -801,6 +818,12 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
     <button class="link" id="setClose">Close</button>
   </section>
 
+  <section class="screen" id="scRadio" hidden>
+    <div class="glass center"><h2 class="serif" style="font-size:30px">Our station 📻</h2>
+      <p class="muted small">Your songs, on a loop, playing on both your phones at the same moment. Like your own radio station.</p></div>
+    <div id="rBody"></div>
+    <button class="link" id="rClose">Close</button>
+  </section>
   <section class="screen" id="scGarden" hidden>
     <div class="glass center" id="gHero"></div>
     <div class="glass stack" id="gAct"></div>
@@ -1313,7 +1336,9 @@ function render(s) {
   const dn = $('playBtn').querySelector('.dotn'), hot = gamesHot(s);
   if (dn && !hot) dn.remove(); else if (hot && !dn) $('playBtn').insertAdjacentHTML('beforeend', '<i class="dotn" aria-label="Your move"></i>');
   $('gear').hidden = false;
-  drawSpark(s); drawPresence(s); drawToday(s); drawPartnerPush(s); lettersNotice(s); if (letOpen) drawLetters(); drawHomeGarden(s); if (gardenOpen) drawGarden(); if (misOpen) drawMissions(); if (mapOpen) drawMap();
+  drawSpark(s); drawPresence(s); drawToday(s); drawPartnerPush(s); lettersNotice(s); if (letOpen) drawLetters(); drawHomeGarden(s); if (gardenOpen) drawGarden();
+  if (s.now) rSkew = s.now - Date.now(); drawHomeRadio(s); if (radioOpen) drawRadio();
+  if (!radioBooted) { radioBooted = true; if (new URLSearchParams(location.search).get('radio')) { history.replaceState(null, '', '/'); setTimeout(openRadio, 300); } } if (misOpen) drawMissions(); if (mapOpen) drawMap();
   setT($('tally'), (s.stats && s.stats.sessions) || 0);
   if (s.thinkFrom && s.thinkFrom > +store.get('thinkSeen', 0)) {
     store.set('thinkSeen', s.thinkFrom);
@@ -1450,7 +1475,7 @@ async function wake() { try { if (navigator.wakeLock && !lock) { lock = await na
 
 // ======================= THE SESSION =======================
 let active = null, ringLoop = null, sess = null, declines = 0;
-function show(id) { ['scIncoming', 'scCalling', 'scSession', 'scHub', 'scPlay', 'scGame', 'scWallet', 'scDone', 'scSettings', 'scUs', 'scLetters', 'scGarden', 'scMissions', 'scMap', 'scOnboard'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
+function show(id) { ['scIncoming', 'scCalling', 'scSession', 'scHub', 'scPlay', 'scGame', 'scWallet', 'scDone', 'scSettings', 'scUs', 'scLetters', 'scGarden', 'scMissions', 'scMap', 'scRadio', 'scOnboard'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
 function petals(n) {
   const bits = ['🌸', '💗', '🌹', '✨', '💕', '🤍'];
   for (let i = 0; i < n; i++) {
@@ -1462,7 +1487,7 @@ function petals(n) {
   }
 }
 function ring(from, len, seed) {
-  active = { from, len, seed }; hubOpen = false; playing = null; gameFrom = null; walletOpen = false; usOpen = false; letOpen = false; letReading = null; gardenOpen = misOpen = mapOpen = false;
+  active = { from, len, seed }; hubOpen = false; playing = null; gameFrom = null; walletOpen = false; usOpen = false; letOpen = false; letReading = null; gardenOpen = misOpen = mapOpen = false; radioOpen = false;
   declines = 0; $('declineLbl').textContent = 'Decline'; $('decline').hidden = false;
   $('caller').textContent = from; $('callAv').textContent = initial(from);
   show('scIncoming'); petals(16); document.title = `💗 ${from} is calling…`;
@@ -2202,6 +2227,76 @@ const BADGES = [
   ['🔥', '7-day streak', (S, K) => K.best >= 7], ['🌕', '30-day streak', (S, K) => K.best >= 30], ['💌', 'First coupon honoured', S => S.honoured >= 1],
   ['💭', '25 heartbeats sent', S => S.thinks >= 25], ['🏆', 'Monthly quest', S => S.quests >= 1], ['🗓️', '100 days in the app', (S, K, d) => d >= 100]];
 function openUs() { audio(); usOpen = true; show('scUs'); drawUs(); route().then(() => usOpen && drawUs()); }
+// ======================= RADIO (shared Spotify station) =======================
+let radioOpen = false, rKey = '', rPick = null, rResults = [], rQ = '', rSearchT = null, rSkew = 0, radioBooted = false, rTimer = null;
+const mmss = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+function rNow() {   // what's on air right now, from the shared clock (no network needed between polls)
+  const R = state && state.radio; if (!R || !R.on || R.idx == null || !R.tracks.length) return null;
+  let i = R.idx, pos = R.pos + (R.paused ? 0 : Date.now() + rSkew - R.at);
+  for (let k = 0; k < 200 && pos >= R.tracks[i].dur; k++) { pos -= R.tracks[i].dur; i = (i + 1) % R.tracks.length; }
+  return { i, pos, t: R.tracks[i] };
+}
+function drawHomeRadio(s) {
+  const R = s.radio; if (!R) return; const N = rNow();
+  $('rMini').hidden = !N;
+  if (N) setH($('rMini'), `${N.t.art ? `<img src="${esc(N.t.art)}" width="44" height="44" alt="">` : '<span style="font-size:30px">📻</span>'}<span style="flex:1;min-width:0"><b>${R.paused ? '⏸️ ' : '<span class="eq"><i></i><i></i><i></i></span>'}${esc(N.t.name)}</b><small>${esc(N.t.artist)} · on your station</small></span><span class="small" style="color:var(--gold)">Tune in ›</span>`);
+}
+function openRadio() { audio(); radioOpen = true; rKey = ''; show('scRadio'); drawRadio(true); route().then(() => radioOpen && drawRadio()); clearInterval(rTimer); rTimer = setInterval(radioTick, 1000); }
+function radioTick() { if (!radioOpen) return clearInterval(rTimer); const N = rNow(); if (!N || !$('rProg')) return;
+  $('rProg').style.width = Math.min(100, N.pos / N.t.dur * 100) + '%'; $('rPos').textContent = mmss(N.pos); $('rDur').textContent = mmss(N.t.dur);
+  if ($('rTitle') && $('rTitle').dataset.uri !== N.t.uri) { rKey = ''; drawRadio(true); } }
+function radioResult(r, them) {
+  if (!r) return; const msg = { no_device: 'open Spotify once, then tap Tune in', premium: 'needs Spotify Premium to start by itself', off: "hasn't connected Spotify yet", err: "didn't respond" };
+  if (r.error) return toast({ setup: 'The radio needs one last setup step', connect: 'Connect Spotify first 🎧', dupe: "That song's already on your station", full: 'Your station is full (100 songs)', empty: 'Add a song first 🎶', track: "Couldn't add that one" }[r.error] || 'Try again');
+  if (r.them && r.them !== 'ok') toast(`Playing for you. ${them}'s phone: ${msg[r.them] || 'got a notification'} 💌`);
+  else if (r.me && r.me !== 'ok') toast(`Your phone ${msg[r.me]} 🎧`);
+  else if (r.me === 'ok' && r.them === 'ok') toast('On air on both your phones 🎧');
+  else if (r.me === 'ok') toast('Tuned in 🎧');
+}
+function drawRadio(force) {
+  const s = state; if (!s || !radioOpen) return; const R = s.radio, them = esc(s.partner.name); if (!R) return;
+  const N = rNow(), key = JSON.stringify([R.configured, R.me, R.them, R.on, R.paused, R.tracks.map(t => t.uri), N && N.i, rPick && rPick.uri, rResults.length]);
+  if (!force && key === rKey) return; if (document.activeElement && ['rSearch', 'rNote'].includes(document.activeElement.id)) return; rKey = key;
+  if (!R.configured) { $('rBody').innerHTML = `<div class="glass center"><p style="font-size:44px">🔧</p><h3>Almost on air</h3><p class="muted small">The radio uses Spotify to play your songs on both phones at once. It just needs to be switched on (a one-time setup). Ask whoever set up the app 💗</p></div>`; return; }
+  const conn = `<div class="glass stack"><div class="rstat"><div><b>${R.me ? '✅ You' : '⚪ You'}</b>${R.me ? `${esc(R.me.name)}${R.me.premium === false ? ' · needs Premium' : ''}` : 'Not connected'}</div><div><b>${R.them ? `✅ ${them}` : `⚪ ${them}`}</b>${R.them ? (R.them.premium === false ? 'Needs Premium' : 'Connected') : 'Not connected yet'}</div></div>
+    ${R.me ? '' : `<button class="btn wide" id="rConn" style="background:linear-gradient(180deg,#b8ffcf,#1ed760);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 5px 0 #138a3d;color:#062b14">Connect my Spotify 🎧</button><p class="muted small center">Spotify Premium needed for songs to start on your phone by themselves.</p>`}</div>`;
+  const now = N ? `<div class="glass stack"><p class="muted small" style="text-align:left">${R.paused ? '⏸️ Paused' : '<span class="eq"><i></i><i></i><i></i></span>On air now'}</p>
+      <div class="rnow">${N.t.art ? `<img src="${esc(N.t.art)}" width="72" height="72" alt="">` : ''}<span style="flex:1;min-width:0"><b id="rTitle" data-uri="${esc(N.t.uri)}">${esc(N.t.name)}</b><small>${esc(N.t.artist)}</small>${N.t.note ? `<small style="display:block;color:var(--gold)">“${esc(N.t.note)}” · ${N.t.by === 'me' ? 'you' : them}</small>` : ''}</span></div>
+      <div class="rprog"><i id="rProg"></i></div><div class="rtime"><span id="rPos">0:00</span><span id="rDur">0:00</span></div>
+      <div style="display:grid;grid-template-columns:${R.paused ? '1fr' : '1.3fr 1fr'};gap:8px;margin-top:4px">${R.paused ? '<button class="btn" id="rPlay">▶️ Resume for both</button>' : '<button class="btn" id="rTune">🎧 Tune in on my phone</button><button class="btn ghost" id="rPause">⏸️ Pause</button>'}</div></div>`
+    : R.tracks.length ? `<div class="glass center"><p class="muted small">${R.tracks.length} song${R.tracks.length > 1 ? 's' : ''} on your station, off air</p><button class="btn wide" id="rPlay" style="margin-top:10px">📻 Go on air for both of us</button></div>` : '';
+  const pick = rPick ? `<div class="glass stack" style="text-align:left"><div class="rnow">${rPick.art ? `<img src="${esc(rPick.art)}" width="56" height="56" alt="">` : ''}<span><b style="font-size:19px">${esc(rPick.name)}</b><small>${esc(rPick.artist)}</small></span></div>
+      <input class="field" id="rNote" maxlength="100" placeholder="Why this one? (optional) e.g. this was playing in the car that night">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="rAddNow">Play it now 📻</button><button class="btn ghost" id="rAdd">Add to station</button></div><button class="link" id="rCancel">Cancel</button></div>` : '';
+  const search = `<div class="glass stack" style="text-align:left"><h3>Add a song 🎶</h3><input class="field" id="rSearch" maxlength="80" placeholder="Search Spotify…" value="${esc(rQ)}" autocomplete="off">
+      <div id="rRes">${rResults.map((t, i) => `<button class="rt" data-r="${i}">${t.art ? `<img src="${esc(t.art)}" width="42" height="42" alt="">` : ''}<span><b>${esc(t.name)}</b><small>${esc(t.artist)}</small></span><span style="flex:none;color:var(--gold)">＋</span></button>`).join('')}</div></div>`;
+  const list = R.tracks.length ? `<div class="glass stack" style="text-align:left"><div class="row2"><h3>The station</h3><span class="small muted">${R.tracks.length} songs · loops</span></div>
+      ${R.tracks.map((t, i) => `<div class="rt${N && N.i === i ? ' cur' : ''}" data-j="${esc(t.uri)}">${t.art ? `<img src="${esc(t.art)}" width="42" height="42" alt="">` : ''}<span><b>${N && N.i === i ? '▶︎ ' : ''}${esc(t.name)}</b><small>${esc(t.artist)} · added by ${t.by === 'me' ? 'you' : them}${t.note ? ` · “${esc(t.note)}”` : ''}</small></span><button class="rx" data-x="${esc(t.uri)}" aria-label="Remove">✕</button></div>`).join('')}
+      ${R.on ? '<button class="link" id="rStop">Turn the station off</button>' : ''}</div>`
+    : `<div class="glass center"><p class="muted">Your station is empty. Add the songs that are yours: the first dance, the car song, the one that's secretly about them 💗</p></div>`;
+  $('rBody').innerHTML = conn + now + pick + (R.me || R.them ? search : '') + list;
+  radioTick();
+  const call = async (path, b) => { audio(); const r = await api(path, b || {}); radioResult(r, s.partner.name); rKey = ''; await route(); drawRadio(true); return r; };
+  if ($('rConn')) $('rConn').onclick = async () => { const r = await api('/radio/connect', {}); if (r.url) location.href = r.url; else radioResult(r); };
+  if ($('rTune')) $('rTune').onclick = () => call('/radio/tune');
+  if ($('rPause')) $('rPause').onclick = () => call('/radio/pause');
+  if ($('rPlay')) $('rPlay').onclick = () => { play('lock'); call('/radio/start'); };
+  if ($('rStop')) $('rStop').onclick = async () => { if (await ask('Turn the station off?', 'It stops on both phones. Your songs stay saved.', 'Turn it off', 'Keep playing')) call('/radio/stop'); };
+  $('rBody').querySelectorAll('[data-j]').forEach(el => el.onclick = e => { if (e.target.closest('[data-x]')) return; call('/radio/jump', { uri: el.dataset.j }); });
+  $('rBody').querySelectorAll('[data-x]').forEach(b => b.onclick = async e => { e.stopPropagation(); if (await ask('Remove this song?', 'It comes off the station for both of you.', 'Remove', 'Keep it')) call('/radio/remove', { uri: b.dataset.x }); });
+  $('rBody').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rPick = rResults[+b.dataset.r]; rKey = ''; drawRadio(true); play('tap'); scrollTo(0, 0); $('over').scrollTop = 0; });
+  if ($('rSearch')) $('rSearch').oninput = e => { rQ = e.target.value; clearTimeout(rSearchT); rSearchT = setTimeout(async () => {
+    const q = rQ.trim(); if (!q) { rResults = []; $('rRes').innerHTML = ''; return; }
+    const r = await api('/radio/search', { q }); if (q !== rQ.trim()) return; rResults = r.tracks || [];
+    $('rRes').innerHTML = rResults.length ? rResults.map((t, i) => `<button class="rt" data-r="${i}">${t.art ? `<img src="${esc(t.art)}" width="42" height="42" alt="">` : ''}<span><b>${esc(t.name)}</b><small>${esc(t.artist)}</small></span><span style="flex:none;color:var(--gold)">＋</span></button>`).join('') : `<p class="muted small">${r.error === 'connect' ? 'Connect Spotify to search' : 'No songs found'}</p>`;
+    $('rRes').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rPick = rResults[+b.dataset.r]; rKey = ''; $('rSearch').blur(); drawRadio(true); play('tap'); $('over').scrollTop = 0; });
+  }, 350); };
+  const add = async now => { const t = rPick, note = $('rNote').value; rPick = null; const r = await call('/radio/add', { track: t, note, now }); if (r.ok) { play('lock'); if (!now) toast(`Added to your station 🎶`); } };
+  if ($('rAdd')) { $('rAdd').onclick = () => add(false); $('rAddNow').onclick = () => add(true); $('rCancel').onclick = () => { rPick = null; drawRadio(true); }; }
+}
+$('radioBtn').addEventListener('click', openRadio); $('rMini').addEventListener('click', openRadio);
+$('rClose').addEventListener('click', () => { radioOpen = false; clearInterval(rTimer); $('over').classList.remove('show'); route(); });
+
 // ======================= GARDEN · MISSIONS · LOVE MAP =======================
 let gardenOpen = false, misOpen = false, mapOpen = false, mapTab = 'quiz', gKey = '', mKey = '', mapKey = '', mapEdit = null, gPrevStage = null, gPrevPend = 0;
 const flowerSpots = [[18, 30], [78, 26], [10, 62], [88, 58], [28, 12], [68, 10], [5, 40], [93, 40], [36, 70], [62, 70]];
