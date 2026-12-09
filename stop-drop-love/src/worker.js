@@ -6,8 +6,6 @@ import { DurableObject } from 'cloudflare:workers';
 import FILES from './assets.js';
 import { gamesApi, gamesView, touchDay } from './games.js';
 import { loopsApi, loopsView, grow } from './loops.js';
-import { radioApi, radioView, radioCallback } from './radio.js';
-import { movieApi, movieView } from './movie.js';
 const bin = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, { type: v.type, body: Uint8Array.from(atob(v.b64), c => c.charCodeAt(0)) }]));
 function serve(path) {
   const f = bin[path === '/' ? '/index.html' : path] || bin['/index.html'];
@@ -233,7 +231,7 @@ async function authed(req, env, url, body, path, pair, side) {
         text: x.by === side || x.openedAt ? x.text : null })),
       lastSess: pair.lastSess || null, thinkFrom: th ? th.at : null,
       recovery: pair[side].token,
-      games: gamesView(pair, side, url.searchParams.get('day')), loops: loopsView(pair, side, url.searchParams.get('day')), radio: radioView(pair, side, env), movie: movieView(pair, side),
+      games: gamesView(pair, side, url.searchParams.get('day')), loops: loopsView(pair, side, url.searchParams.get('day')),
       me: { name: pair[side].name, side, notify: !!pair[side].sub, ep: pair[side].sub ? pair[side].sub.endpoint.slice(-24) : null },
       partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo, notify: !!pair[them].sub, apple: !!(pair[them].sub && /push\.apple\.com/.test(pair[them].sub.endpoint)) } : null,
       invite: pair.invite,
@@ -266,7 +264,8 @@ async function authed(req, env, url, body, path, pair, side) {
   }
   if (path === '/export') {   // everything about the two of you, minus the keys
     const copy = JSON.parse(JSON.stringify(pair));
-    for (const s of ['a', 'b']) if (copy[s]) { delete copy[s].token; delete copy[s].sub; if (copy[s].spotify) copy[s].spotify = { name: copy[s].spotify.name }; }
+    delete copy.movie; delete copy.radio;
+    for (const s of ['a', 'b']) if (copy[s]) { delete copy[s].token; delete copy[s].sub; delete copy[s].spotify; }
     return new Response(JSON.stringify(copy, null, 2), { headers: { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="stop-drop-love.json"', 'cache-control': 'no-store' } });
   }
   if (path === '/leave' && req.method === 'POST') {
@@ -353,24 +352,6 @@ async function authed(req, env, url, body, path, pair, side) {
     const res = await gamesApi(path, body, { pair, side, them, award, save, notify, bonus: (w, n, why) => addPoints(pair, w, n, why),
       played: k => { questTick(pair, k === 'spark' ? 'sparks' : 'games'); grow(pair, k === 'spark' ? 3 : 1); } });
     if (res) return json(res, res.ok === false ? 409 : 200);
-  }
-  if (path.startsWith('/mv/') && req.method === 'POST') {   // movie night
-    const notify = async (who, title, msg) => {
-      const seen = +(await env.KV.get(`seen:${pair.id}:${who}`)) || 0;
-      if (Date.now() - seen > 40000) await push(env, pair[who].sub, { title, body: msg }, pair, who);
-    };
-    const res = await movieApi(path, body, { pair, side, notify, push: (w, title, msg) => push(env, pair[w].sub, { title, body: msg }, pair, w),
-      bonus: (w, n, why) => addPoints(pair, w, n, why), grow: n => grow(pair, n) });
-    if (res) { if (!res.error) await save(); return json(res, res.error ? 409 : 200); }
-  }
-  if (path.startsWith('/radio/') && req.method === 'POST') {   // shared Spotify radio
-    const notify = async (who, title, msg) => {
-      const seen = +(await env.KV.get(`seen:${pair.id}:${who}`)) || 0;
-      if (Date.now() - seen > 40000) await push(env, pair[who].sub, { title, body: msg }, pair, who);
-    };
-    const res = await radioApi(path, body, url, { env, pair, side, notify, push: (w, title, msg) => push(env, pair[w].sub, { title, body: msg }, pair, w) });
-    await save();   // tokens may have been refreshed even when the call failed
-    if (res) { delete res.dirty; return json(res, res.error ? 409 : 200); }
   }
   if (path.startsWith('/l/') && req.method === 'POST') {   // garden, missions, love map
     const notify = async (who, title, msg) => {
@@ -719,15 +700,8 @@ export class Store extends DurableObject {
       return new Response(null, { status: 101, webSocket: client });
     }
     let r;
-    if (url.pathname === '/spotify/cb') r = await radioCallback(env, url, async (id, fn) => {
-      await env.KV.lock(id);
-      try { const p = await getJ(env, 'pair:' + id); if (!p) return false; const x = fn(p); if (x) await putJ(env, 'pair:' + id, p); return x; }
-      finally { await env.KV.unlock(id); }
-    });
-    else {
-      try { r = await api(req, env, url); }
-      catch (e) { console.error('api', url.pathname, e && e.stack); r = json({ error: 'server' }, 500); }
-    }
+    try { r = await api(req, env, url); }
+    catch (e) { console.error('api', url.pathname, e && e.stack); r = json({ error: 'server' }, 500); }
     // a refresh never pokes anyone (so two phones can't set each other off); real changes do
     if (url.pathname === '/api/state') this.dirty.clear(); else this.poke(req.headers.get('x-conn'));
     r = new Response(r.body, r); r.headers.set('x-pace', String(B.pace)); r.headers.set('x-used', String(B.used));
@@ -752,8 +726,8 @@ export class Store extends DurableObject {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    // the API (and Spotify's sign-in return) is handled inside the store: one Durable Object request each
-    if (url.pathname.startsWith('/api/') || url.pathname === '/spotify/cb') {
+    // the API is handled inside the store: one Durable Object request each
+    if (url.pathname.startsWith('/api/')) {
       try { return await env.STORE.get(env.STORE.idFromName('main')).fetch(req); }
       catch (e) { console.error('store', url.pathname, e && e.stack); return json({ error: 'server' }, 500); }
     }

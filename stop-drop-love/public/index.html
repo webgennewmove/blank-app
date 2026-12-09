@@ -460,45 +460,7 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .rip { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; pointer-events: none; z-index: 3;
   background: radial-gradient(circle, rgba(255,255,255,.5), rgba(255,255,255,0) 70%); transform: scale(0); animation: rip .55s ease-out forwards; }
 @keyframes rip { to { transform: scale(14); opacity: 0; } }
-/* ---------- Movie night ---------- */
-.mvwrap { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #000; }
-.mvwrap iframe, .mvwrap > div { position: absolute; inset: 0; width: 100%; height: 100%; }
-.mvjoin { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: rgba(0,0,0,.55); border: 0; color: #fff; font: 600 18px 'Inter', sans-serif; cursor: pointer; }
-.mvctl { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 8px; margin-top: 10px; } .mvctl .btn { min-height: 48px; font-size: 15px; padding: 0 6px; }
-.mvclock { font: 200 54px/1 'Inter', sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin: 6px 0; }
-.mvcount { position: fixed; inset: 0; z-index: 75; display: grid; place-items: center; background: rgba(8,2,16,.82); color: #fff; font: 200 140px/1 'Inter', sans-serif; text-align: center; }
-.mvcount small { display: block; font: 600 20px 'Inter', sans-serif; margin-top: 10px; color: var(--gold); }
-.mvreact { display: flex; gap: 4px; justify-content: space-between; flex-wrap: wrap; } .mvreact button { border: 0; background: rgba(255,255,255,.08); border-radius: 12px; font-size: 24px; padding: 6px 7px; cursor: pointer; } .mvreact button:active { transform: scale(1.25); }
-.flyr { position: fixed; bottom: 22%; z-index: 74; font-size: 38px; pointer-events: none; animation: flyup 2.6s cubic-bezier(.2,.7,.3,1) forwards; }
-@keyframes flyup { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; transform: translateY(-30px) scale(1.15); } 100% { transform: translateY(-48vh) translateX(var(--fx)) scale(1); opacity: 0; } }
-.mvchat { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; } .mvchat .cm { max-width: 82%; padding: 8px 12px; border-radius: 16px; font-size: 14.5px; line-height: 1.35; overflow-wrap: anywhere; }
-.mvchat .cm.me { align-self: flex-end; background: rgba(255,143,184,.25); } .mvchat .cm.them { align-self: flex-start; background: rgba(170,140,255,.22); }
-.stars { display: flex; gap: 4px; } .stars button { border: 0; background: none; font-size: 26px; cursor: pointer; padding: 0 2px; filter: grayscale(1) opacity(.45); } .stars button.on { filter: none; }
-.wl { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.16); } .wl + .wl { margin-top: 7px; } .wl span { flex: 1; min-width: 0; } .wl b { display: block; font-size: 15px; } .wl small { color: var(--muted); font-size: 12px; }
-.wl .btn { min-height: 38px; padding: 0 12px; font-size: 13px; }
-/* ---------- Radio ---------- */
-#ytDock { position: fixed; right: 12px; bottom: calc(12px + var(--safe-b)); width: 200px; height: 200px; z-index: 65; border-radius: 18px; overflow: hidden; background: #000;
-  box-shadow: 0 0 0 1.5px rgba(255,226,189,.45), 0 18px 40px rgba(0,0,0,.6); transform: translateX(calc(100% + 40px)); transition: transform .45s cubic-bezier(.3,1.2,.5,1); }
-#ytDock.on { transform: none; } #ytDock iframe { width: 100%; height: 100%; display: block; }
-#ytDock button { position: absolute; top: 6px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 14px; cursor: pointer; z-index: 2; }
-#ytX { right: 6px; } #ytOpen { left: 6px; } #ytSide { left: 42px; }
-#ytDock.left { right: auto; left: 12px; transform: translateX(calc(-100% - 40px)); } #ytDock.left.on { transform: none; }
-body.docked .app, body.docked #over { padding-bottom: 230px; }
-.yturl { display: grid; grid-template-columns: 1fr auto; gap: 8px; } .yturl .btn { min-height: 48px; padding: 0 16px; font-size: 15px; }
-.qnav.q8 { grid-template-columns: repeat(4, 1fr); gap: 8px; } .qnav.q8 .qn { font-size: 11.5px; padding: 11px 2px 9px; } .qnav.q8 .qn .qi { font-size: 24px; }
-.rmini { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 14px; padding: 12px 14px; border: 0; cursor: pointer; color: var(--ink); font: inherit; text-align: left; }
-.rmini img, .rnow img, .rt img { border-radius: 10px; object-fit: cover; background: rgba(255,255,255,.08); flex: none; }
-.rmini b { display: block; font: 600 17px/1.2 'Cormorant Garamond', serif; } .rmini small { display: block; color: var(--muted); font-size: 12px; }
-.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; margin-right: 6px; vertical-align: -1px; } .eq i { width: 3px; background: #9ff0b8; border-radius: 2px; animation: eq .9s ease-in-out infinite; } .eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; }
-@keyframes eq { 0%, 100% { height: 4px; } 50% { height: 14px; } }
-.rnow { display: flex; gap: 14px; align-items: center; text-align: left; } .rnow b { display: block; font: 600 22px/1.2 'Cormorant Garamond', serif; } .rnow small { color: var(--muted); font-size: 13px; }
-.rprog { height: 5px; border-radius: 5px; background: rgba(255,255,255,.12); margin-top: 12px; overflow: hidden; } .rprog i { display: block; height: 100%; background: linear-gradient(90deg, #ffd9a8, #ff8fb8); }
-.rtime { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
-.rt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border: 0; border-radius: 14px; background: rgba(0,0,0,.16); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.rt + .rt { margin-top: 7px; } .rt.cur { background: rgba(125,255,176,.12); box-shadow: inset 0 0 0 1px rgba(125,255,176,.35); }
-.rt span { flex: 1; min-width: 0; } .rt b { display: block; font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rt small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rt .rx { border: 0; background: none; color: var(--muted); font-size: 16px; padding: 6px; cursor: pointer; }
-.rstat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .rstat div { padding: 10px; border-radius: 14px; background: rgba(0,0,0,.16); font-size: 12.5px; } .rstat b { display: block; font-size: 14px; }
+.qnav.q8 { grid-template-columns: repeat(3, 1fr); gap: 8px; } .qnav.q8 .qn { font-size: 11.5px; padding: 11px 2px 9px; } .qnav.q8 .qn .qi { font-size: 24px; }
 /* ---------- Garden, missions, love map ---------- */
 .qnav .qn { padding: 11px 4px 9px; } .qnav .qn .qi { font-size: 25px; }
 .gmini { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 14px 16px; text-align: left; cursor: pointer; }
@@ -655,15 +617,11 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
     <nav class="qnav q8" aria-label="Sections">
       <button class="qn" id="gardenBtn" style="--i:0"><span class="qi" id="gardenIco">🌱</span>Garden</button>
       <button class="qn" id="playBtn" style="--i:1"><span class="qi">🎮</span>Games</button>
-      <button class="qn" id="radioBtn" style="--i:2"><span class="qi">📻</span>Radio</button>
-      <button class="qn" id="mvBtn" style="--i:3"><span class="qi">🍿</span>Movies</button>
-      <button class="qn" id="misBtn" style="--i:3"><span class="qi">🎯</span>Missions</button>
-      <button class="qn" id="mapBtn" style="--i:4"><span class="qi">🗺️</span>Love map</button>
-      <button class="qn" id="letBtn" style="--i:5"><span class="qi">💌</span>Letters</button>
-      <button class="qn" id="usBtn" style="--i:6"><span class="qi">💞</span>Us</button>
+      <button class="qn" id="misBtn" style="--i:2"><span class="qi">🎯</span>Missions</button>
+      <button class="qn" id="mapBtn" style="--i:3"><span class="qi">🗺️</span>Love map</button>
+      <button class="qn" id="letBtn" style="--i:4"><span class="qi">💌</span>Letters</button>
+      <button class="qn" id="usBtn" style="--i:5"><span class="qi">💞</span>Us</button>
     </nav>
-    <button class="glass rmini" id="mvMini" hidden></button>
-    <button class="glass rmini" id="rMini" hidden></button>
     <div class="glass gmini" id="gMini" hidden></div>
     <div class="glass stack" id="partnerPush" hidden>
       <div class="status" style="background:none;border:0;padding:0"><span>🔕</span><span class="grow" id="partnerPushTxt"></span></div>
@@ -711,8 +669,6 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
   </section>
 </div>
 
-<div class="mvcount" id="mvCount" hidden></div>
-<div id="ytDock" aria-label="Your station's player"><div id="ytFrame"></div><button id="ytX" aria-label="Stop listening on this phone">✕</button><button id="ytOpen" aria-label="Open the station">📻</button><button id="ytSide" aria-label="Move the player to the other side">⇆</button></div>
 <div id="over" role="dialog" aria-modal="true" aria-live="assertive">
   <section class="screen" id="scIncoming" hidden>
     <div class="glass">
@@ -846,18 +802,6 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
     <button class="link" id="setClose">Close</button>
   </section>
 
-  <section class="screen" id="scMovie" hidden>
-    <div class="glass center"><h2 class="serif" style="font-size:30px">Movie night 🍿</h2><p class="muted small">Watch together, wherever you both are.</p></div>
-    <div class="glass" id="mvHost" hidden style="padding:10px"><div class="mvwrap" id="mvWrap"><div id="mvFrame"></div><button class="mvjoin" id="mvJoinBtn">▶️ Join the watch party</button></div></div>
-    <div id="mvBody"></div>
-    <button class="link" id="mvClose">Close</button>
-  </section>
-  <section class="screen" id="scRadio" hidden>
-    <div class="glass center"><h2 class="serif" style="font-size:30px">Our station 📻</h2>
-      <p class="muted small">Your songs, on a loop, playing on both your phones at the same moment. Like your own radio station.</p></div>
-    <div id="rBody"></div>
-    <button class="link" id="rClose">Close</button>
-  </section>
   <section class="screen" id="scGarden" hidden>
     <div class="glass center" id="gHero"></div>
     <div class="glass stack" id="gAct"></div>
@@ -1373,8 +1317,7 @@ function render(s) {
   if (dn && !hot) dn.remove(); else if (hot && !dn) $('playBtn').insertAdjacentHTML('beforeend', '<i class="dotn" aria-label="Your move"></i>');
   $('gear').hidden = false;
   drawSpark(s); drawPresence(s); drawToday(s); drawPartnerPush(s); lettersNotice(s); if (letOpen) drawLetters(); drawHomeGarden(s); if (gardenOpen) drawGarden();
-  if (s.now) rSkew = s.now - Date.now(); drawHomeRadio(s); if (radioOpen) drawRadio(); drawHomeMovie(s); if (mvOpen) drawMovie();
-  if (!radioBooted) { radioBooted = true; if (new URLSearchParams(location.search).get('radio')) { history.replaceState(null, '', '/'); setTimeout(openRadio, 300); } } if (misOpen) drawMissions(); if (mapOpen) drawMap();
+  if (misOpen) drawMissions(); if (mapOpen) drawMap();
   setT($('tally'), (s.stats && s.stats.sessions) || 0);
   if (s.thinkFrom && s.thinkFrom > +store.get('thinkSeen', 0)) {
     store.set('thinkSeen', s.thinkFrom);
@@ -1510,7 +1453,7 @@ async function wake() { try { if (navigator.wakeLock && !lock) { lock = await na
 
 // ======================= THE SESSION =======================
 let active = null, ringLoop = null, sess = null, declines = 0;
-function show(id) { ['scIncoming', 'scCalling', 'scSession', 'scHub', 'scPlay', 'scGame', 'scWallet', 'scDone', 'scSettings', 'scUs', 'scLetters', 'scGarden', 'scMissions', 'scMap', 'scRadio', 'scMovie', 'scOnboard'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
+function show(id) { ['scIncoming', 'scCalling', 'scSession', 'scHub', 'scPlay', 'scGame', 'scWallet', 'scDone', 'scSettings', 'scUs', 'scLetters', 'scGarden', 'scMissions', 'scMap', 'scOnboard'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
 function petals(n) {
   const bits = ['🌸', '💗', '🌹', '✨', '💕', '🤍'];
   for (let i = 0; i < n; i++) {
@@ -1522,7 +1465,7 @@ function petals(n) {
   }
 }
 function ring(from, len, seed) {
-  active = { from, len, seed }; hubOpen = false; playing = null; gameFrom = null; walletOpen = false; usOpen = false; letOpen = false; letReading = null; gardenOpen = misOpen = mapOpen = false; radioOpen = false; if (mvOpen) { mvOpen = false; mvKey = ''; } if (mvP && mvPReady) { try { mvP.pauseVideo(); } catch (e) {} }
+  active = { from, len, seed }; hubOpen = false; playing = null; gameFrom = null; walletOpen = false; usOpen = false; letOpen = false; letReading = null; gardenOpen = misOpen = mapOpen = false;
   declines = 0; $('declineLbl').textContent = 'Decline'; $('decline').hidden = false;
   $('caller').textContent = from; $('callAv').textContent = initial(from);
   show('scIncoming'); petals(16); document.title = `💗 ${from} is calling…`;
@@ -2259,142 +2202,6 @@ const BADGES = [
   ['🔥', '7-day streak', (S, K) => K.best >= 7], ['🌕', '30-day streak', (S, K) => K.best >= 30], ['💌', 'First coupon honoured', S => S.honoured >= 1],
   ['💭', '25 heartbeats sent', S => S.thinks >= 25], ['🏆', 'Monthly quest', S => S.quests >= 1], ['🗓️', '100 days in the app', (S, K, d) => d >= 100]];
 function openUs() { audio(); usOpen = true; show('scUs'); drawUs(); route().then(() => usOpen && drawUs()); }
-// ======================= MOVIE NIGHT =======================
-let mvOpen = false, mvKey = '', mvTab = 'yt', mvSvc = 'Netflix', mvP = null, mvPReady = false, mvOn = false, mvCur = null, mvTimer = null, mvSkew = 0, mvSeen = new Set(), mvPrev = null, mvChatN = 0;
-const hms = ms => { const t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
-const parseT = v => { const p = String(v || '').trim().split(':').map(Number); if (p.some(isNaN)) return 0; return p.reduce((a, x) => a * 60 + x, 0) * 1000; };
-function mvLive() {   // the party's position right now, on the shared clock
-  const M = state && state.movie, P = M && M.party; if (!P) return null;
-  const t = Date.now() + mvSkew;
-  if (P.state === 'countdown') return { ...P, left: P.go - t, pos: t >= P.go ? P.pos + (t - P.go) : P.pos };
-  if (P.state === 'playing') return { ...P, pos: P.pos + (t - M.now) };
-  return { ...P };
-}
-function drawHomeMovie(s) {
-  const M = s.movie; if (!M) return; const P = M.party, them = esc(s.partner.name), I = M.invite;
-  const show2 = P || (I && I.by === 'them' && !I.ans) || M.rate;
-  $('mvMini').hidden = !show2;
-  if (P) setH($('mvMini'), `<span style="font-size:30px">🍿</span><span style="flex:1;min-width:0"><b>${P.state === 'playing' ? '<span class="eq"><i></i><i></i><i></i></span>' : ''}${esc(P.title)}</b><small>Watch party${P.service ? ' · ' + esc(P.service) : ''} · ${P.state === 'ready' ? 'getting ready' : P.state === 'paused' ? 'paused' : 'playing now'}</small></span><span class="small" style="color:var(--gold)">${mvOn ? 'Open ›' : 'Join ›'}</span>`);
-  else if (I && I.by === 'them' && !I.ans) setH($('mvMini'), `<span style="font-size:30px">💌</span><span style="flex:1"><b>${them} asked you to a movie night</b><small>${new Date(I.when).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}${I.title ? ' · ' + esc(I.title) : ''}</small></span><span class="small" style="color:var(--gold)">Answer ›</span>`);
-  else if (M.rate) setH($('mvMini'), `<span style="font-size:30px">⭐</span><span style="flex:1"><b>How was movie night?</b><small>Rate it together</small></span><span class="small" style="color:var(--gold)">Rate ›</span>`);
-  const d = $('mvBtn').querySelector('.dotn'); if (d && !show2) d.remove(); else if (show2 && !d) $('mvBtn').insertAdjacentHTML('beforeend', '<i class="dotn"></i>');
-  // partner paused an outside-app film: buzz so you pause too
-  const L = mvLive(); if (mvPrev && L && L.kind === 'ext' && mvPrev.state !== 'paused' && L.state === 'paused' && L.lastBy === 'them') { haptic([200, 100, 200]); play('check'); toast(`⏸️ ${s.partner.name} paused at ${hms(L.pos)}. Pause yours`); }
-  mvPrev = L;
-  if (s.movie.now) mvSkew = s.movie.now - Date.now();
-}
-function openMovie() { audio(); mvOpen = true; mvKey = ''; show('scMovie'); drawMovie(true); route().then(() => mvOpen && drawMovie()); clearInterval(mvTimer); mvTimer = setInterval(mvTick, 500); }
-function mvTick() {
-  if (!mvOpen && !mvOn) return clearInterval(mvTimer);
-  const L = mvLive(); flyReacts();
-  if (L && L.kind === 'ext') {
-    if ($('mvClock')) $('mvClock').textContent = hms(L.pos);
-    const cd = $('mvCount');
-    if (L.state === 'countdown' && L.left > -1500) { const n = Math.ceil(L.left / 1000); cd.hidden = false;
-      const txt = n > 0 ? `${n}<small>get ready on ${esc(L.service || 'your app')}…</small>` : '▶️<small>PRESS PLAY NOW</small>'; if (cd.__t !== txt) { cd.__t = txt; cd.innerHTML = txt; if (n <= 0) { haptic([300]); play('win', .6); } else { haptic([40]); play('tap'); } } }
-    else cd.hidden = true;
-  } else if ($('mvCount')) $('mvCount').hidden = true;
-  if (L && L.kind === 'yt') mvSync(L);
-}
-function mvSync(L) {
-  if (!mvOn || !mvPReady) return;
-  if (mvCur !== L.vid) { mvCur = L.vid; mvP.loadVideoById({ videoId: L.vid, startSeconds: L.pos / 1000 }); if (L.state !== 'playing') setTimeout(() => mvP.pauseVideo(), 400); return; }
-  const st = mvP.getPlayerState(), at = (mvP.getCurrentTime() || 0) * 1000;
-  if (L.state === 'playing') { if (st !== 1 && st !== 3) { mvP.seekTo(L.pos / 1000, true); mvP.playVideo(); } else if (Math.abs(at - L.pos) > 1500) mvP.seekTo(L.pos / 1000, true); }
-  else { if (st === 1) mvP.pauseVideo(); if (Math.abs(at - L.pos) > 1200) mvP.seekTo(L.pos / 1000, true); }
-}
-function mvKill() { if (!mvP) return; try { mvP.destroy(); } catch (e) {} mvP = null; mvPReady = false; mvOn = false; mvCur = null;
-  if (!$('mvFrame')) $('mvWrap').insertAdjacentHTML('afterbegin', '<div id="mvFrame"></div>'); $('mvJoinBtn').hidden = false; }
-function mvMakePlayer() {   // build the in-screen player (cued, silent) so the Join tap can start sound straight away
-  if (mvP) return; mvP = 'loading';
-  ytApi().then(() => { if (mvP !== 'loading' || !$('mvFrame')) return; mvP = new YT.Player('mvFrame', { width: '100%', height: '100%', playerVars: { playsinline: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3 },
-    events: { onReady: () => { mvPReady = true; }, onError: e => toast([101, 150].includes(e.data) ? "This video won't play outside YouTube. Try a different upload 🎬" : "That video can't play right now") } }); });
-}
-function mvJoin() {   // inside the tap
-  const L = mvLive(); if (!L || !mvPReady) return toast('One sec, the player is loading…');
-  if (ytOn) ytStop();   // no radio over the film
-  mvOn = true; mvCur = L.vid; mvP.loadVideoById({ videoId: L.vid, startSeconds: L.pos / 1000 }); if (L.state === 'playing') mvP.playVideo(); else setTimeout(() => mvP.pauseVideo(), 500);
-  $('mvJoinBtn').hidden = true; clearInterval(mvTimer); mvTimer = setInterval(mvTick, 500);
-}
-function flyReacts() {
-  const R = (state && state.movie && state.movie.reacts) || [];
-  for (const r of R) { if (mvSeen.has(r.id)) continue; mvSeen.add(r.id); if (Date.now() + mvSkew - r.at > 8000 || !mvOpen) continue; flyOne(r.e); }
-}
-function flyOne(e) { const f = document.createElement('div'); f.className = 'flyr'; f.textContent = e; f.style.left = (10 + Math.random() * 75) + '%'; f.style.setProperty('--fx', (Math.random() * 80 - 40) + 'px'); document.body.appendChild(f); setTimeout(() => f.remove(), 2700); }
-function drawMovie(force) {
-  const s = state; if (!s || !s.movie || !mvOpen) return; const M = s.movie, P = M.party, them = esc(s.partner.name);
-  const key = JSON.stringify([P && { ...P, pos: 0 }, M.chat.length, M.list, M.links, M.invite, M.rate, mvTab, mvSvc, mvOn]);
-  if (!force && key === mvKey) return;
-  if (document.activeElement && ['mvUrl', 'mvTitle', 'mvMsg', 'mvAddT', 'mvWhen', 'mvInvT', 'mvNote', 'mvFrom', 'mvLkN', 'mvLkU'].includes(document.activeElement.id)) return;
-  // the player lives outside the redrawn area, so redraws never reload it
-  if (!(P && P.kind === 'yt')) mvKill();
-  $('mvHost').hidden = !(P && P.kind === 'yt');
-  mvKey = key; let h = '';
-  const I = M.invite;
-  if (I && !(I.ans && Date.now() > I.when + 6 * 3600000)) h += `<div class="glass stack"><h3>💌 Movie night ${I.by === 'me' ? 'invite sent' : `with ${them}?`}</h3><p class="small">${new Date(I.when).toLocaleString(undefined, { weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}${I.title ? ` · <b>${esc(I.title)}</b>` : ''}</p>
-    ${I.ans ? `<p class="small" style="color:var(--gold)">${I.ans === 'yes' ? "It's a date 💞" : (I.by === 'me' ? `${them} can't make it` : "You said you can't")}</p><button class="link" data-mv="/mv/invite/clear" style="min-height:0">Clear</button>`
-      : I.by === 'them' ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-ans="1">Yes! 🍿</button><button class="btn ghost" data-ans="0">Can't that night</button></div>` : `<p class="muted small">Waiting for ${them} to answer…</p>`}</div>`;
-  if (M.rate) { const x = M.list.find(y => y.id === M.rate); if (x && !x.mine) h += `<div class="glass stack"><h3>⭐ How was ${esc(x.title)}?</h3><div class="stars" data-rate="${x.id}">${[1, 2, 3, 4, 5].map(n => `<button data-s="${n}">⭐</button>`).join('')}</div><input class="field" id="mvNote" maxlength="140" placeholder="One line about it (optional)"></div>`; }
-  if (P) {
-    const L = mvLive();
-    if (P.kind === 'yt') h += `<div class="glass stack"><b style="font-size:16px">${esc(P.title)}</b><small class="muted">${esc(P.sub || '')} · started by ${P.by === 'me' ? 'you' : them}</small>
-      <div class="mvctl"><button class="btn ghost" data-seek="-10000">⏪ 10s</button><button class="btn" id="mvPP">${P.state === 'playing' ? '⏸️ Pause for both' : '▶️ Play for both'}</button><button class="btn ghost" data-seek="10000">10s ⏩</button></div></div>`;
-    else h += `<div class="glass center"><p class="muted small">${esc(P.service || '')} · started by ${P.by === 'me' ? 'you' : them}</p><h3 class="serif" style="font-size:26px;margin-top:4px">${esc(P.title)}</h3>
-      ${P.state === 'ready' ? `<p class="small" style="margin-top:10px">Open <b>${esc(P.service)}</b>, find it${P.pos ? ` and go to <b>${hms(P.pos)}</b>` : ', at the very start'}, then come back and tap Ready. When you're both ready you'll get a 3-2-1 to press play together.</p>
-          <div class="rstat" style="margin-top:12px"><div><b>${P.ready.me ? '✅' : '⏳'} You</b>${P.ready.me ? 'Ready' : 'Not yet'}</div><div><b>${P.ready.them ? '✅' : '⏳'} ${them}</b>${P.ready.them ? 'Ready' : 'Not yet'}</div></div>
-          ${P.ready.me ? '' : '<button class="btn wide" data-mv="/mv/ready" style="margin-top:12px">I\'m ready ✋</button>'}`
-        : `<div class="mvclock" id="mvClock">${hms(L.pos)}</div><p class="muted small">${P.state === 'paused' ? `⏸️ Paused by ${P.lastBy === 'me' ? 'you' : them}. Pause yours at this time.` : 'Where you should both be right now'}</p>
-          <div class="mvctl"><button class="btn ghost" data-seek="-5000">−5s</button><button class="btn" id="mvPP">${P.state === 'paused' ? '▶️ Resume (3-2-1)' : '⏸️ I paused'}</button><button class="btn ghost" data-seek="5000">+5s</button></div>
-          <p class="muted small" style="margin-top:6px">Clock drifting from your screen? Nudge it with −5s / +5s.</p>`}</div>`;
-    h += `<div class="glass stack"><div class="mvreact">${M.reactSet.map(e => `<button data-re="${e}">${e}</button>`).join('')}</div>
-      <div class="mvchat" id="mvChat">${M.chat.map(c => `<div class="cm ${c.by}">${esc(c.t)}</div>`).join('') || '<p class="muted small center">Say something about the film 💬</p>'}</div>
-      <div class="yturl"><input class="field" id="mvMsg" maxlength="300" placeholder="Message ${them}…" autocomplete="off"><button class="btn" id="mvSend">Send</button></div></div>
-      <button class="btn ghost wide" id="mvEnd">End movie night</button>`;
-  } else {
-    h += `<div class="glass stack" style="text-align:left"><h3>Start a watch party 🎬</h3><div class="ltabs" style="grid-template-columns:1fr 1fr;margin-top:4px"><button data-tab="yt" class="${mvTab === 'yt' ? 'on' : ''}">YouTube</button><button data-tab="ext" class="${mvTab === 'ext' ? 'on' : ''}">Netflix &amp; more</button></div>
-      ${mvTab === 'yt' ? `<p class="muted small">Plays here, in sync on both phones. Paste any YouTube link: films, shows, trailers, anything.</p><div class="yturl"><input class="field" id="mvUrl" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button class="btn" id="mvGoYt">Start</button></div>`
-        : `<p class="muted small">You each watch in your own app; this keeps you in step with a shared 3-2-1, a shared clock, and pause alerts.</p>
-        <div class="ideas wpick">${M.services.filter(x => x !== 'YouTube').map(x => `<button data-svc="${esc(x)}" class="${x === mvSvc ? 'on' : ''}">${esc(x)}</button>`).join('')}</div>
-        <input class="field" id="mvTitle" maxlength="100" placeholder="What are you watching?"><input class="field" id="mvFrom" maxlength="8" placeholder="Start from (optional), e.g. 12:30" inputmode="numeric"><button class="btn wide" id="mvGoExt">Start the watch party 🍿</button>`}</div>`;
-    h += `<div class="glass stack" style="text-align:left"><h3>Plan a movie night 💌</h3><input class="field" id="mvWhen" type="datetime-local"><input class="field" id="mvInvT" maxlength="100" placeholder="What to watch (optional)"><button class="btn wide" id="mvInv">Ask ${them} 🍿</button></div>`;
-  }
-  const todo = M.list.filter(x => !x.watched), done = M.list.filter(x => x.watched);
-  h += `<div class="glass stack" style="text-align:left"><h3>Our watchlist 🎞️</h3><div class="yturl"><input class="field" id="mvAddT" maxlength="100" placeholder="Add a film or show" autocomplete="off"><button class="btn" id="mvAdd">Add</button></div>
-    ${todo.map(x => `<div class="wl"><span><b>${esc(x.title)}</b><small>${esc(x.service)} · added by ${x.by === 'me' ? 'you' : them}</small></span>${P ? '' : `<button class="btn" data-watch="${x.id}">Watch</button>`}<button class="rx" data-del="${x.id}" style="border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer">✕</button></div>`).join('') || '<p class="muted small">Add the things you keep saying you\'ll watch together.</p>'}
-    ${done.length ? `<p class="muted small" style="margin-top:12px">Watched together</p>${done.map(x => `<div class="wl"><span><b>${esc(x.title)}</b><small>You: ${x.mine ? '⭐'.repeat(x.mine.s) : 'not rated'} · ${them}: ${x.theirs ? '⭐'.repeat(x.theirs.s) : x.theyRated ? 'rated (rate it to see)' : 'not rated'}</small>${x.theirs && x.theirs.note ? `<small>“${esc(x.theirs.note)}”</small>` : ''}</span>${x.mine ? '' : `<div class="stars" data-rate="${x.id}" style="flex:none">${[1, 2, 3, 4, 5].map(n => `<button data-s="${n}" style="font-size:16px">⭐</button>`).join('')}</div>`}</div>`).join('')}` : ''}</div>`;
-  const lk = M.links || [];
-  h += `<div class="glass stack" style="text-align:left"><h3>Our links 🔗</h3><p class="muted small">Your own shortcuts to the sites you watch on. Both of you see them.</p>
-    ${lk.map(x => `<div class="wl"><span><b>${esc(x.name)}</b><small>${esc(x.url.replace(/^https?:\/\//, '').slice(0, 40))}</small></span><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open</a><button class="rx" data-lkdel="${x.id}" style="border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer">✕</button></div>`).join('')}
-    <input class="field" id="mvLkN" maxlength="40" placeholder="Name" autocomplete="off"><div class="yturl"><input class="field" id="mvLkU" placeholder="https://…" inputmode="url" autocomplete="off"><button class="btn" id="mvLkAdd">Add</button></div></div>`;
-  $('mvBody').innerHTML = h;
-  if (P && P.kind === 'yt') { mvMakePlayer(); $('mvJoinBtn').hidden = mvOn; }
-  if ($('mvChat')) $('mvChat').scrollTop = 1e6;
-  // wiring
-  const call = async (path, b) => { audio(); const r = await api(path, b || {}); if (r.error) toast({ link: "That doesn't look like a YouTube link", novideo: "Couldn't find that video", title: 'Add a title first', dupe: "That's already on the list", when: 'Pick a time', url: "That link doesn't look right", full: 'That list is full', none: 'That party has ended' }[r.error] || 'Try again'); mvKey = ''; await route(); drawMovie(true); return r; };
-  $('mvBody').querySelectorAll('[data-mv]').forEach(b => b.onclick = () => call(b.dataset.mv));
-  $('mvBody').querySelectorAll('[data-ans]').forEach(b => b.onclick = () => { call('/mv/invite/answer', { yes: b.dataset.ans === '1' }); if (b.dataset.ans === '1') { confetti(50); play('win'); } });
-  $('mvBody').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { mvTab = b.dataset.tab; drawMovie(true); play('tap'); });
-  $('mvBody').querySelectorAll('[data-svc]').forEach(b => b.onclick = () => { mvSvc = b.dataset.svc; $('mvBody').querySelectorAll('[data-svc]').forEach(x => x.classList.toggle('on', x === b)); play('tap'); });
-  if ($('mvGoYt')) $('mvGoYt').onclick = () => { const u = $('mvUrl').value.trim(); if (!u) return $('mvUrl').focus(); call('/mv/start', { kind: 'yt', url: u }).then(r => r.ok && toast(`Party started 🍿 ${s.partner.name} got an invite`)); };
-  if ($('mvGoExt')) $('mvGoExt').onclick = () => { const t = $('mvTitle').value.trim(); if (!t) return $('mvTitle').focus(); call('/mv/start', { kind: 'ext', title: t, service: mvSvc, from: parseT($('mvFrom').value) }); };
-  if ($('mvInv')) $('mvInv').onclick = () => { const w = $('mvWhen').value; if (!w) return $('mvWhen').focus(); call('/mv/invite', { when: new Date(w).getTime(), title: $('mvInvT').value }).then(r => r.ok && toast(`Invite sent 💌`)); };
-  if ($('mvPP')) $('mvPP').onclick = () => { const L = mvLive(); const playing = L.state === 'playing' || L.state === 'countdown'; const pos = P.kind === 'yt' && mvOn && mvPReady ? mvP.getCurrentTime() * 1000 : L.pos;
-    if (P.kind === 'yt' && mvOn) { if (playing) mvP.pauseVideo(); else mvP.playVideo(); }
-    call(playing ? '/mv/pause' : '/mv/play', { pos }); };
-  $('mvBody').querySelectorAll('[data-seek]').forEach(b => b.onclick = () => { const L = mvLive(); call('/mv/seek', { pos: Math.max(0, L.pos + +b.dataset.seek) }); });
-  $('mvBody').querySelectorAll('[data-re]').forEach(b => b.onclick = () => { flyOne(b.dataset.re); haptic([15]); api('/mv/react', { e: b.dataset.re }).then(r => { if (r.ok) route(); }); });
-  if ($('mvSend')) { const send = () => { const t = $('mvMsg').value.trim(); if (!t) return; $('mvMsg').value = ''; api('/mv/chat', { t }).then(() => { mvKey = ''; route().then(() => drawMovie(true)); }); play('tap', .5); }; $('mvSend').onclick = send; $('mvMsg').onkeydown = e => { if (e.key === 'Enter') send(); }; }
-  if ($('mvEnd')) $('mvEnd').onclick = async () => { if (!(await ask('End movie night?', 'It ends for both of you.', 'End it', 'Keep watching'))) return; if (mvOn && mvP) try { mvP.pauseVideo(); } catch (e) {} call('/mv/end', { finished: true }); };
-  if ($('mvAdd')) { const add = () => { const t = $('mvAddT').value.trim(); if (!t) return $('mvAddT').focus(); call('/mv/list/add', { title: t, service: 'Other' }); }; $('mvAdd').onclick = add; $('mvAddT').onkeydown = e => { if (e.key === 'Enter') add(); }; }
-  if ($('mvLkAdd')) { const add = () => { let u = $('mvLkU').value.trim(); if (!u) return $('mvLkU').focus(); if (!/^https?:\/\//i.test(u)) u = 'https://' + u; call('/mv/link/add', { name: $('mvLkN').value, url: u }); }; $('mvLkAdd').onclick = add; $('mvLkU').onkeydown = e => { if (e.key === 'Enter') add(); }; }
-  $('mvBody').querySelectorAll('[data-lkdel]').forEach(b => b.onclick = () => call('/mv/link/del', { id: b.dataset.lkdel }));
-  $('mvBody').querySelectorAll('[data-del]').forEach(b => b.onclick = () => call('/mv/list/del', { id: b.dataset.del }));
-  $('mvBody').querySelectorAll('[data-watch]').forEach(b => b.onclick = () => { const x = M.list.find(y => y.id === b.dataset.watch); mvTab = 'ext'; call('/mv/start', { kind: 'ext', title: x.title, service: x.service === 'Other' ? mvSvc : x.service, listId: x.id }); });
-  $('mvBody').querySelectorAll('[data-rate]').forEach(g => g.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { call('/mv/list/rate', { id: g.dataset.rate, stars: +b.dataset.s, note: $('mvNote') ? $('mvNote').value : '' }); play('win', .6); }));
-}
-$('mvJoinBtn').addEventListener('click', mvJoin);
-$('mvBtn').addEventListener('click', openMovie); $('mvMini').addEventListener('click', openMovie);
-$('mvClose').addEventListener('click', () => { mvOpen = false; mvKill(); $('over').classList.remove('show'); route(); });
 // ======================= LIVE UPDATES =======================
 // A live connection tells this phone the moment something changes, so it only asks the server when there's news.
 // If the connection drops, it falls back to polling, paced by the server so the day's free allowance never runs out.
@@ -2413,139 +2220,12 @@ function wsOpen() {
 }
 function pollEvery() {   // how often to ask the server
   if (wsOK) return Math.max(60000, pace);   // live: just a safety net
-  const busy = mvOpen || mvOn || ytOn || radioOpen || hubOpen || playing ? 3000 : sess || gameFrom || walletOpen || outgoingPending(state) || (state && !state.partner) ? 4000 : 10000;
+  const busy = hubOpen || playing ? 3000 : sess || gameFrom || walletOpen || outgoingPending(state) || (state && !state.partner) ? 4000 : 10000;
   return Math.max(busy, pace);
 }
 setInterval(() => { if (document.hidden || !token) return; if (!sock) wsOpen(); if (Date.now() - lastPoll >= pollEvery()) refresh(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (sock) { sock.onclose = null; sock.close(); sock = null; wsOK = false; clearInterval(wsPing); } } else wsOpen(); });
 window.__live = () => ({ wsOK, pace, every: pollEvery() });
-window.__mv = () => ({ st: mvP && mvPReady ? mvP.getPlayerState() : null, t: mvP && mvPReady ? +mvP.getCurrentTime().toFixed(2) : null, on: mvOn, live: mvLive() && +(mvLive().pos / 1000).toFixed(2) });
-
-// ======================= RADIO (shared Spotify station) =======================
-let radioOpen = false, rKey = '', rPick = null, rResults = [], rQ = '', rSearchT = null, rSkew = 0, radioBooted = false, rTimer = null;
-const mmss = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
-function rNow() {   // what's on air right now, from the shared clock (no network needed between polls)
-  const R = state && state.radio; if (!R || !R.on || R.idx == null || !R.tracks.length) return null;
-  let i = R.idx, pos = R.pos + (R.paused ? 0 : Date.now() + rSkew - R.at);
-  for (let k = 0; k < 200 && pos >= R.tracks[i].dur; k++) { pos -= R.tracks[i].dur; i = (i + 1) % R.tracks.length; }
-  return { i, pos, t: R.tracks[i] };
-}
-function drawHomeRadio(s) {
-  const R = s.radio; if (!R) return; const N = rNow();
-  $('rMini').hidden = !N;
-  if (N) setH($('rMini'), `${N.t.art ? `<img src="${esc(N.t.art)}" width="44" height="44" alt="">` : '<span style="font-size:30px">📻</span>'}<span style="flex:1;min-width:0"><b>${R.paused ? '⏸️ ' : '<span class="eq"><i></i><i></i><i></i></span>'}${esc(N.t.name)}</b><small>${esc(N.t.artist)} · ${ytOn ? 'playing here 🎧' : 'on your station'}</small></span><span class="small" style="color:var(--gold)">${ytOn ? 'Open ›' : 'Listen ›'}</span>`);
-}
-function openRadio() { audio(); if (state && state.radio && (state.radio.tracks.some(t => t.uri.startsWith('yt:')) || !state.radio.spotify)) ytLoad(); radioOpen = true; rKey = ''; show('scRadio'); drawRadio(true); route().then(() => radioOpen && drawRadio()); clearInterval(rTimer); rTimer = setInterval(radioTick, 1000); }
-function radioTick() { if (!radioOpen) return clearInterval(rTimer); const N = rNow(); if (!N || !$('rProg')) return;
-  $('rProg').style.width = Math.min(100, N.pos / N.t.dur * 100) + '%'; $('rPos').textContent = mmss(N.pos); $('rDur').textContent = mmss(N.t.dur);
-  if ($('rTitle') && $('rTitle').dataset.uri !== N.t.uri) { rKey = ''; drawRadio(true); } }
-function radioResult(r, them) {
-  if (!r) return; const msg = { no_device: 'open Spotify once, then tap Tune in', premium: 'needs Spotify Premium to start by itself', off: "hasn't connected Spotify yet", err: "didn't respond" };
-  if (r.error) return toast({ setup: 'The radio needs one last setup step', connect: 'Connect Spotify first 🎧', dupe: "That song's already on your station", full: 'Your station is full (100 songs)', empty: 'Add a song first 🎶', track: "Couldn't add that one" }[r.error] || 'Try again');
-  if (r.them && r.them !== 'ok') toast(`Playing for you. ${them}'s phone: ${msg[r.them] || 'got a notification'} 💌`);
-  else if (r.me && r.me !== 'ok') toast(`Your phone ${msg[r.me]} 🎧`);
-  else if (r.me === 'ok' && r.them === 'ok') toast('On air on both your phones 🎧');
-  else if (r.me === 'ok') toast('Tuned in 🎧');
-}
-function drawRadio(force) {
-  const s = state; if (!s || !radioOpen) return; const R = s.radio, them = esc(s.partner.name); if (!R) return;
-  const N = rNow(), key = JSON.stringify([R.configured, R.me, R.them, R.on, R.paused, R.tracks.map(t => t.uri), N && N.i, rPick && rPick.uri, rResults.length]);
-  if (!force && key === rKey) return; if (document.activeElement && ['rSearch', 'rNote'].includes(document.activeElement.id)) return; rKey = key;
-  const ytSt = R.tracks.some(t => t.uri.startsWith('yt:')) || !R.spotify;
-  const conn = !R.spotify ? '' : `<div class="glass stack"><div class="rstat"><div><b>${R.me ? '✅ You' : '⚪ You'}</b>${R.me ? `${esc(R.me.name)}${R.me.premium === false ? ' · needs Premium' : ''}` : 'Not connected'}</div><div><b>${R.them ? `✅ ${them}` : `⚪ ${them}`}</b>${R.them ? (R.them.premium === false ? 'Needs Premium' : 'Connected') : 'Not connected yet'}</div></div>
-    ${R.me ? '' : `<button class="btn wide" id="rConn" style="background:linear-gradient(180deg,#b8ffcf,#1ed760);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 5px 0 #138a3d;color:#062b14">Connect my Spotify 🎧</button><p class="muted small center">Spotify Premium needed for songs to start on your phone by themselves.</p>`}</div>`;
-  const now = N ? `<div class="glass stack"><p class="muted small" style="text-align:left">${R.paused ? '⏸️ Paused' : '<span class="eq"><i></i><i></i><i></i></span>On air now'}</p>
-      <div class="rnow">${N.t.art ? `<img src="${esc(N.t.art)}" width="72" height="72" alt="">` : ''}<span style="flex:1;min-width:0"><b id="rTitle" data-uri="${esc(N.t.uri)}">${esc(N.t.name)}</b><small>${esc(N.t.artist)}</small>${N.t.note ? `<small style="display:block;color:var(--gold)">“${esc(N.t.note)}” · ${N.t.by === 'me' ? 'you' : them}</small>` : ''}</span></div>
-      <div class="rprog"><i id="rProg"></i></div><div class="rtime"><span id="rPos">0:00</span><span id="rDur">0:00</span></div>
-      <div style="display:grid;grid-template-columns:${R.paused ? '1fr' : '1.3fr 1fr'};gap:8px;margin-top:4px">${R.paused ? '<button class="btn" id="rPlay">▶️ Resume for both</button>' : ytSt ? `<button class="btn${ytOn ? ' ghost' : ''}" id="rListen">${ytOn ? '🔇 Stop on this phone' : '🎧 Listen on this phone'}</button><button class="btn ghost" id="rPause">⏸️ Pause for both</button>` : '<button class="btn" id="rTune">🎧 Tune in on my phone</button><button class="btn ghost" id="rPause">⏸️ Pause</button>'}</div>
-      ${ytSt && !R.paused ? `<p class="muted small center">${ytOn ? 'Playing here, in sync with ' + them + ' 💞 Keep the app open; it stops if your screen locks.' : 'Tap Listen to hear it on this phone, in time with ' + them + '.'}</p>` : ''}</div>`
-    : R.tracks.length ? `<div class="glass center"><p class="muted small">${R.tracks.length} song${R.tracks.length > 1 ? 's' : ''} on your station, off air</p><button class="btn wide" id="rPlay" style="margin-top:10px">📻 Go on air for both of us</button></div>` : '';
-  const pick = rPick ? `<div class="glass stack" style="text-align:left"><div class="rnow">${rPick.art ? `<img src="${esc(rPick.art)}" width="56" height="56" alt="">` : ''}<span><b style="font-size:19px">${esc(rPick.name)}</b><small>${esc(rPick.artist)}</small></span></div>
-      <input class="field" id="rNote" maxlength="100" placeholder="Why this one? (optional) e.g. this was playing in the car that night">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="rAddNow">Play it now 📻</button><button class="btn ghost" id="rAdd">Add to station</button></div><button class="link" id="rCancel">Cancel</button></div>` : '';
-  const ytAdd = `<div class="glass stack" style="text-align:left"><h3>Add a song 🎶</h3><p class="muted small">Find it on YouTube, tap <b>Share → Copy link</b>, then paste it here. Tip: "lyrics" or "audio" uploads work best.</p>
-      <div class="yturl"><input class="field" id="rUrl" placeholder="Paste a YouTube link" autocomplete="off" inputmode="url"><button class="btn" id="rUrlGo">Add</button></div>
-      ${navigator.clipboard && navigator.clipboard.readText ? '<button class="link" id="rPaste" style="min-height:0">📋 Paste from clipboard</button>' : ''}</div>`;
-  const search = `<div class="glass stack" style="text-align:left"><h3>Add from Spotify 🎶</h3><input class="field" id="rSearch" maxlength="80" placeholder="Search Spotify…" value="${esc(rQ)}" autocomplete="off">
-      <div id="rRes">${rResults.map((t, i) => `<button class="rt" data-r="${i}">${t.art ? `<img src="${esc(t.art)}" width="42" height="42" alt="">` : ''}<span><b>${esc(t.name)}</b><small>${esc(t.artist)}</small></span><span style="flex:none;color:var(--gold)">＋</span></button>`).join('')}</div></div>`;
-  const list = R.tracks.length ? `<div class="glass stack" style="text-align:left"><div class="row2"><h3>The station</h3><span class="small muted">${R.tracks.length} songs · loops</span></div>
-      ${R.tracks.map((t, i) => `<div class="rt${N && N.i === i ? ' cur' : ''}" data-j="${esc(t.uri)}">${t.art ? `<img src="${esc(t.art)}" width="42" height="42" alt="">` : ''}<span><b>${N && N.i === i ? '▶︎ ' : ''}${esc(t.name)}</b><small>${esc(t.artist)} · added by ${t.by === 'me' ? 'you' : them}${t.note ? ` · “${esc(t.note)}”` : ''}</small></span><button class="rx" data-x="${esc(t.uri)}" aria-label="Remove">✕</button></div>`).join('')}
-      ${R.on ? '<button class="link" id="rStop">Turn the station off</button>' : ''}</div>`
-    : `<div class="glass center"><p class="muted">Your station is empty. Add the songs that are yours: the first dance, the car song, the one that's secretly about them 💗</p></div>`;
-  $('rBody').innerHTML = conn + now + pick + ytAdd + (R.spotify && (R.me || R.them) ? search : '') + list;
-  const addUrl = async u => { u = (u || '').trim(); if (!u) return $('rUrl').focus(); audio(); $('rUrlGo').disabled = true; const r = await api('/radio/yt', { url: u }); $('rUrlGo').disabled = false;
-    if (!r.ok) return toast(r.error === 'link' ? "That doesn't look like a YouTube link" : "Couldn't find that video"); rPick = r.track; rKey = ''; drawRadio(true); play('tap'); $('over').scrollTop = 0; };
-  $('rUrlGo').onclick = () => addUrl($('rUrl').value); $('rUrl').onkeydown = e => { if (e.key === 'Enter') addUrl($('rUrl').value); };
-  if ($('rPaste')) $('rPaste').onclick = async () => { try { addUrl(await navigator.clipboard.readText()); } catch (e) { toast('Long-press the box and tap Paste'); $('rUrl').focus(); } };
-  if ($('rListen')) $('rListen').onclick = () => ytOn ? ytStop() : ytListen();
-  radioTick();
-  const call = async (path, b) => { audio(); const r = await api(path, b || {}); radioResult(r, s.partner.name); rKey = ''; await route(); drawRadio(true); return r; };
-  if ($('rConn')) $('rConn').onclick = async () => { const r = await api('/radio/connect', {}); if (r.url) location.href = r.url; else radioResult(r); };
-  if ($('rTune')) $('rTune').onclick = () => call('/radio/tune');
-  if ($('rPause')) $('rPause').onclick = () => call('/radio/pause');
-  if ($('rPlay')) $('rPlay').onclick = () => { play('lock'); if (ytSt) ytListen(true); call('/radio/start'); };
-  if ($('rStop')) $('rStop').onclick = async () => { if (await ask('Turn the station off?', 'It stops on both phones. Your songs stay saved.', 'Turn it off', 'Keep playing')) call('/radio/stop'); };
-  $('rBody').querySelectorAll('[data-j]').forEach(el => el.onclick = e => { if (e.target.closest('[data-x]')) return; call('/radio/jump', { uri: el.dataset.j }); });
-  $('rBody').querySelectorAll('[data-x]').forEach(b => b.onclick = async e => { e.stopPropagation(); if (await ask('Remove this song?', 'It comes off the station for both of you.', 'Remove', 'Keep it')) call('/radio/remove', { uri: b.dataset.x }); });
-  $('rBody').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rPick = rResults[+b.dataset.r]; rKey = ''; drawRadio(true); play('tap'); scrollTo(0, 0); $('over').scrollTop = 0; });
-  if ($('rSearch')) $('rSearch').oninput = e => { rQ = e.target.value; clearTimeout(rSearchT); rSearchT = setTimeout(async () => {
-    const q = rQ.trim(); if (!q) { rResults = []; $('rRes').innerHTML = ''; return; }
-    const r = await api('/radio/search', { q }); if (q !== rQ.trim()) return; rResults = r.tracks || [];
-    $('rRes').innerHTML = rResults.length ? rResults.map((t, i) => `<button class="rt" data-r="${i}">${t.art ? `<img src="${esc(t.art)}" width="42" height="42" alt="">` : ''}<span><b>${esc(t.name)}</b><small>${esc(t.artist)}</small></span><span style="flex:none;color:var(--gold)">＋</span></button>`).join('') : `<p class="muted small">${r.error === 'connect' ? 'Connect Spotify to search' : 'No songs found'}</p>`;
-    $('rRes').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rPick = rResults[+b.dataset.r]; rKey = ''; $('rSearch').blur(); drawRadio(true); play('tap'); $('over').scrollTop = 0; });
-  }, 350); };
-  const add = async (now, n) => { const t = rPick, note = n != null ? n : $('rNote').value; rPick = null; const r = await call('/radio/add', { track: t, note, now }); if (r.ok) { play('lock'); if (!now) toast(`Added to your station 🎶`); } };
-  if ($('rAdd')) { $('rAdd').onclick = () => add(false); $('rAddNow').onclick = () => { const n = $('rNote').value; if (rPick.uri.startsWith('yt:')) ytListen(true); add(true, n); }; $('rCancel').onclick = () => { rPick = null; drawRadio(true); }; }
-}
-// ---- in-app YouTube player, kept in sync with the station's shared clock ----
-let ytP = null, ytReady = false, ytOn = false, ytLoading = null, ytCur = null, ytDurSent = {}, ytBad = {}, ytTimer = null;
-let ytApiP = null;
-function ytApi() {   // the YouTube player library, loaded once for the station and movie night
-  if (ytApiP) return ytApiP;
-  return ytApiP = new Promise(res => { if (window.YT && YT.Player) return res(); window.onYouTubeIframeAPIReady = res;
-    const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc); });
-}
-function ytLoad() {
-  if (ytLoading) return ytLoading;
-  return ytLoading = new Promise(res => {
-    ytApi().then(() => {
-      ytP = new YT.Player('ytFrame', { width: 200, height: 200, playerVars: { playsinline: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, fs: 0, iv_load_policy: 3 },
-        events: { onReady: () => { ytReady = true; res(); }, onStateChange: ytState, onError: ytErr } });
-    });
-  });
-}
-function ytTarget() { const N = rNow(); return N && N.t.uri.startsWith('yt:') ? { id: N.t.uri.slice(3), pos: N.pos, uri: N.t.uri, est: N.t.est, paused: state.radio.paused } : null; }
-function ytListen(soft) {   // runs inside the tap, so the phone allows sound
-  ytOn = true; document.body.classList.add('docked'); $('ytDock').classList.add('on'); audio();
-  const go = () => { const T = ytTarget(); if (T && !T.paused) { ytCur = T.id; ytP.loadVideoById({ videoId: T.id, startSeconds: T.pos / 1000 }); ytP.playVideo(); } };
-  if (ytReady) go(); else ytLoad().then(go);
-  clearInterval(ytTimer); ytTimer = setInterval(ytSync, 1000); if (!soft) toast('Listening in sync 🎧'); rKey = ''; drawRadio(true);
-}
-function ytStop() { ytOn = false; clearInterval(ytTimer); try { ytP && ytP.pauseVideo(); } catch (e) {} $('ytDock').classList.remove('on'); document.body.classList.remove('docked'); rKey = ''; drawRadio(true); }
-function ytSync() {
-  if (!ytOn || !ytReady) return; const T = ytTarget();
-  if (!T) { if (!state || !state.radio || !state.radio.on) ytStop(); return; }
-  if (T.paused) { if (ytP.getPlayerState() === 1) ytP.pauseVideo(); return; }
-  if (ytBad[T.id]) return;
-  if (ytCur !== T.id) { ytCur = T.id; ytP.loadVideoById({ videoId: T.id, startSeconds: T.pos / 1000 }); return; }
-  const st = ytP.getPlayerState(), at = (ytP.getCurrentTime() || 0) * 1000;
-  if (st === 1 && Math.abs(at - T.pos) > 1800) ytP.seekTo(T.pos / 1000, true);
-  else if (st === 2 || st === 5 || st === -1) { ytP.seekTo(T.pos / 1000, true); ytP.playVideo(); }
-}
-function ytState(e) {
-  if (e.data !== 1) return; const T = ytTarget(); if (!T || T.id !== ytCur) return;
-  const d = Math.round(ytP.getDuration() * 1000);
-  if (T.est && d > 5000 && !ytDurSent[T.uri]) { ytDurSent[T.uri] = 1; api('/radio/dur', { uri: T.uri, dur: d }).then(() => route()); }
-}
-function ytErr(e) { const T = ytTarget(); if (!T || ytBad[T.id]) return; ytBad[T.id] = 1;
-  toast([101, 150].includes(e.data) ? `“${T.uri && rNow().t.name}” won't play outside YouTube. Try a "lyrics" or "audio" upload of it 🎶` : "That video can't play right now. Skipping it here."); }
-window.__yt = () => ({ st: ytP && ytReady ? ytP.getPlayerState() : null, t: ytP && ytReady ? +ytP.getCurrentTime().toFixed(2) : null, on: ytOn, vid: ytCur, srv: rNow() ? +(rNow().pos / 1000).toFixed(2) : null });
-$('ytX').addEventListener('click', ytStop);
-if (store.get('dockL', '') === '1') $('ytDock').classList.add('left');
-$('ytSide').addEventListener('click', () => { const l = $('ytDock').classList.toggle('left'); store.set('dockL', l ? '1' : ''); }); $('ytOpen').addEventListener('click', openRadio);
-
-$('radioBtn').addEventListener('click', openRadio); $('rMini').addEventListener('click', openRadio);
-$('rClose').addEventListener('click', () => { radioOpen = false; clearInterval(rTimer); $('over').classList.remove('show'); route(); });
 
 // ======================= GARDEN · MISSIONS · LOVE MAP =======================
 let gardenOpen = false, misOpen = false, mapOpen = false, mapTab = 'quiz', gKey = '', mKey = '', mapKey = '', mapEdit = null, gPrevStage = null, gPrevPend = 0;
