@@ -61,6 +61,59 @@ export const MORE = {
   ]
 };
 
+// ---------- Second pass (head writer): more variety on every road, same shape as MORE ----------
+const MORE2 = {
+  horny: [
+    { truth: ["What's a perfume or smell you'd want me to wear for you?", "Which of my expressions do you wish you could screenshot in real life?"],
+      dare: ["Tell me your favourite thing about my hands.", "Send me a selfie that says 'I've been thinking about you'."] },
+    { truth: ["What's the most innocent thing I do that you find dangerously attractive?", "Where would you want my hand to be right now?"],
+      dare: ["Describe my neck as if it were a holiday destination.", "Tell me the last time I made you lose your train of thought."] },
+    { truth: ["What's a slow detail of our last kiss you still remember?", "What's a sound I make that you think about later?"],
+      dare: ["Tell me where you'd want to be kissed, without pointing.", "Tell me what our first ten minutes alone should feel like, not look like."] },
+    { truth: ["What's something you'd want me to take the lead on?", "What's one boundary you'd like me to know, and one thing you'd like us to explore?"],
+      dare: ["Ask me for one thing you want next time, then wait for my yes.", "Describe the most charged moment we've had with our clothes fully on."] },
+    { truth: ["What's a fantasy you'd only share if you knew I'd still look at you the same?", "What would 'take your time' mean to you, tonight?"],
+      dare: ["Tell me exactly how you like to be teased, then let me decide when.", "Give me a three-word preview of next time. I'm not allowed to ask more."] }
+  ],
+  corny: [
+    { truth: ["What's our most 'us' snack?", "If we were a pair of socks, what pattern would we be?", "Which cartoon couple are we, honestly?"],
+      dare: ["Give me a nickname based on a vegetable, then defend it.", "Make your cutest face for five seconds without laughing.", "Describe our relationship as a weather forecast."] },
+    { truth: ["What would our matching couple T-shirts say?", "If our love was a pizza, what are the toppings?", "What's the cheesiest song you'd dedicate to me on the radio?"],
+      dare: ["Read me a fake horoscope that says we're perfect together.", "Advertise me like I'm a luxury car.", "Pitch our love story to me like a Hollywood producer."] },
+    { truth: ["What's the most romantic thing you've done that went completely wrong?", "Have you ever rehearsed saying 'I love you'? Where?", "Which of our photos would make the most cringe Christmas card?"],
+      dare: ["Sing a jingle about my best feature.", "Give me a dramatic slow clap for simply existing.", "Act out your reaction if I turned up with flowers on a horse."] },
+    { truth: ["What would your wedding speech about us include?", "What would the musical about us be called?", "What would be our first dance song, and the backup?"],
+      dare: ["Commentate my morning routine like it's the World Cup final.", "Write a two-line poem where everything rhymes with my name.", "Do your best boy-band heart-on-chest move to the camera."] },
+    { truth: ["What's the cheesiest thing you've said to me with a straight face?", "What would be on our couple's coat of arms?", "What would you name the perfume of us?"],
+      dare: ["Perform a soap-opera reunion scene with me, table slam included.", "Sing our names to the tune of a national anthem.", "Kneel and read me the terms and conditions of loving you."] }
+  ],
+  brave: [
+    { truth: ["What's something you're bad at but secretly love doing?", "What's a song you know every word to and would never admit?", "What's your most irrational fear?"],
+      dare: ["Do your best runway walk to the kettle and back.", "Say a tongue twister three times fast.", "Show me your best dance move from when you were 15."] },
+    { truth: ["What's the last thing you pretended to understand?", "What's a compliment you've fished for?", "What's the most dramatic you've been over something tiny?"],
+      dare: ["Read me the last note you wrote yourself (skip anything private).", "Let me pick a voice you have to use for your next three answers.", "Show me your most-used emoji and explain why."] },
+    { truth: ["What's a time you were jealous and hid it?", "What's a rumour about you that was actually true?", "What's the worst haircut you've ever had? Describe it fully."],
+      dare: ["Do a 30-second stand-up routine about your own flaws.", "Tell me the cringiest thing you've ever said to a crush, in the same voice.", "Let me pick a word you have to slip into your next three conversations."] },
+    { truth: ["What's something you've judged others for and then done yourself?", "What's the most elaborate excuse you've used to get out of plans?", "What's something you're scared I'll find out about you over time?"],
+      dare: ["Do an impression of yourself when you're hungry and cross.", "Tell me something you think I get wrong about you, without softening it.", "Sing your most embarrassing song choice at full volume."] },
+    { truth: ["What's a part of your past you've edited when telling me?", "What's the most reckless thing you've ever done for love?", "What's the most unfair thing you've thought during a fight with me?"],
+      dare: ["Ask me the question you're most nervous to hear my answer to.", "Tell me one thing I do that you've never complained about but could have.", "Tell me the full story of your worst date, with impressions.", "Let me set you a dare for next time we meet. You get one veto."] }
+  ],
+  deep: [
+    { truth: ["What's a small thing you're looking forward to this week?", "When did you last feel completely at ease?", "What's something you've learnt about yourself recently?"],
+      dare: ["Tell me about a moment today you wanted to share with me.", "Tell me one thing that made your childhood bedroom yours.", "Name three people who shaped you, and one thing each taught you."] },
+    { truth: ["What do I do that makes you feel chosen?", "When do you feel most proud to be with me?", "What's a part of your day you wish I knew more about?"],
+      dare: ["Tell me about a time I surprised you, in a good way.", "Tell me one thing you've learnt from loving me.", "Describe the version of me you fell for, and the version you love now."] },
+    { truth: ["What's something you've never felt safe enough to ask anyone for?", "What part of growing up do you still carry with you?", "When do you feel like you're not enough?"],
+      dare: ["Tell me about a time you wish someone had stood up for you.", "Tell me what you need on a day you're too proud to ask.", "Tell me about a version of yourself you had to let go of."] },
+    { truth: ["What does it feel like when we're out of sync?", "What would you want to hear from me in a hospital waiting room?", "What's a dream you've quietly given up on? Should you have?"],
+      dare: ["Tell me something you love about me that has nothing to do with how I treat you.", "Tell me the hardest thing about loving me, kindly.", "Describe the home you want us to build, one room at a time."] },
+    { truth: ["What do you hope I'll say about you when we're very old?", "What would you want me to do if you ever forgot who I was?", "What's a truth about yourself you're still learning to love?"],
+      dare: ["Tell me what I've healed in you, even a little.", "Write the last line of our story, then read it aloud.", "Tell me what you'd want me to keep if you could only leave me one thing."] }
+  ]
+};
+for (const [k, lv] of Object.entries(MORE2)) lv.forEach((x, i) => { const m = MORE[k][i]; m.truth.push(...x.truth); m.dare.push(...x.dare); });
+
 export const WYR_SWAP = {
   'Pizza forever': ['Recreate our first date exactly', 'Redo it the way you wish it had gone'],
   'Fight a goose': ['Slow dance in the kitchen', 'Karaoke duet in public'],
@@ -76,7 +129,16 @@ export const WYR_MORE = [['Relive our first kiss', 'Skip to our next one'], ['A 
   ['Matching pyjamas', 'Matching rings'], ['Watch the sunrise together', 'Watch the stars together'], ['A bath for two', 'A blanket fort for two'], ['Be kissed on the forehead', 'Be kissed on the neck'],
   ['A playlist made for you', 'A letter written for you'], ['Re-read all our old messages', 'Look through all our photos'], ['Dance at a wedding', 'Dance alone in the living room'],
   ['A day of yes (within reason)', 'A day of surprises'], ['Always know what I\'m thinking', 'Always know what I\'m feeling'], ['Holding hands in public', 'Secret glances across a room'],
-  ['A massage', 'A long hug'], ['Get lost together in a new city', 'Know every corner of our city together'], ['Talk all night', 'Cuddle all night in silence']];
+  ['A massage', 'A long hug'], ['Get lost together in a new city', 'Know every corner of our city together'], ['Talk all night', 'Cuddle all night in silence'],
+  ['Know my first thought when I wake up', 'Know my last thought before I sleep'], ['Me whispering in your ear all night', 'Me writing secret words on your back with a finger'],
+  ['Read my diary from when I was 15', 'Have me read yours'], ['One kiss that lasts a minute', 'Sixty tiny kisses'], ['Share one toothbrush forever', 'Share one phone forever'],
+  ['Gatecrash a fancy hotel lobby in our best clothes', "Gatecrash a stranger's barbecue in matching aprons"], ['Lose the ability to lie to me', 'Lose the ability to keep a surprise'],
+  ['A handwritten letter every month for a year', 'One ten-page letter, once'], ['Strangers cheer every time we hold hands', 'Our song plays every time we kiss'],
+  ['Spend a day as me', 'Have me spend a day as you'], ['Be teased all day by text', 'Be ignored all day, then ambushed with kisses'], ['A cabin with a log fire', 'A hotel with a roll-top bath'],
+  ['Find out every crush I ever had', 'Never know a single one'], ['Slow kisses on the sofa', 'Stolen kisses in a lift'], ["Always know when I'm missing you", "Always know when I'm proud of you"],
+  ['Hear what I said about you after our first date', 'Hear what I say about you now'], ['Pick my outfit every day for a week', 'Pick my dinner every night for a week'],
+  ['Cry at a film together', 'Laugh until it hurts together'], ['A love song about our worst date', 'A love song about our best kiss'], ['Breakfast in Paris', 'Midnight pizza in Naples'],
+  ['A voice note from me every morning', 'A photo from me every night']];
 
 export const NHIE_DROP = new Set(["Never have I ever stalked my partner's ex online.", "Never have I ever lied about how many people I've dated.", "Never have I ever had a crush on a friend's partner.",
   "Never have I ever said 'I love you' and not meant it.", "Never have I ever kissed someone I shouldn't have.", "Never have I ever snooped through someone's phone.",
@@ -85,7 +147,14 @@ export const NHIE_MORE = [[0, 'Never have I ever smelled a piece of clothing bec
   [0, 'Never have I ever made a playlist for someone.'], [0, 'Never have I ever practised what I\'d say on a first date.'], [1, 'Never have I ever planned what I\'d wear just for my partner.'],
   [1, 'Never have I ever stayed up way too late just to keep talking.'], [1, 'Never have I ever kept a ticket or receipt from a date.'], [1, 'Never have I ever told a friend every detail of a date.'],
   [2, 'Never have I ever thought about kissing my partner in the middle of a serious conversation.'], [2, 'Never have I ever sent a text and then stared at the screen waiting.'],
-  [2, 'Never have I ever wanted to say "I love you" before I actually did.'], [2, 'Never have I ever daydreamed about my partner so hard I missed my stop.']];
+  [2, 'Never have I ever wanted to say "I love you" before I actually did.'], [2, 'Never have I ever daydreamed about my partner so hard I missed my stop.'],
+  [0, "Never have I ever talked to my partner's photo when I missed them."], [0, 'Never have I ever laughed out loud at a message in a silent room.'], [0, 'Never have I ever saved a meme for my partner and forgotten to send it.'],
+  [0, 'Never have I ever sung our song badly on purpose.'], [0, 'Never have I ever cried at an advert.'], [0, 'Never have I ever learnt something just because my partner loves it.'],
+  [1, 'Never have I ever reread their messages right before sleep.'], [1, 'Never have I ever chosen a seat just so I could look at my partner.'], [1, 'Never have I ever kept a hoodie on purpose because it smelled like them.'],
+  [1, 'Never have I ever planned a whole date in my head and never mentioned it.'], [1, 'Never have I ever blushed reading a text in public.'], [1, 'Never have I ever rehearsed a compliment before giving it.'],
+  [2, "Never have I ever picked an outfit thinking only about my partner's face when they saw it."], [2, 'Never have I ever written a text, deleted it, and written a bolder one.'],
+  [2, 'Never have I ever wanted to kiss my partner in the middle of an argument.'], [2, 'Never have I ever flirted with my partner by accident in front of family.'],
+  [2, 'Never have I ever fallen asleep replaying one specific kiss.'], [2, "Never have I ever played it cool while my partner's message made my heart race."]];
 
 export const SPARK_SWAP = { "What's a place you want to visit with me before we're 30?": "What's a place you want to visit with me someday soon?",
   "What's your love language today?": "What's one thing I could do in the next 24 hours that would make you feel completely loved?" };
@@ -123,7 +192,7 @@ export const SEASONS = [
     "What's something you need from me that you find hard to ask for?",
     "When do you feel most understood by me, without me saying anything?",
     "What's a worry about us you've never said out loud? (Soft answers welcome.)",
-    "What do you think I'm secretly proud of?",
+    "What do you think I'm secretly proud of, that I'd never brag about?",
     "Which of my habits do you pretend to find annoying but actually love?",
     "What do you wish I'd ask you about more often?",
     "When did you last miss me while I was right next to you?",
@@ -139,7 +208,7 @@ export const SEASONS = [
     "What does my voice do to you when I'm tired?",
     "What taste will always remind you of us?",
     "What's the softest moment you remember between us?",
-    "What part of me would you draw first?",
+    "If you painted me from memory, what detail would you get exactly right?",
     "Which song makes you feel my hand on your back?",
     "What's the most beautiful you've ever seen me look? Where were we?",
     "If you could feel one hug of mine again right now, which one?",
@@ -148,7 +217,7 @@ export const SEASONS = [
     "Close your eyes. What's the first image of me that appears?" ] },
   { k: 'future', name: 'Daydreams', e: '🌙', blurb: 'Build the future together, one small dream at a time.', q: [
     "Describe a perfectly ordinary Tuesday with me, five years from now.",
-    "What's a tradition you want us to start this year?",
+    "What's a ritual you want us to keep every winter, however old we get?",
     "Where's a place you can picture us growing old?",
     "What's something you want us to be brave about together?",
     "What would our home smell like?",
@@ -169,7 +238,7 @@ export const SEASONS = [
     "What would you do with me if we had one hour and no phones?",
     "What's a word or a phrase from me that gets to you?",
     "What's the most attractive thing about me that has nothing to do with looks?",
-    "If you could leave me one note to find tomorrow, what would it say?",
+    "What's a compliment you'd only dare give me with the lights off?",
     "What's something you'd like me to whisper to you?",
     "What's the best almost-moment we've ever had?",
     "What's something new you'd like us to try, hinted at in exactly five words?",
@@ -177,14 +246,14 @@ export const SEASONS = [
     "Describe our next date night in three words. Make me wait for the rest.",
     "What's the one thing you'd want me to do the next time I see you?" ] },
   { k: 'roots', name: 'Roots', e: '🌳', blurb: 'Where you come from shapes how you love.', q: [
-    "What did love look like in the home you grew up in?",
+    "What did love sound like in the home you grew up in: loud, quiet, somewhere between?",
     "What's a childhood memory that explains something about you now?",
     "Who taught you how to be kind? What did they do?",
     "What's something you're still learning to unlearn?",
     "What did little you want to be when you grew up, and is any of that still there?",
     "What's a smell or food that takes you straight back home?",
     "What's a family habit you want to keep, and one you want to leave behind?",
-    "When did you first feel truly grown up?",
+    "When did you first realise your parents were just people?",
     "What did you need more of as a kid that I can give you now?",
     "Who in your life would you most want to really know me?",
     "What's a story about you that your family always tells?",
@@ -200,7 +269,7 @@ export const SEASONS = [
     "What did I teach you without realising it?",
     "What's something I'm good at that I don't give myself credit for?",
     "What's a moment from today you'd want to save?",
-    "What's the most 'us' thing we do?",
+    "What's an everyday chore that's better because it's with me?",
     "When do you feel most at home with me?",
     "What's a hard day I helped you through, maybe without knowing?",
     "What do you want to thank me for that feels too small to say?",
@@ -220,9 +289,9 @@ SPARK_MORE.push(
   "Which version of me do you miss, and which one do you hope I become?",
   "What's something you've been carrying today that I could help with?",
   "What did you dream about last night? Even the weird bits.",
-  "What's a question you've always wanted to ask me?",
+  "What's something you used to believe about love that I've changed?",
   "What do you love about how I love you?",
-  "When did you last laugh so hard because of me?",
+  "What's the silliest thing that's ever set us both off laughing?",
   "What do you think I need to hear today?",
   "Which of our inside jokes would confuse everyone else the most?",
   "What's something you want me to be gentle with?",
@@ -230,4 +299,29 @@ SPARK_MORE.push(
   "What would you write on a postcard to me from today?",
   "What does feeling safe with me feel like, physically?",
   "What do you hope I never stop doing?",
-  "What's your favourite way I say your name?");
+  "What's your favourite way I say your name?",
+  "What did I do recently that you'd like more of, exactly as it was?",
+  "What's a moment from your day you'd like to hand me, like a little gift?",
+  "If you could pause us in one moment this month, which one?",
+  "Which of my words or phrases have you started saying?",
+  "What can you read in my body language better than anyone?",
+  "What should our kitchen smell like on a Sunday?",
+  "What's a place you walk past that reminds you of me?",
+  "What's something brave you did this week, however small?",
+  "Which of my moods do you secretly like most?",
+  "What do you want us to be doing exactly a year from tonight?",
+  "What did you want to tell me today but forgot?",
+  "What was the best bit of your day, in slow motion?",
+  "What would you want to hear me say before you fall asleep tonight?",
+  "What do you love about my hands?",
+  "What's something we used to do that we should bring back?",
+  "If today were a film, what would the final shot be?",
+  "What's a promise I've kept that meant more than I know?",
+  "If you could text me from a year ago, what would you tell me?",
+  "What's a compliment you'd give me if I couldn't hear it?",
+  "What's one thing you want to try before the year is out, with me beside you?",
+  "What makes a hug from me different from anyone else's?",
+  "Which part of our story do you tell people most?",
+  "What's a tiny luxury you'd love me to give you this week?",
+  "What did today teach you about yourself?",
+  "What do you want more of tomorrow than you had today?");
