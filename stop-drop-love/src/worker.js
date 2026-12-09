@@ -7,10 +7,12 @@ import FILES from './assets.js';
 import { gamesApi, gamesView, touchDay } from './games.js';
 import { loopsApi, loopsView, grow } from './loops.js';
 import { arcadeApi, arcadeView } from './arcade.js';
-const bin = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, { type: v.type, body: Uint8Array.from(atob(v.b64), c => c.charCodeAt(0)) }]));
-function serve(path) {
+const bin = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, { type: v.type, etag: v.etag, body: Uint8Array.from(atob(v.b64), c => c.charCodeAt(0)) }]));
+function serve(path, req) {
   const f = bin[path === '/' ? '/index.html' : path] || bin['/index.html'];
-  return new Response(f.body, { headers: { 'content-type': f.type, 'cache-control': path.endsWith('.png') ? 'public, max-age=86400' : 'no-cache' } });
+  const headers = { 'content-type': f.type, 'cache-control': path.endsWith('.png') ? 'public, max-age=86400' : 'no-cache' };
+  if (f.etag) { headers.etag = f.etag; if (req && req.headers.get('if-none-match') === f.etag) return new Response(null, { status: 304, headers }); }   // unchanged: a few bytes, not the file
+  return new Response(f.body, { headers });
 }
 
 const RANGES = [[5, 15], [15, 45], [30, 90], [60, 180], [120, 360]];
@@ -758,7 +760,7 @@ export default {
                 { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }]
       }), { headers: { 'content-type': 'application/manifest+json' } });
     }
-    return serve(url.pathname);   // unknown paths like /join/xxxx get the app
+    return serve(url.pathname, req);   // unknown paths like /join/xxxx get the app
   },
   async scheduled(event, env, ctx) { await env.STORE.get(env.STORE.idFromName('main')).runCron(event.scheduledTime); }
 };
