@@ -239,6 +239,79 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .ledger b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ledger .plus { color: #9ff0b8; } .ledger .minus { color: #ffb0c8; }
 .roleTag { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: .01em; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+/* ---------- 2.5D depth ---------- */
+:root { --dx: 0px; --dy: 0px; }
+/* cards float above the stars: they drift with your finger/tilt and their shadow falls the other way */
+.app .glass, .screen .glass {
+  translate: var(--dx) var(--dy);
+  transition: translate .6s cubic-bezier(.2,.8,.2,1), box-shadow .6s cubic-bezier(.2,.8,.2,1);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(255,255,255,.08), inset 0 0 24px rgba(255,160,205,.07),
+    0 1px 1px rgba(0,0,0,.25),
+    calc(var(--dx) * -1.5) calc(8px - var(--dy) * 1.5) 16px rgba(0,0,0,.25),
+    calc(var(--dx) * -3) calc(26px - var(--dy) * 3) 50px rgba(10,0,20,.55),
+    calc(var(--dx) * -5) calc(50px - var(--dy) * 5) 90px -30px rgba(120,30,90,.45);
+}
+.btn { position: relative; transform: translateY(0); box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -2px 6px rgba(160,30,80,.25), 0 5px 0 #b2456f, 0 12px 26px rgba(255,120,170,.4); }
+.btn:active { transform: translateY(4px) scale(.99); box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -2px 6px rgba(160,30,80,.25), 0 1px 0 #b2456f, 0 6px 14px rgba(255,120,170,.35); }
+.btn.ghost { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.14), 0 4px 0 rgba(0,0,0,.35), 0 10px 20px rgba(0,0,0,.25); }
+.btn.ghost:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.14), 0 1px 0 rgba(0,0,0,.35); }
+.btn:disabled { box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); transform: none; }
+.drop { box-shadow: inset 0 1px 0 rgba(255,255,255,.8), inset 0 -3px 10px rgba(120,10,60,.35), 0 7px 0 #a83a66, 0 18px 44px rgba(255,100,160,.5); }
+.drop:active { transform: translateY(6px); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 1px 0 #a83a66, 0 8px 20px rgba(255,100,160,.4); }
+.av, .avatar .face, .cb .o { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -3px 8px rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.35); }
+.flip .front { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -4px 10px rgba(60,0,40,.3), 0 10px 24px rgba(0,0,0,.35); }
+/* sleek numbers */
+.bal, .pts b, .stats b {
+  font-family: 'Inter', sans-serif; font-weight: 300; letter-spacing: -.045em; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1, 'cv11' 1;
+  background: linear-gradient(180deg, #fffaf3 0%, #ffe2bd 55%, #ffb98f 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: none; filter: drop-shadow(0 6px 18px rgba(255,190,130,.25));
+}
+.bal .u { font-size: .28em; font-weight: 500; letter-spacing: .02em; margin-left: .25em; vertical-align: .9em; color: rgba(255,226,189,.7); -webkit-text-fill-color: rgba(255,226,189,.7); }
+/* wallet pill */
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 10px; border-radius: 999px; border: 0; cursor: pointer; color: var(--ink);
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.16), 0 4px 0 rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.3);
+  transition: transform .25s cubic-bezier(.3,1.6,.5,1); }
+.pill:active { transform: translateY(3px); }
+.pill .pheart { font-size: 16px; filter: drop-shadow(0 0 6px rgba(255,120,170,.7)); }
+.pill .pnum { font: 500 16px 'Inter', sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pill.bump { animation: pop .5s cubic-bezier(.3,1.8,.5,1); }
+/* ---------- love coupons (proof of purchase) ---------- */
+.ticket { position: relative; display: grid; grid-template-columns: 1fr 74px; border-radius: 20px; overflow: hidden; color: #2a0f24; text-align: left;
+  background: linear-gradient(135deg, #fff6ee 0%, #ffe4ef 45%, #f1e2ff 100%);
+  -webkit-mask: radial-gradient(circle 11px at calc(100% - 74px) 0, #0000 98%, #000) top/100% 51% no-repeat, radial-gradient(circle 11px at calc(100% - 74px) 100%, #0000 98%, #000) bottom/100% 51% no-repeat;
+          mask: radial-gradient(circle 11px at calc(100% - 74px) 0, #0000 98%, #000) top/100% 51% no-repeat, radial-gradient(circle 11px at calc(100% - 74px) 100%, #0000 98%, #000) bottom/100% 51% no-repeat;
+  box-shadow: 0 2px 0 rgba(255,255,255,.6) inset, 0 6px 0 rgba(150,60,110,.55), 0 22px 44px rgba(0,0,0,.45); }
+.ticket::before { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: .55;
+  background: linear-gradient(115deg, transparent 20%, rgba(255,120,200,.7) 35%, rgba(120,200,255,.7) 45%, rgba(255,240,140,.7) 55%, transparent 70%) 0 0/300% 100%;
+  animation: foil 5s linear infinite; }
+@keyframes foil { to { background-position: 300% 0; } }
+.ticket .tm { padding: 16px 16px 14px 18px; min-width: 0; }
+.ticket .tk { font: 600 10px 'Inter', sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #b0447a; }
+.ticket .tt { font: 600 21px/1.15 'Cormorant Garamond', serif; margin: 12px 0 8px; overflow-wrap: anywhere; }
+.ticket .tw { font-size: 12.5px; line-height: 1.45; color: #6a4160; }
+.ticket .tw b { color: #2a0f24; font-weight: 600; }
+.ticket .ts { border-left: 2px dashed rgba(176,68,122,.35); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 0; }
+.ticket .ts .c { font: 300 26px 'Inter', sans-serif; letter-spacing: -.04em; color: #b0447a; font-variant-numeric: tabular-nums; }
+.ticket .ts .u { font: 600 9px 'Inter', sans-serif; letter-spacing: .18em; color: #b0447a; }
+.ticket .ts .sn { writing-mode: vertical-rl; font: 500 10px ui-monospace, monospace; letter-spacing: .14em; color: #8a5a7c; margin-top: 6px; }
+.ticket .stamp { position: absolute; right: 86px; top: 8px; rotate: -7deg; padding: 2px 8px; border: 2.5px solid currentColor; border-radius: 8px;
+  font: 800 12px 'Inter', sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .82; mix-blend-mode: multiply; }
+.ticket .stamp.ok { color: #1f9d63; } .ticket .stamp.due { color: #c23a6d; }
+.ticket .stamp.slam { animation: slam .55s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes slam { 0% { scale: 3; opacity: 0; } 60% { scale: .92; opacity: .9; } 100% { scale: 1; opacity: .82; } }
+.ticket.mini { grid-template-columns: 1fr 62px; cursor: pointer; transition: transform .2s; }
+.ticket.mini .tt { font-size: 17px; margin: 9px 0 4px; } .ticket.mini .tm { padding: 12px 12px 10px 14px; }
+.ticket.mini .ts .c { font-size: 20px; } .ticket.mini .stamp { font-size: 10px; right: 72px; top: 8px; border-width: 2px; }
+.ticket.mini:active { transform: translateY(3px); }
+.vouchers { display: grid; gap: 12px; }
+#vch { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; padding: calc(20px + var(--safe-t)) 18px 24px; background: rgba(8,2,16,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+#vch.show { display: grid; animation: fadeIn .3s; }
+#vch .in { width: min(100%, 420px); display: grid; gap: 14px; text-align: center; }
+#vch .ticket { animation: issue .8s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes issue { from { transform: translateY(60px) rotate(-6deg) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fadeIn { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 </style>
 </head>
@@ -248,7 +321,10 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 <div class="app">
   <header class="top">
     <div class="brand">Stop, Drop <em>&amp;</em> Love</div>
-    <button class="btn ghost small" id="mute" aria-label="Sound on or off">🔔 Sound</button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="pill" id="walletPill" hidden aria-label="Your love points wallet"><span class="pheart">💞</span><span class="pnum" id="pillNum">0</span></button>
+      <button class="btn ghost small" id="mute" aria-label="Sound on or off" style="width:44px;padding:0">🔔</button>
+    </div>
   </header>
 
   <!-- INSTALL (iPhone, not yet on Home Screen) -->
@@ -393,6 +469,11 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
       <h3>Rewards 🎁</h3>
       <div class="rewards" id="rewards"></div>
     </div>
+    <div class="glass stack" style="text-align:left" id="vWrap" hidden>
+      <h3>Love coupons 💌</h3>
+      <p class="muted small">Proof of every reward bought. Tap one to open it.</p>
+      <div class="vouchers" id="vouchers"></div>
+    </div>
     <div class="glass stack" style="text-align:left">
       <h3>History</h3>
       <div class="ledger" id="ledger"></div>
@@ -411,6 +492,16 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
   </section>
 </div>
 
+<div id="vch" role="dialog" aria-modal="true" aria-label="Love coupon">
+  <div class="in">
+    <h2 id="vchHead" style="color:#fff">Coupon issued 💌</h2>
+    <div id="vchTicket"></div>
+    <button class="btn wide" id="vchAct" hidden>Mark as honoured ✅</button>
+    <button class="btn ghost wide" id="vchSave">Save to Photos 📸</button>
+    <button class="link" id="vchClose">Close</button>
+  </div>
+</div>
+
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -419,7 +510,7 @@ const store = { get(k, d) { try { const v = localStorage.getItem('sdl-' + k); re
 
 // ======================= STARFIELD =======================
 {
-  const c = $('sky'), g = c.getContext('2d'); let W, H, D, stars = [], shooting = null, nextShoot = performance.now() + 4000;
+  const c = $('sky'), g = c.getContext('2d'); let px = 0, py = 0, W, H, D, stars = [], shooting = null, nextShoot = performance.now() + 4000;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tints = ['255,255,255', '255,244,232', '220,230,255', '255,226,238', '255,236,210'];
   function resize() {
@@ -431,7 +522,7 @@ const store = { get(k, d) { try { const v = localStorage.getItem('sdl-' + k); re
       let x = Math.random() * W, y = Math.random() * H;
       if (Math.random() < .45) { const t = Math.random(); x = t * W + (Math.random() - .5) * W * .25; y = H * .15 + t * H * .55 + (Math.random() - .5) * H * .18; }
       const big = Math.random() < .03;
-      stars.push({ x, y, r: big ? 1.2 + Math.random() * 1 : .25 + Math.random() ** 2 * 1.1, a: .25 + Math.random() * .75, tw: Math.random() * 6.28, sp: .4 + Math.random() * 1.8, c: tints[Math.floor(Math.random() * tints.length)], big });
+      stars.push({ z: Math.random(), x, y, r: big ? 1.2 + Math.random() * 1 : .25 + Math.random() ** 2 * 1.1, a: .25 + Math.random() * .75, tw: Math.random() * 6.28, sp: .4 + Math.random() * 1.8, c: tints[Math.floor(Math.random() * tints.length)], big });
     }
   }
   function sky() {
@@ -445,7 +536,9 @@ const store = { get(k, d) { try { const v = localStorage.getItem('sdl-' + k); re
   }
   function frame(t) {
     sky();
-    for (const s of stars) {
+    const P = window.__par || { x: 0, y: 0 }; px += ((P.x || 0) - px) * .06; py += ((P.y || 0) - py) * .06;
+    for (const s0 of stars) {
+      const s = { ...s0, x: s0.x - px * (4 + s0.z * 22), y: s0.y - py * (4 + s0.z * 22) };
       const a = still ? s.a : s.a * (.55 + .45 * Math.sin(t / 1000 * s.sp + s.tw));
       g.fillStyle = `rgba(${s.c},${a})`; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.283); g.fill();
       if (s.big) {
@@ -470,9 +563,17 @@ const store = { get(k, d) { try { const v = localStorage.getItem('sdl-' + k); re
   addEventListener('resize', () => { resize(); if (still) frame(0); });
   resize(); requestAnimationFrame(frame);
 }
-// light follows your finger / tilt across the glass
+// light follows your finger / tilt across the glass; cards tilt in 2.5D and stars shift in layers
+window.__par = { x: 0, y: 0 };
 {
-  const set = (x, y) => { document.documentElement.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); document.documentElement.style.setProperty('--my', (y * 100).toFixed(1) + '%'); };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement.style;
+  const set = (x, y) => {
+    root.setProperty('--mx', (x * 100).toFixed(1) + '%'); root.setProperty('--my', (y * 100).toFixed(1) + '%');
+    if (still) return;
+    const cx = Math.max(-1, Math.min(1, (x - .5) * 2)), cy = Math.max(-1, Math.min(1, (y - .5) * 2));
+    root.setProperty('--dx', (cx * 3).toFixed(2) + 'px'); root.setProperty('--dy', (cy * 3).toFixed(2) + 'px');
+    window.__par = { x: cx, y: cy };
+  };
   addEventListener('pointermove', e => set(e.clientX / innerWidth, e.clientY / innerHeight), { passive: true });
   addEventListener('deviceorientation', e => { if (e.gamma != null) set(.5 + e.gamma / 90, Math.max(0, (e.beta - 20) / 90)); }, { passive: true });
 }
@@ -604,7 +705,7 @@ function playMain(n) { fade(); current = play(n); }
 function fade() { if (!current || !actx) return; const { s, g } = current, t = actx.currentTime;
   g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .8); try { s.stop(t + .9); } catch (e) {} current = null; }
 document.addEventListener('pointerdown', audio, { once: true });
-const muteLbl = () => $('mute').textContent = soundOn ? '🔔 Sound' : '🔕 Muted';
+const muteLbl = () => $('mute').textContent = soundOn ? '🔔' : '🔕';
 muteLbl();
 $('mute').addEventListener('click', () => { soundOn = !soundOn; store.set('sound', soundOn ? '1' : '0'); muteLbl(); if (soundOn) audio(); else fade(); });
 
@@ -627,7 +728,7 @@ function toast(msg) {
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const joinCode = (location.pathname.match(/^\/join\/([a-z0-9]{8})$/) || [])[1];
-function view(id) { ['vInstall', 'vStart', 'vJoin', 'vHome'].forEach(v => $(v).hidden = v !== id); scrollTo(0, 0); }
+function view(id) { ['vInstall', 'vStart', 'vJoin', 'vHome'].forEach(v => $(v).hidden = v !== id); if (id !== 'vHome') $('walletPill').hidden = true; scrollTo(0, 0); }
 const initial = n => (n || '?').trim()[0].toUpperCase();
 
 async function route() {
@@ -683,7 +784,7 @@ $('joinBtn').addEventListener('click', async () => {
 // home
 function render(s) {
   state = s;
-  if (!s.partner) return showInvite(s.invite);
+  if (!s.partner) { $('walletPill').hidden = true; return showInvite(s.invite); }
   view('vHome');
   const them = s.partner.name;
   $('avMe').textContent = initial(s.me.name); $('avThem').textContent = initial(them);
@@ -872,6 +973,11 @@ function drawGame(force) {
   const R = state.round, them = state.partner.name;
   const key = JSON.stringify(R); if (!force && key === gameKey) return; gameKey = key;
   const c = $('gameCard');
+  if (!force && R && R.status === 'answer' && !R.mine && $('gText') && c.dataset.rid === R.id) {   // keep what you're typing
+    if (R.theirsIn && $('gHint')) { $('gHint').textContent = `${them} has locked in 🔒 your turn!`; play('check', .6); }
+    return;
+  }
+  c.dataset.rid = R ? R.id : '';
   if (!R) { c.innerHTML = `<h2>Ready for one?</h2><button class="btn wide" id="gNew" style="margin-top:14px">New question 🎲</button>`; $('gNew').onclick = newRound; return; }
   const guesser = R.role === 'guesser', subjName = guesser ? them : 'you';
   const qText = guesser ? `${esc(them)} is asked: <i>“${esc(R.q)}”</i>` : `<i>“${esc(R.q)}”</i>`;
@@ -881,6 +987,7 @@ function drawGame(force) {
   // 1. answering
   if (R.status === 'answer' && !R.mine) {
     c.innerHTML = head + `<div class="stack" style="margin-top:14px;text-align:left">
+        <p class="muted small center" id="gHint">${R.theirsIn ? `${esc(them)} has locked in 🔒 your turn!` : ''}</p>
         <input class="field" id="gText" maxlength="60" autocomplete="off" placeholder="${guesser ? 'Your guess…' : 'Your honest answer…'}">
         <button class="btn wide" id="gSend">${guesser ? 'Lock in my guess 🔒' : 'Lock in my answer 🔒'}</button>
         <button class="link" id="gSkip" style="justify-self:center">Different question</button></div>`;
@@ -951,14 +1058,80 @@ function goal(s) {
 function drawPoints(s) {
   const from = shownPts == null ? s.points.me : shownPts; shownPts = s.points.me;
   countUp($('ptsMe'), from, s.points.me, from < s.points.me);
+  $('walletPill').hidden = false; $('pillNum').textContent = s.points.me;
+  if (from !== s.points.me) { $('walletPill').classList.remove('bump'); void $('walletPill').offsetWidth; $('walletPill').classList.add('bump'); }
   const g = goal(s); $('goalBar').style.width = g.pct + '%';
   $('goalText').textContent = g.left ? `${g.left} more to “${g.next[1]}”` : 'You can redeem rewards! 🎁';
   $('ptsThemLine').textContent = `${s.partner.name} has ${s.points.them}`;
   $('streakHome').hidden = !(s.streak && s.streak.me > 1); if (s.streak) $('streakHome').textContent = `🔥 ${s.streak.me} in a row`;
   const open = s.redeemed.filter(x => !x.done);
   $('owed').innerHTML = open.length ? '<div class="muted small" style="background:none;padding:0 4px">Redeemed, not yet paid</div>' + open.map(x =>
-    `<div><span>${x.mine ? 'You redeemed' : esc(s.partner.name) + ' redeemed'}: ${esc(x.text)}</span>${!x.mine || s.partner.demo ? `<button class="link" data-at="${x.at}" style="min-height:0;padding:0">Paid ✅</button>` : '<small class="muted">owed</small>'}</div>`).join('') : '';
-  $('owed').querySelectorAll('[data-at]').forEach(b => b.onclick = async () => { await api('/redeemed/done', { at: +b.dataset.at }); play('check'); route(); });
+    `<div><span>${x.mine ? 'You redeemed' : esc(s.partner.name) + ' redeemed'}: ${esc(x.text)}</span>${!x.mine || s.partner.demo ? `<button class="link" data-at="${x.at}" style="min-height:0;padding:0">Honour 💌</button>` : `<button class="link" data-at="${x.at}" style="min-height:0;padding:0">Coupon 💌</button>`}</div>`).join('') : '';
+  $('owed').querySelectorAll('[data-at]').forEach(b => b.onclick = () => { const v = s.redeemed.find(x => x.at === +b.dataset.at); if (v) { play('tap'); openVoucher(v); } });
+}
+// ---------- love coupons ----------
+const fmtDay = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+function ticketHTML(v, mini, slam) {
+  const stamp = v.done ? `<div class="stamp ok${slam ? ' slam' : ''}">Honoured</div>` : `<div class="stamp due${slam ? ' slam' : ''}">Valid</div>`;
+  return `<div class="ticket${mini ? ' mini' : ''}" data-code="${esc(v.code)}">
+    <div class="tm"><div class="tk">Love coupon</div>
+      <div class="tt">${esc(v.text)}</div>
+      <div class="tw">For <b>${esc(v.to)}</b> · owed by <b>${esc(v.from)}</b><br>Bought ${fmtDay(v.at)}${v.done && v.doneAt ? `<br>Honoured ${fmtDay(v.doneAt)}` : ''}</div></div>
+    <div class="ts"><div class="c">${v.cost}</div><div class="u">POINTS</div><div class="sn">${esc(v.code)}</div></div>${stamp}</div>`;
+}
+let vchCur = null;
+function openVoucher(v, issued) {
+  vchCur = v;
+  $('vchHead').textContent = issued ? 'Coupon issued 💌' : v.done ? 'Honoured 💞' : v.mine ? 'Your coupon 💌' : `${v.to}'s coupon 💌`;
+  $('vchTicket').innerHTML = ticketHTML(v, false, issued);
+  $('vchAct').hidden = !(!v.done && (!v.mine || (state && state.partner && state.partner.demo)));
+  $('vch').classList.add('show');
+  if (issued) setTimeout(() => { play('lock', .7); haptic([20, 30, 80]); }, 650);
+}
+$('vchClose').addEventListener('click', () => { $('vch').classList.remove('show'); play('close', .6); });
+$('vchAct').addEventListener('click', async () => {
+  const v = vchCur; if (!v) return; $('vchAct').disabled = true;
+  await api('/redeemed/done', { at: v.at }); $('vchAct').disabled = false;
+  v.done = true; v.doneAt = Date.now(); $('vchTicket').innerHTML = ticketHTML(v, false, true); $('vchAct').hidden = true; $('vchHead').textContent = 'Honoured 💞';
+  setTimeout(() => { play('win'); confetti(60); haptic([30, 30, 120]); }, 350);
+  await route(); if (walletOpen) drawWallet();
+});
+function ticketPNG(v) {   // draw the coupon as an image you can keep
+  const W = 1080, H = 600, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#1a0826'); bg.addColorStop(1, '#3a0f3a'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .7})`; g.beginPath(); g.arc(Math.random() * W, Math.random() * H, Math.random() * 1.6, 0, 6.3); g.fill(); }
+  const x = 60, y = 80, w = W - 120, h = H - 160, stub = 210, r = 36;
+  { const L = document.createElement('canvas'); L.width = W; L.height = H; const q = L.getContext('2d');
+    q.beginPath(); q.roundRect(x, y, w, h, r);
+    const t = q.createLinearGradient(x, y, x + w, y + h); t.addColorStop(0, '#fff6ee'); t.addColorStop(.45, '#ffe4ef'); t.addColorStop(1, '#f1e2ff'); q.fillStyle = t; q.fill();
+    const f = q.createLinearGradient(x, y, x + w, y); f.addColorStop(.3, 'rgba(255,120,200,0)'); f.addColorStop(.45, 'rgba(255,120,200,.25)'); f.addColorStop(.55, 'rgba(120,200,255,.25)'); f.addColorStop(.7, 'rgba(255,240,140,0)');
+    q.globalCompositeOperation = 'source-atop'; q.fillStyle = f; q.fillRect(x, y, w, h);
+    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 40; g.shadowOffsetY = 14; g.drawImage(L, 0, 0); g.shadowColor = 'transparent';
+    g.fillStyle = bg; for (const ny of [y, y + h]) { g.beginPath(); g.arc(x + w - stub, ny, 26, 0, 6.3); g.fill(); } }
+  g.setLineDash([10, 10]); g.strokeStyle = 'rgba(176,68,122,.45)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + w - stub, y + 34); g.lineTo(x + w - stub, y + h - 34); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#b0447a'; g.font = '600 22px Inter, sans-serif'; g.fillText('LOVE COUPON', x + 50, y + 70);
+  g.fillStyle = '#2a0f24'; g.font = '600 52px "Cormorant Garamond", serif';
+  const words = v.text.split(' '); let line = '', ly = y + 150;
+  for (const wd of words) { if (g.measureText(line + wd).width > w - stub - 100 && line) { g.fillText(line, x + 50, ly); ly += 60; line = ''; } line += wd + ' '; } g.fillText(line, x + 50, ly);
+  g.fillStyle = '#6a4160'; g.font = '400 26px Inter, sans-serif';
+  const dl = [`For ${v.to}  ·  owed by ${v.from}`, `Bought ${fmtDay(v.at)}`]; if (v.done && v.doneAt) dl.push(`Honoured ${fmtDay(v.doneAt)}`);
+  dl.forEach((l, i) => g.fillText(l, x + 50, y + h - 40 - (dl.length - 1 - i) * 38));
+  g.textAlign = 'center'; g.fillStyle = '#b0447a'; g.font = '300 76px Inter, sans-serif'; g.fillText(v.cost, x + w - stub / 2, y + h / 2 + 4);
+  g.font = '600 20px Inter, sans-serif'; g.fillText('POINTS', x + w - stub / 2, y + h / 2 + 40); g.font = '500 20px ui-monospace, monospace'; g.fillStyle = '#8a5a7c'; g.fillText(v.code, x + w - stub / 2, y + h - 40);
+  g.save(); g.translate(x + w - stub - 130, y + 66); g.rotate(-.12); g.strokeStyle = g.fillStyle = v.done ? '#1f9d63' : '#c23a6d'; g.globalAlpha = .8; g.lineWidth = 6;
+  g.font = '800 30px Inter, sans-serif'; const label = v.done ? 'HONOURED' : 'VALID', lw = g.measureText(label).width + 36; g.strokeRect(-lw / 2, -28, lw, 52); g.textAlign = 'center'; g.fillText(label, 0, 10); g.restore();
+  return new Promise(res => c.toBlob(res, 'image/png'));
+}
+$('vchSave').addEventListener('click', async () => {
+  const v = vchCur; if (!v) return; play('tap');
+  const blob = await ticketPNG(v), file = new File([blob], `love-coupon-${v.code}.png`, { type: 'image/png' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Love coupon 💌' }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Coupon saved 📸');
+});
+function drawVouchers(s) {
+  $('vWrap').hidden = !s.redeemed.length;
+  $('vouchers').innerHTML = s.redeemed.map(v => ticketHTML(v, true)).join('');
+  $('vouchers').querySelectorAll('.ticket').forEach((el, i) => el.onclick = () => { play('tap'); openVoucher(s.redeemed[i]); });
 }
 let wShown = 0;
 function drawWallet(first) {
@@ -977,13 +1150,17 @@ function drawWallet(first) {
     b.disabled = true; const r = await api('/redeem', { i: +b.dataset.i });
     if (!r.ok) return toast('Not enough points yet.');
     play('redeem'); confetti(80); haptic([30, 40, 30, 40, 150]); floater('🎁', b);
-    toast(s.partner.demo ? 'Redeemed 🎁' : `Redeemed 🎁 ${s.partner.name} has been told to pay up 😌`);
     await route(); drawWallet();
+    const v = state.redeemed.find(x => x.mine); if (v) openVoucher(v, true);
+    if (!state.partner.demo) toast(`${state.partner.name} has been told to pay up 😌`);
   });
+  drawVouchers(s);
   $('ledger').innerHTML = s.ledger.length ? s.ledger.map(x => `<div><span>${esc(x.why)}</span><b class="${x.n > 0 ? 'plus' : 'minus'}">${x.n > 0 ? '+' : ''}${x.n}</b></div>`).join('')
     : '<p class="muted small">Nothing yet. Play a round to start earning 💞</p>';
 }
-$('walletBtn').addEventListener('click', async () => { audio(); walletOpen = true; show('scWallet'); drawWallet(true); });
+const openWallet = () => { audio(); walletOpen = true; gameFrom = null; show('scWallet'); drawWallet(true); };
+$('walletBtn').addEventListener('click', openWallet);
+$('walletPill').addEventListener('click', openWallet);
 $('walletClose').addEventListener('click', () => { walletOpen = false; $('over').classList.remove('show'); route(); });
 $('tally').textContent = store.get('tally-' + new Date().toLocaleDateString(), 0);
 

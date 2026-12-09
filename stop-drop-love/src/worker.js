@@ -53,8 +53,8 @@ const QUESTIONS = [
   "What's your hidden talent?"
 ];
 const REWARDS = [
-  [30, 'Pick the film tonight 🎬'], [50, 'Coffee or breakfast on them ☕'], [80, 'A massage, next time you\'re together 💆'],
-  [120, 'A whole hour, phones down, all yours 📵'], [150, 'A date: you plan, they pay 🍝'], [250, 'A surprise gift 🎁'], [400, 'A whole day of yes 💖']
+  [150, 'Pick the film tonight 🎬'], [250, 'Coffee or breakfast on them ☕'], [400, 'A massage, next time you\'re together 💆'],
+  [600, 'A whole hour, phones down, all yours 📵'], [900, 'A date: you plan, they pay 🍝'], [1500, 'A surprise gift 🎁'], [2500, 'A whole day of yes 💖']
 ];
 const DAY = 86400000;
 
@@ -154,7 +154,8 @@ async function api(req, env, url) {
       onMe: pair.rules[side], onPartner: pair.rules[them],
       instant: pair.instant[side], now: Date.now(),
       points: { me: pair.points[side], them: pair.points[them] || 0 }, rewards: REWARDS,
-      redeemed: pair.redeemed.slice(-12).reverse().map(x => ({ at: x.at, mine: x.by === side, text: REWARDS[x.i][1], cost: REWARDS[x.i][0], done: x.done })),
+      redeemed: pair.redeemed.slice(-40).reverse().map(x => ({ at: x.at, mine: x.by === side, text: REWARDS[x.i][1], cost: REWARDS[x.i][0], done: x.done, doneAt: x.doneAt || null,
+        code: x.code || ('SDL-' + String(x.at).slice(-6)), to: pair[x.by] ? pair[x.by].name : '', from: pair[other(x.by)] ? pair[other(x.by)].name : '' })),
       round: roundView(pair.round, side, them), streak: { me: pair.streak[side], them: pair.streak[them] || 0 },
       ledger: pair.ledger.filter(x => x.s === side).slice(-30).reverse().map(x => ({ n: x.n, why: x.why, at: x.at }))
     });
@@ -210,11 +211,16 @@ async function api(req, env, url) {
     const pool = QUESTIONS.map((_, i) => i).filter(i => !pair.used.includes(i));
     const q = pool[Math.floor(Math.random() * pool.length)];
     pair.used = [...pair.used, q].slice(-25);
-    // whoever starts the round guesses; the partner answers about themselves
-    pair.round = { id: rand(4), q: QUESTIONS[q], subject: them, guesser: side, answer: null, guess: null, verdict: null, status: 'answer' };
-    if (demo) pair.round.answer = ['pizza', 'blue', 'paris', 'dogs', 'summer', 'chocolate'][Math.floor(Math.random() * 6)];
+    // rounds alternate: each question is about the other person from last time
+    const subject = pair.lastSubject ? other(pair.lastSubject) : them;
+    pair.lastSubject = subject;
+    pair.round = { id: rand(4), q: QUESTIONS[q], subject, guesser: other(subject), answer: null, guess: null, verdict: null, status: 'answer' };
+    const pick = () => ['pizza', 'blue', 'paris', 'dogs', 'summer', 'chocolate'][Math.floor(Math.random() * 6)];
+    if (demo) { if (subject === them) pair.round.answer = pick(); else pair.round.guess = pick(); }
     await save();
-    if (!demo) await push(env, pair[them].sub, { title: `${pair[side].name} wants to test how well they know you 🎲`, body: `${QUESTIONS[q]} Answer it in the app.` }, pair, them);
+    if (!demo) await push(env, pair[them].sub, subject === them
+      ? { title: `${pair[side].name} is guessing your answer 🎲`, body: `${QUESTIONS[q]} Answer it in the app.` }
+      : { title: `Your turn to guess 🔮`, body: `What will ${pair[side].name} say? Open the app to guess.` }, pair, them);
     return json({ ok: true });
   }
   if (path === '/round/answer' && req.method === 'POST') {
@@ -223,7 +229,7 @@ async function api(req, env, url) {
     if (side === R.subject) R.answer = t; else R.guess = t;
     if (R.answer && R.guess) {
       if (norm(R.answer) === norm(R.guess)) settle(R, 2, true);
-      else if (demo) settle(R, Math.floor(Math.random() * 3));
+      else if (demo && R.subject === them) settle(R, Math.floor(Math.random() * 3));
       else R.status = 'judge';
       if (!demo) await push(env, pair[them].sub, R.status === 'done'
         ? { title: 'Perfect match! 💞', body: `${pair[R.guesser].name} got it exactly right.` }
@@ -242,13 +248,17 @@ async function api(req, env, url) {
   if (path === '/redeem' && req.method === 'POST') {
     const i = +body.i, rw = REWARDS[i]; if (!rw) return json({ error: 'bad' }, 400);
     if (pair.points[side] < rw[0]) return json({ error: 'points' }, 409);
-    pair.points[side] -= rw[0]; pair.ledger.push({ s: side, n: -rw[0], why: `Redeemed: ${rw[1]}`, at: Date.now() }); pair.redeemed.push({ by: side, i, at: Date.now(), done: false }); pair.redeemed = pair.redeemed.slice(-40);
+    pair.points[side] -= rw[0]; pair.ledger.push({ s: side, n: -rw[0], why: `Redeemed: ${rw[1]}`, at: Date.now() }); pair.redeemed.push({ by: side, i, at: Date.now(), done: false, code: 'SDL-' + rand(3).toUpperCase().slice(0, 6) }); pair.redeemed = pair.redeemed.slice(-40);
     await save();
     if (!demo) await push(env, pair[them].sub, { title: `${pair[side].name} redeemed a reward 🎁`, body: `${rw[1]}. Pay up 😌` }, pair, them);
     return json({ ok: true });
   }
   if (path === '/redeemed/done' && req.method === 'POST') {
-    const x = pair.redeemed.find(x => x.at === +body.at && (x.by === them || demo)); if (x) { x.done = true; await save(); }
+    const x = pair.redeemed.find(x => x.at === +body.at && (x.by === them || demo));
+    if (x && !x.done) {
+      x.done = true; x.doneAt = Date.now(); await save();
+      if (!demo) await push(env, pair[them].sub, { title: `${pair[side].name} honoured your coupon 💌`, body: `${REWARDS[x.i][1]}. Stamped and done.` }, pair, them);
+    }
     return json({ ok: true });
   }
   if (path === '/done' && req.method === 'POST') {
