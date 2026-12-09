@@ -23,9 +23,22 @@ COLOUR and TYPE: deep space #0b0614, rose #ff8fb8, candle gold #ffd9a8; Cormoran
 LAYOUT: one column of glass cards, nothing floats over words; alarm takes the screen in three steps
 */
 :root {
-  --space: #0b0614; --rose: #ff8fb8; --rose-deep: #e85d94; --gold: #ffd9a8; --ink: #fff7fb; --muted: rgba(255,247,251,.68);
+  --space: #0b0614; --rose: #ff8fb8; --rose-deep: #e85d94; --gold: #ffd9a8; --ink: #fff7fb; --muted: rgba(255,247,251,.72);
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
-
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  /* colour tokens */
+  --violet: #c77dff; --mint: #7dffb0; --peach: #ffb98f; --ink-on-rose: #3b0d22;
+  --muted-2: rgba(255,247,251,.56); /* large/secondary text only (>= 4.5:1 on the darkest surfaces) */
+  --surface: rgba(28,12,38,.78); --surface-2: rgba(0,0,0,.2); --line: rgba(255,255,255,.14); --line-2: rgba(255,255,255,.08);
+  /* spacing scale (4pt) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s7: 32px; --s8: 40px;
+  /* type scale */
+  --t-xs: 12px; --t-sm: 13.5px; --t-md: 16px; --t-lg: 19px; --t-xl: 24px; --t-2xl: 32px;
+  /* radii */
+  --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 30px;
+  /* motion */
+  --spring: cubic-bezier(.3,1.5,.5,1); --out: cubic-bezier(.2,.8,.2,1);
+  --tap: 44px;
 }
 * { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
 html { background: var(--space); color-scheme: dark; }
@@ -460,7 +473,6 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .rip { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; pointer-events: none; z-index: 3;
   background: radial-gradient(circle, rgba(255,255,255,.5), rgba(255,255,255,0) 70%); transform: scale(0); animation: rip .55s ease-out forwards; }
 @keyframes rip { to { transform: scale(14); opacity: 0; } }
-.qnav .qn.wide { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; font-size: 15px; padding: 12px 4px; } .qnav .qn.wide .qi { font-size: 26px; }
 .arcg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
 .arcg button { border: 0; cursor: pointer; color: var(--ink); text-align: left; padding: 14px; border-radius: 18px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); font: 500 12px 'Inter', sans-serif; }
 .arcg button.on { box-shadow: inset 0 0 0 2px #ff9cc0; background: rgba(255,156,192,.14); } .arcg button:active { transform: scale(.97); }
@@ -470,9 +482,7 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .fcard { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 14px; background: rgba(0,0,0,.22); } .fcard p { flex: 1; margin: 0; font-size: 14px; line-height: 1.4; }
 .racks { display: flex; justify-content: space-around; text-align: center; margin: 8px 0; } .racks p { font-size: 20px; line-height: 1.3; margin-top: 4px; }
 .rstat2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .rstat2 div { padding: 10px; border-radius: 14px; background: rgba(0,0,0,.22); font-size: 12px; color: var(--muted); } .rstat2 b { display: block; font-size: 20px; color: var(--ink); }
-.qnav.q8 { grid-template-columns: repeat(3, 1fr); gap: 8px; } .qnav.q8 .qn { font-size: 11.5px; padding: 11px 2px 9px; } .qnav.q8 .qn .qi { font-size: 24px; }
 /* ---------- Garden, missions, love map ---------- */
-.qnav .qn { padding: 11px 4px 9px; } .qnav .qn .qi { font-size: 25px; }
 .gmini { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 14px 16px; text-align: left; cursor: pointer; }
 .gmini .gp { font-size: 46px; line-height: 1; animation: sway 5s ease-in-out infinite; transform-origin: 50% 100%; }
 .gmini b { display: block; font: 600 19px/1.2 'Cormorant Garamond', serif; } .gmini small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
@@ -539,7 +549,109 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
 .earn { margin-top: 12px; font-size: 17px; color: var(--gold); min-height: 1.4em; }
 .earn.boom { animation: pop .6s cubic-bezier(.3,1.8,.5,1); }
 .av { transition: transform .4s cubic-bezier(.3,1.6,.5,1); } .couple:active .av { transform: scale(1.08); }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
+/* ================= 2026 lobby + shared component polish =================
+   Tokens live in :root. Motion is transform/opacity only. The starfield redraws ~30fps, so every
+   backdrop-blurred card would re-blur each frame: only the hero, toasts and the takeover keep a blur. */
+.app { padding-left: calc(var(--s4) + var(--safe-l)); padding-right: calc(var(--s4) + var(--safe-r)); }
+.app .glass:not(.hero), .btn.ghost, .qn, .pill, #sheet .in { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.app .glass:not(.hero) {
+  background: radial-gradient(120% 70% at 25% 0%, rgba(255,255,255,.10), rgba(255,255,255,0) 55%),
+              linear-gradient(165deg, rgba(62,30,78,.74), rgba(26,11,38,.84) 70%); }
+.hero { padding: var(--s6) var(--s5) var(--s5); border-radius: var(--r-xl);
+  background: radial-gradient(70% 45% at 50% 55%, rgba(255,120,175,.16), rgba(255,120,175,0) 70%),
+              radial-gradient(120% 80% at 30% 0%, rgba(255,255,255,.16), rgba(255,255,255,0) 55%),
+              linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,170,210,.035) 60%, rgba(255,255,255,.06)); }
+.hero .names { font-size: clamp(26px, 7.4vw, 30px); letter-spacing: -.005em; }
+#vHome > .glass, #vHome > .duo { margin-top: var(--s4); }
+#vHome > .hero { margin-top: 0; }
+.top { margin-bottom: var(--s4); min-height: var(--tap); }
+.top .btn.small, .pill { height: var(--tap); min-height: var(--tap); flex: none; }
+.pill { background: linear-gradient(180deg, rgba(86,46,98,.9), rgba(44,20,58,.92)); }
+.btn.ghost { background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.05)); }
+
+/* ---- lobby heading ---- */
+.lobby-h { margin: var(--s7) var(--s1) var(--s3); display: flex; flex-direction: column; gap: 2px; }
+.eyebrow { font: 600 11px/1.2 'Inter', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.lobby-h h3 { font-size: 28px; line-height: 1.05; }
+
+/* ---- room doors ---- */
+.rooms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); margin-top: 0; }
+.door { --hue: 330; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px;
+  min-height: 138px; padding: var(--s3) var(--s1); text-align: center; color: var(--ink); font: 500 var(--t-xs) 'Inter', sans-serif;
+  border-radius: 50% 50% var(--r-md) var(--r-md) / 34% 34% var(--r-md) var(--r-md);
+  background: radial-gradient(80% 46% at 50% 24%, hsl(var(--hue) 90% 72% / .32), hsl(var(--hue) 90% 72% / 0) 72%),
+              linear-gradient(180deg, hsl(var(--hue) 42% 24% / .94), hsl(var(--hue) 38% 11% / .96));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 0 0 1px hsl(var(--hue) 80% 78% / .24), inset 0 -14px 22px rgba(0,0,0,.34),
+              0 5px 0 hsl(var(--hue) 45% 7%), 0 14px 26px rgba(0,0,0,.42);
+  transition: transform .35s var(--spring), box-shadow .2s; }
+.door::before { /* door knob */ content: ''; position: absolute; right: 9px; top: 44%; width: 5px; height: 5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6e6, #d9a35f); box-shadow: 0 1px 2px rgba(0,0,0,.5); opacity: .8; }
+.door .qi { display: grid; place-items: center; width: 54px; height: 54px; margin: 4px 0 6px; border-radius: 50%; font-size: 28px;
+  background: radial-gradient(circle at 50% 40%, hsl(var(--hue) 90% 80% / .34), hsl(var(--hue) 60% 30% / .25) 70%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px hsl(var(--hue) 90% 85% / .25), 0 0 22px hsl(var(--hue) 90% 65% / .28); filter: none; }
+.door .dn { font: 600 20px/1.05 'Cormorant Garamond', Georgia, serif; letter-spacing: -.005em; }
+.door .ds { font-size: 11.5px; line-height: 1.25; color: var(--muted); }
+.door:active { transform: translateY(4px) scale(.985); box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 0 0 1px hsl(var(--hue) 80% 78% / .3), inset 0 -14px 22px rgba(0,0,0,.34), 0 1px 0 hsl(var(--hue) 45% 7%), 0 6px 14px rgba(0,0,0,.4); }
+.door:active .qi { transform: scale(1.12) rotate(-6deg); }
+.rooms .dotn { top: 12px; right: calc(50% - 36px); }
+@media (hover: hover) { .door:hover { transform: translateY(-2px); } }
+/* the featured room: the Arcade, a neon-lit hall */
+.door.feat { grid-column: 1 / -1; min-height: 156px; padding: var(--s5) var(--s5) var(--s4) 22px; border-radius: var(--r-xl);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; column-gap: var(--s3); text-align: left; align-items: start;
+  background:
+    radial-gradient(60% 90% at 88% 45%, rgba(255,92,160,.42), rgba(255,92,160,0) 70%),
+    radial-gradient(70% 80% at 0% 100%, rgba(120,90,255,.34), rgba(120,90,255,0) 70%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 26px) bottom / 100% 42% no-repeat,
+    linear-gradient(160deg, #3a1252, #1a0830 60%, #12061f);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,150,210,.35), inset 0 -18px 30px rgba(0,0,0,.35),
+              0 6px 0 #0c0315, 0 18px 40px rgba(120,40,160,.45); }
+.door.feat::before { display: none; }
+.door.feat .dn { grid-column: 1; font: italic 600 42px/1 'Cormorant Garamond', Georgia, serif; padding-right: 4px;
+  background: linear-gradient(180deg, #fff, #ffd1e6 60%, #ff9cc8); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 14px rgba(255,120,190,.45)); }
+.door.feat .ds { grid-column: 1; font-size: var(--t-sm); margin-top: 6px; max-width: 22ch; color: rgba(255,247,251,.8); }
+.door.feat .dgo { grid-column: 1; align-self: end; justify-self: start; margin-top: var(--s3); display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px;
+  border-radius: 999px; font: 600 var(--t-sm) 'Inter', sans-serif; color: var(--ink-on-rose); background: linear-gradient(180deg, #ffe8c9, #ffb3cf);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 3px 0 #a8456f; }
+.door.feat .qi { grid-column: 2; grid-row: 1 / 4; align-self: center; width: 98px; height: 98px; margin: 0; font-size: 54px;
+  background: radial-gradient(circle at 50% 42%, rgba(255,170,215,.45), rgba(120,40,160,.25) 70%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,170,215,.35), 0 0 34px rgba(255,92,160,.45); }
+.door.feat .dotn { top: 14px; right: 14px; }
+@media (max-width: 370px) { .door .dn { font-size: 18px; } .door.feat .dn { font-size: 36px; } .door.feat .qi { width: 84px; height: 84px; font-size: 46px; } }
+
+/* home status cards under the doors */
+.gmini { margin-top: var(--s3); border-radius: var(--r-lg); }
+.gmini .wbtn { min-height: var(--tap); padding: 0 var(--s4); }
+.ringcard h3 { font-size: 26px; }
+
+/* ---- shared components ---- */
+.btn.small { min-height: var(--tap); }
+.btn:focus-visible, .qn:focus-visible, .link:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.link { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 var(--s3); border-radius: 999px;
+  color: var(--muted); text-decoration-color: rgba(255,247,251,.35); }
+.link:active { opacity: .7; }
+.screen > .link:last-child { align-self: center; padding: 0 var(--s6); text-decoration: none; color: var(--ink); font-weight: 600;
+  background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px var(--line); }
+.field, select { border-radius: 14px; background-color: rgba(0,0,0,.3); border-color: var(--line); transition: border-color .2s, box-shadow .2s; }
+.field::placeholder { color: rgba(255,247,251,.5); }
+.field:focus, select:focus { outline: none; border-color: rgba(255,143,184,.7); box-shadow: inset 0 1px 3px rgba(0,0,0,.3), 0 0 0 3px rgba(255,143,184,.18); }
+label.lbl { font-size: var(--t-sm); }
+.ideas { gap: var(--s2); }
+.ideas button { min-height: 40px; padding: 0 var(--s3); font-size: var(--t-sm); background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform .2s var(--spring), background .2s; }
+.ideas button:active { transform: scale(.95); background: rgba(255,143,184,.22); }
+.toast { top: calc(var(--s3) + var(--safe-t)); padding: var(--s3) var(--s5); border-radius: var(--r-lg); font-weight: 500; line-height: 1.4;
+  background: rgba(46,20,62,.72); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px var(--line), 0 18px 40px rgba(0,0,0,.45); }
+#sheet { padding: var(--s4) calc(var(--s3) + var(--safe-r)) calc(var(--s3) + var(--safe-b)) calc(var(--s3) + var(--safe-l)); }
+#sheet .in { border-radius: 30px 30px var(--r-lg) var(--r-lg); padding-top: var(--s5); animation: sheetUp .42s var(--out);
+  background: radial-gradient(120% 60% at 30% 0%, rgba(255,255,255,.12), rgba(255,255,255,0) 55%), linear-gradient(170deg, rgba(64,30,80,.96), rgba(28,12,40,.98)); }
+#sheet .in::before { content: ''; display: block; width: 40px; height: 5px; margin: -6px auto var(--s3); border-radius: 3px; background: rgba(255,255,255,.28); }
+@keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } }
+/* room screens: header card at the top, content flows below (call/session screens stay centred) */
+#scHub, #scPlay, #scGame, #scWallet, #scSettings, #scArcade, #scGarden, #scMissions, #scMap, #scLetters, #scUs { justify-content: flex-start; padding-top: var(--s2); }
+.screen > .glass.center:first-child { padding: var(--s6) var(--s5) var(--s5); }
+.screen > .glass.center:first-child h2 { font-size: clamp(30px, 8.4vw, 38px); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .drop::after { display: none; } .door:active, .door:hover { transform: none; } }
 </style>
 </head>
 <body>
@@ -610,7 +722,7 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
 
   <!-- HOME (paired) -->
   <section id="vHome" hidden>
-    <div class="glass center">
+    <div class="glass center hero">
       <div class="couple"><div class="av" id="avMe">Y</div><span class="heart">💗</span><div class="av" id="avThem">P</div></div>
       <div class="names" id="names">You &amp; them</div>
       <div class="presence" id="presence"><i class="pd"></i><span id="presTxt"></span></div>
@@ -624,18 +736,34 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
       <div class="tday" id="tday"></div>
     </div>
 
-    <nav class="qnav q8" aria-label="Sections">
-      <button class="qn wide" id="arcBtn" style="--i:0"><span class="qi">🕹️</span>Arcade</button>
-      <button class="qn" id="gardenBtn" style="--i:0"><span class="qi" id="gardenIco">🌱</span>Garden</button>
-      <button class="qn" id="playBtn" style="--i:1"><span class="qi">🎮</span>Games</button>
-      <button class="qn" id="misBtn" style="--i:2"><span class="qi">🎯</span>Missions</button>
-      <button class="qn" id="mapBtn" style="--i:3"><span class="qi">🗺️</span>Love map</button>
-      <button class="qn" id="letBtn" style="--i:4"><span class="qi">💌</span>Letters</button>
-      <button class="qn" id="usBtn" style="--i:5"><span class="qi">💞</span>Us</button>
+    <div class="duo">
+      <button class="btn drop" id="dropBtn">Drop now 💥</button>
+      <button class="btn ghost think" id="thinkBtn" aria-label="Send a thinking of you heartbeat"><span class="te">💭</span><small>Thinking of you</small></button>
+    </div>
+    <p class="center" id="outChip" hidden style="margin-top:10px"><button class="chip" id="outChipBtn" style="border:0;cursor:pointer"><i class="dot"></i><span id="outChipTxt">Ringing…</span></button></p>
+
+    <div class="lobby-h"><span class="eyebrow">The love leisure centre</span><h3>Where to tonight?</h3></div>
+    <nav class="qnav rooms" aria-label="Rooms">
+      <button class="qn door feat" id="arcBtn" style="--i:0"><span class="qi">🕹️</span><span class="dn">Arcade</span><span class="ds">Quick duels, real stakes, cheeky forfeits</span><span class="dgo">Enter →</span></button>
+      <button class="qn door" id="playBtn" style="--i:1;--hue:330"><span class="qi">🎮</span><span class="dn">Games</span><span class="ds">Play live</span></button>
+      <button class="qn door" id="gardenBtn" style="--i:2;--hue:140"><span class="qi" id="gardenIco">🌱</span><span class="dn">Garden</span><span class="ds">Grow it</span></button>
+      <button class="qn door" id="misBtn" style="--i:3;--hue:35"><span class="qi">🎯</span><span class="dn">Missions</span><span class="ds">This week</span></button>
+      <button class="qn door" id="letBtn" style="--i:4;--hue:15"><span class="qi">💌</span><span class="dn">Letters</span><span class="ds">Open when…</span></button>
+      <button class="qn door" id="mapBtn" style="--i:5;--hue:190"><span class="qi">🗺️</span><span class="dn">Love map</span><span class="ds">Know them</span></button>
+      <button class="qn door" id="usBtn" style="--i:6;--hue:275"><span class="qi">💞</span><span class="dn">Us</span><span class="ds">Our story</span></button>
     </nav>
     <div class="glass stack" id="dailyCard" hidden></div>
     <button class="glass gmini" id="aMini" hidden></button>
     <div class="glass gmini" id="gMini" hidden></div>
+
+    <div class="glass stack spark" id="sparkCard" hidden>
+      <div class="row2"><span class="chip" style="margin:0"><i class="dot"></i>Today's spark ✨</span><span class="streak" id="coupleStreak">🔥 0 days</span></div>
+      <div class="season" id="season"></div>
+      <p class="sq" id="sparkQ"></p>
+      <div id="sparkBody"></div>
+    </div>
+
+
     <div class="glass stack" id="partnerPush" hidden>
       <div class="status" style="background:none;border:0;padding:0"><span>🔕</span><span class="grow" id="partnerPushTxt"></span></div>
     </div>
@@ -645,7 +773,7 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
       <button class="btn wide ghost" id="notifyBtn">Turn on notifications</button>
     </div>
 
-    <div class="glass stack" style="margin-top:14px">
+    <div class="glass stack ringcard">
       <h3 id="ringTitle">Ring them</h3>
       <div class="status" id="ruleStatus" hidden><span>⏰</span><span class="grow" id="ruleText"></span><button class="link" id="ruleOff" style="min-height:0;padding:0">Turn off</button></div>
       <div class="grid2">
@@ -654,17 +782,6 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
       </div>
       <button class="btn wide ghost" id="setBtn">Set it 😏</button>
     </div>
-
-    <div class="duo"><button class="btn drop" id="dropBtn">Drop now 💥</button><button class="btn ghost think" id="thinkBtn" aria-label="Send a thinking of you heartbeat"><span class="te">💭</span><small>Thinking of you</small></button></div>
-    <p class="center" id="outChip" hidden style="margin-top:10px"><button class="chip" id="outChipBtn" style="border:0;cursor:pointer"><i class="dot"></i><span id="outChipTxt">Ringing…</span></button></p>
-
-    <div class="glass stack spark" id="sparkCard" style="margin-top:8px" hidden>
-      <div class="row2"><span class="chip" style="margin:0"><i class="dot"></i>Today's spark ✨</span><span class="streak" id="coupleStreak">🔥 0 days</span></div>
-      <div class="season" id="season"></div>
-      <p class="sq" id="sparkQ"></p>
-      <div id="sparkBody"></div>
-    </div>
-
 
     <div class="glass stack" id="installCard" hidden>
       <div class="status" style="background:none;border:0;padding:0"><span>📲</span><span class="grow">Install it as an app, so it rings like a phone call.</span></div>
