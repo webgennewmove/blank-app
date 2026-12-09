@@ -110,6 +110,7 @@ select { appearance: none; -webkit-appearance: none; padding-right: 40px;
 select option { color: #111; }
 label.lbl { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px 4px; }
 .grid2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; }
+@media (max-width: 430px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
 button:focus-visible, select:focus-visible, .field:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 /* ---------- Hero: the two of you ---------- */
@@ -205,6 +206,39 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .reveal b { font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
 .verdicts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .verdicts .btn { padding: 0 6px; font-size: 14px; flex-direction: column; gap: 0; min-height: 64px; line-height: 1.2; }
+/* game feel */
+.bal { font: 200 clamp(56px, 17vw, 76px)/1 'Inter', sans-serif; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--gold);
+  text-shadow: 0 0 30px rgba(255,217,168,.35); }
+.bal.pop { animation: pop .5s cubic-bezier(.3,1.8,.5,1); }
+@keyframes pop { 40% { transform: scale(1.18); } }
+.prog2 { height: 12px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
+.prog2 i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffd9a8, #ff8fb8, #c77dff); box-shadow: 0 0 14px rgba(255,143,184,.7); transition: width 1.2s cubic-bezier(.2,1,.3,1); }
+.row2 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13px; color: var(--muted); }
+.streak { white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #ffd9a8; background: rgba(255,150,60,.12); box-shadow: inset 0 0 0 1px rgba(255,180,100,.35); }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; perspective: 900px; }
+.flip { position: relative; min-height: 118px; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,1.3,.5,1); }
+.flip.on { transform: rotateY(180deg); }
+.flip > div { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 18px; padding: 14px 12px; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.flip .front { background: linear-gradient(160deg, rgba(255,143,184,.35), rgba(199,125,255,.25)); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); font-size: 34px; }
+.flip .back { transform: rotateY(180deg); background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.flip .back small { color: var(--muted); font-size: 12px; }
+.flip .back b { font-size: 19px; font-weight: 600; overflow-wrap: anywhere; margin-top: 4px; }
+.flip.win .back { box-shadow: inset 0 0 0 2px rgba(255,217,168,.8), 0 0 30px rgba(255,190,120,.45); }
+.big-result { font: italic 600 clamp(38px, 11vw, 50px)/1 'Cormorant Garamond', serif; margin-top: 16px; }
+.big-result.win { color: var(--gold); text-shadow: 0 0 30px rgba(255,217,168,.6); animation: pop .6s cubic-bezier(.3,1.8,.5,1); }
+.floater { position: fixed; z-index: 60; pointer-events: none; font: 700 34px 'Inter', sans-serif; color: #ffd9a8; text-shadow: 0 0 18px rgba(255,190,120,.9); animation: floatup 1.4s cubic-bezier(.2,.9,.3,1) forwards; }
+@keyframes floatup { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); } 20% { opacity: 1; transform: translate(-50%, -10px) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -110px) scale(1); } }
+.confetti { position: fixed; z-index: 55; pointer-events: none; width: 9px; height: 14px; border-radius: 2px; animation: conf 1.6s cubic-bezier(.15,.6,.35,1) forwards; }
+@keyframes conf { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+.flash { position: fixed; inset: 0; z-index: 54; pointer-events: none; background: radial-gradient(circle at 50% 45%, rgba(255,217,168,.45), transparent 60%); animation: flash .7s ease-out forwards; }
+@keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+.wobble { animation: shake .5s; }
+.btn:active, .cb:active .o, .flip:active { filter: brightness(1.1); }
+.ledger { display: grid; gap: 6px; }
+.ledger div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.16); font-size: 14px; }
+.ledger b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ledger .plus { color: #9ff0b8; } .ledger .minus { color: #ffb0c8; }
+.roleTag { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: .01em; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 </style>
 </head>
@@ -290,13 +324,15 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
     <div style="margin-top:14px"><button class="btn drop" id="dropBtn">Drop now 💥</button></div>
     <p class="center" style="margin-top:4px"><button class="link" id="previewBtn">Preview the ring on my phone</button></p>
 
-    <div class="glass stack" style="margin-top:8px">
-      <h3>Love points 💞</h3>
-      <div class="pts"><div><b id="ptsMe">0</b><span id="ptsMeLbl">yours</span></div><div><b id="ptsThem">0</b><span id="ptsThemLbl">theirs</span></div></div>
-      <button class="btn wide" id="playBtn">Play a round 🎲</button>
-      <p class="muted small">"How well do you know me?" Guess each other's answers: nail it for +10, get close for +5. Spend points on rewards below.</p>
-      <div class="rewards" id="rewards"></div>
-      <div class="owed" id="owed"></div>
+    <div class="glass stack center" style="margin-top:8px">
+      <div class="row2"><span>Your love points 💞</span><span class="streak" id="streakHome" hidden>🔥 0</span></div>
+      <div class="bal" id="ptsMe">0</div>
+      <div class="prog2"><i id="goalBar" style="width:0%"></i></div>
+      <p class="muted small" id="goalText">Next reward</p>
+      <p class="muted small" id="ptsThemLine" style="margin-top:0"></p>
+      <button class="btn wide" id="playBtn" style="margin-top:6px">Play a round 🎲</button>
+      <button class="btn wide ghost" id="walletBtn">Wallet &amp; rewards 👛</button>
+      <div class="owed" id="owed" style="text-align:left"></div>
     </div>
 
     <div class="glass stack" id="notifyCard">
@@ -342,6 +378,26 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
   <section class="screen" id="scGame" hidden>
     <div class="glass" id="gameCard"></div>
     <button class="link" id="gameClose">Close</button>
+  </section>
+
+  <section class="screen" id="scWallet" hidden>
+    <div class="glass center">
+      <div class="muted small">Your balance</div>
+      <div class="bal" id="wBal" style="margin:6px 0 10px">0</div>
+      <div class="prog2"><i id="wBar" style="width:0%"></i></div>
+      <p class="muted small" id="wGoal" style="margin-top:8px"></p>
+      <p style="margin-top:8px"><span class="streak" id="wStreak">🔥 0 in a row</span></p>
+      <div class="pts" style="margin-top:14px"><div><b id="wEarned">0</b>earned all time</div><div><b id="wThem">0</b><span id="wThemLbl">theirs</span></div></div>
+    </div>
+    <div class="glass stack" style="text-align:left">
+      <h3>Rewards 🎁</h3>
+      <div class="rewards" id="rewards"></div>
+    </div>
+    <div class="glass stack" style="text-align:left">
+      <h3>History</h3>
+      <div class="ledger" id="ledger"></div>
+    </div>
+    <button class="link" id="walletClose">Close</button>
   </section>
 
   <section class="screen" id="scDone" hidden>
@@ -487,6 +543,12 @@ function synth(a) {
       [[1, 1], [2, .28], [3.01, .08], [4.2, .04]].forEach(([m, v]) => { const o = a.createOscillator(), og = a.createGain(); o.type = 'sine'; o.frequency.value = f * m; og.gain.value = v;
         if (m > 1) { og.gain.setValueAtTime(v, at); og.gain.exponentialRampToValueAtTime(.0001, at + 1.2 / m); } o.connect(og); og.connect(g); o.start(at); o.stop(at + 3.3); });
     },
+    sweep(f1, f2, at, dur, vol, type = 'sine') {
+      const o = a.createOscillator(), g = a.createGain(); o.type = type;
+      o.frequency.setValueAtTime(f1, at); o.frequency.exponentialRampToValueAtTime(f2, at + dur);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .02); g.gain.setValueAtTime(vol, at + dur * .6); g.gain.exponentialRampToValueAtTime(.0001, at + dur);
+      o.connect(g); out(g, .9, .35); o.start(at); o.stop(at + dur + .05);
+    },
     thump(at, vol) {
       const o = a.createOscillator(), g = a.createGain(); o.type = 'sine';
       o.frequency.setValueAtTime(90, at); o.frequency.exponentialRampToValueAtTime(42, at + .18);
@@ -511,6 +573,15 @@ const cues = {
   check: [3.5, (S, t) => { S.pluck(84, t, .2); S.pluck(91, t + .07, .1); }],
   begin: [7, (S, t) => { S.pad([48, 55, 60, 64, 67, 71], t, 6, .45); [67, 72, 76, 79, 84].forEach((n, i) => S.pluck(n, t + .3 + i * .22, .2)); S.shimmer(t + 1.2, 6, rng('begin')); }],
   spark: [4, (S, t) => { [79, 84, 88, 91].forEach((n, i) => S.pluck(n, t + i * .09, .18)); S.shimmer(t + .2, 4, rng('spark')); }],
+  tap: [.6, (S, t) => { S.pluck(96, t, .07); }],
+  lock: [2.5, (S, t) => { S.sweep(300, 900, t, .18, .08, 'triangle'); S.thump(t + .16, .3); S.pluck(79, t + .18, .16); S.pluck(86, t + .26, .12); }],
+  reveal: [3.5, (S, t) => { for (let i = 0; i < 10; i++) S.thump(t + i * .07, .12 + i * .02); S.sweep(200, 1200, t, .8, .05, 'triangle'); S.pluck(84, t + .8, .2); S.shimmer(t + .8, 5, rng('rv')); }],
+  win: [4, (S, t) => { [72, 76, 79, 84, 88, 91].forEach((n, i) => S.pluck(n, t + i * .075, .22)); S.pad([60, 64, 67, 72], t + .1, 1.6, .35); S.shimmer(t + .3, 10, rng('w'));
+    [96, 100, 103].forEach((n, i) => S.pluck(n, t + .55 + i * .06, .09)); }],
+  close: [3, (S, t) => { S.pluck(74, t, .2); S.pluck(79, t + .16, .18); S.pluck(81, t + .4, .1); }],
+  nope: [2.5, (S, t) => { S.sweep(392, 330, t, .3, .14, 'triangle'); S.sweep(330, 196, t + .32, .55, .14, 'triangle'); S.thump(t + .3, .15); }],
+  coin: [1.2, (S, t) => { S.pluck(100, t, .1); S.pluck(107, t + .05, .08); }],
+  redeem: [4, (S, t) => { S.thump(t, .35); [84, 88, 91, 96, 100, 103, 108].forEach((n, i) => S.pluck(n, t + .05 + i * .05, .14)); S.pad([60, 67, 72, 76], t, 1.8, .3); S.shimmer(t + .2, 12, rng('rd')); }],
   end: [8, (S, t) => { S.pad([53, 57, 60, 64], t, 3.2, .4); S.pad([48, 52, 55, 60, 64], t + 2.8, 4.5, .42);
     [76, 74, 72, 79, 84].forEach((n, i) => S.pluck(n, t + .2 + i * .5, .2)); S.shimmer(t + 2.8, 8, rng('end')); }]
 };
@@ -695,7 +766,7 @@ async function wake() { try { if (navigator.wakeLock && !lock) { lock = await na
 
 // ======================= THE SESSION =======================
 let active = null, ringLoop = null, sess = null, declines = 0;
-function show(id) { ['scIncoming', 'scSession', 'scGame', 'scDone'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
+function show(id) { ['scIncoming', 'scSession', 'scGame', 'scWallet', 'scDone'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
 function petals(n) {
   const bits = ['🌸', '💗', '🌹', '✨', '💕', '🤍'];
   for (let i = 0; i < n; i++) {
@@ -750,12 +821,44 @@ function finish() {
 }
 $('back').addEventListener('click', () => { fade(); $('over').classList.remove('show'); sess = null; route(); });
 
+// ======================= GAME FEEL =======================
+const haptic = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+function confetti(n = 70, x = innerWidth / 2, y = innerHeight * .42) {
+  const cols = ['#ffd9a8', '#ff8fb8', '#c77dff', '#fff', '#ff5c93', '#9ff0b8'];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i'); c.className = 'confetti';
+    const ang = Math.random() * Math.PI * 2, sp = 120 + Math.random() * 260;
+    c.style.left = x + 'px'; c.style.top = y + 'px'; c.style.background = cols[i % cols.length];
+    c.style.setProperty('--x', Math.cos(ang) * sp + 'px'); c.style.setProperty('--y', Math.sin(ang) * sp + 260 + 'px'); c.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg');
+    document.body.appendChild(c); setTimeout(() => c.remove(), 1700);
+  }
+  const f = document.createElement('div'); f.className = 'flash'; document.body.appendChild(f); setTimeout(() => f.remove(), 800);
+}
+function floater(text, el) {
+  const r = el ? el.getBoundingClientRect() : { left: innerWidth / 2, width: 0, top: innerHeight / 2 };
+  const f = document.createElement('div'); f.className = 'floater'; f.textContent = text;
+  f.style.left = r.left + r.width / 2 + 'px'; f.style.top = r.top + 'px'; document.body.appendChild(f); setTimeout(() => f.remove(), 1500);
+}
+function countUp(el, from, to, withCoins) {
+  if (from === to) { el.textContent = to; return; }
+  const t0 = performance.now(), dur = Math.min(1400, 300 + Math.abs(to - from) * 25); let lastCoin = 0, coins = 0;
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  (function step(t) {
+    const k = Math.min(1, (t - t0) / dur), v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+    el.textContent = v;
+    if (withCoins && to > from && t - lastCoin > 90 && coins < 10 && k < 1) { lastCoin = t; coins++; play('coin', .55); }
+    if (k < 1) requestAnimationFrame(step);
+  })(t0);
+}
+// a soft tick on every button press
+document.addEventListener('click', e => { if (e.target.closest('.btn, .cb, .link, .seg button')) play('tap', .6); }, true);
+
 // ======================= GAME: How well do you know me? =======================
-let gameFrom = null, gameKey = '';
+let gameFrom = null, gameKey = '', revealed = {};
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 async function openGame(from) {
   gameFrom = from; gameKey = '';
-  show('scGame'); $('gameCard').innerHTML = '<p class="muted">Shuffling questions…</p>';
+  show('scGame'); $('gameCard').innerHTML = '<p class="muted">Shuffling the questions… 🎲</p>';
   if (!state.round || state.round.status === 'done') await api('/round/start', {});
   await route(); drawGame(true);
 }
@@ -763,71 +866,125 @@ function closeGame() { gameFrom === 'scSession' && sess ? show('scSession') : ($
 $('playBtn').addEventListener('click', () => { audio(); openGame('home'); });
 $('sessPlay').addEventListener('click', () => openGame('scSession'));
 $('gameClose').addEventListener('click', closeGame);
+async function newRound() { await api('/round/start', {}); await route(); drawGame(true); }
 function drawGame(force) {
   if (!gameFrom || !state) return;
-  const R = state.round, them = state.partner.name, demo = state.partner.demo;
+  const R = state.round, them = state.partner.name;
   const key = JSON.stringify(R); if (!force && key === gameKey) return; gameKey = key;
   const c = $('gameCard');
-  if (!R) { c.innerHTML = `<h2>Round skipped</h2><button class="btn wide" id="gNew" style="margin-top:14px">New question 🎲</button>`; $('gNew').onclick = async () => { await api('/round/start', {}); await route(); drawGame(true); }; return; }
-  const head = `<div class="muted small">How well do you know me? 🎲</div><div class="q">${esc(R.q)}</div>`;
+  if (!R) { c.innerHTML = `<h2>Ready for one?</h2><button class="btn wide" id="gNew" style="margin-top:14px">New question 🎲</button>`; $('gNew').onclick = newRound; return; }
+  const guesser = R.role === 'guesser', subjName = guesser ? them : 'you';
+  const qText = guesser ? `${esc(them)} is asked: <i>“${esc(R.q)}”</i>` : `<i>“${esc(R.q)}”</i>`;
+  const head = `<span class="roleTag">${guesser ? `🔮 You're guessing ${esc(them)}'s answer` : `💬 ${esc(them)} is guessing yours`}</span>
+    <div class="q" style="margin-top:12px">${guesser ? 'What will ' + esc(them) + ' say?' : esc(R.q)}</div>
+    ${guesser ? `<p class="muted small">${qText}</p>` : ''}`;
+  // 1. answering
   if (R.status === 'answer' && !R.mine) {
-    c.innerHTML = head + `<p class="muted small">Answer for yourself, then guess ${esc(them)}'s. They do the same.</p>
-      <div class="stack" style="margin-top:12px;text-align:left">
-        <div><label class="lbl" for="gSelf">Your answer</label><input class="field" id="gSelf" maxlength="60" autocomplete="off"></div>
-        <div><label class="lbl" for="gGuess">What you think ${esc(them)} will say</label><input class="field" id="gGuess" maxlength="60" autocomplete="off"></div>
-        <button class="btn wide" id="gSend">Lock it in 🔒</button>
-        <button class="link" id="gSkip" style="justify-self:center">Different question</button>
-      </div>`;
+    c.innerHTML = head + `<div class="stack" style="margin-top:14px;text-align:left">
+        <input class="field" id="gText" maxlength="60" autocomplete="off" placeholder="${guesser ? 'Your guess…' : 'Your honest answer…'}">
+        <button class="btn wide" id="gSend">${guesser ? 'Lock in my guess 🔒' : 'Lock in my answer 🔒'}</button>
+        <button class="link" id="gSkip" style="justify-self:center">Different question</button></div>`;
+    $('gText').focus();
+    $('gText').addEventListener('keydown', e => { if (e.key === 'Enter') $('gSend').click(); });
     $('gSend').onclick = async () => {
-      const self = $('gSelf').value.trim(), guess = $('gGuess').value.trim();
-      if (!self) return $('gSelf').focus(); if (!guess) return $('gGuess').focus();
-      $('gSend').disabled = true; await api('/round/answer', { self, guess }); play('check'); await route(); drawGame(true);
+      const text = $('gText').value.trim(); if (!text) { $('gText').classList.remove('wobble'); void $('gText').offsetWidth; $('gText').classList.add('wobble'); return; }
+      $('gSend').disabled = true; play('lock'); haptic(30); await api('/round/answer', { text }); await route(); drawGame(true);
     };
-    $('gSkip').onclick = async () => { await api('/round/skip', {}); await api('/round/start', {}); await route(); drawGame(true); };
+    $('gSkip').onclick = async () => { await api('/round/skip', {}); newRound(); };
     return;
   }
+  // 2. waiting for the other one
   if (R.status === 'answer') {
-    c.innerHTML = head + `<div class="reveal"><div><small>You said</small><b>${esc(R.mine.self)}</b></div><div><small>You guessed ${esc(them)} would say</small><b>${esc(R.mine.guess)}</b></div></div>
-      <p style="margin-top:16px"><span class="chip"><i class="dot"></i>Waiting for ${esc(them)} to answer…</span></p>`;
+    c.innerHTML = head + `<div class="cards"><div class="flip"><div class="front">🔒</div></div><div class="flip"><div class="front">⏳</div></div></div>
+      <p class="muted small" style="margin-top:10px">You locked in <b style="color:var(--ink)">${esc(R.mine)}</b></p>
+      <p style="margin-top:12px"><span class="chip"><i class="dot"></i>Waiting for ${esc(them)} to ${guesser ? 'answer' : 'guess'}…</span></p>`;
     return;
   }
-  const reveal = `<div class="reveal">
-      <div><small>${esc(them)} said</small><b>${esc(R.theirs.self)}</b></div>
-      <div><small>You guessed</small><b>${esc(R.mine.guess)}</b></div>
-      <div><small>You said</small><b>${esc(R.mine.self)}</b></div>
-      <div><small>${esc(them)} guessed</small><b>${esc(R.theirs.guess)}</b></div></div>`;
-  if (R.myJudge == null) {
-    c.innerHTML = head + reveal + `<p style="margin-top:14px">Did ${esc(them)} get <b>yours</b> right?</p>
-      <div class="verdicts"><button class="btn" data-v="2">✅<span>Nailed it</span><small>+10</small></button><button class="btn ghost" data-v="1">🤏<span>Close</span><small>+5</small></button><button class="btn ghost" data-v="0">❌<span>Nope</span><small>0</small></button></div>`;
-    c.querySelectorAll('[data-v]').forEach(b => b.onclick = async () => { c.querySelectorAll('[data-v]').forEach(x => x.disabled = true); await api('/round/judge', { verdict: +b.dataset.v }); play(b.dataset.v === '0' ? 'check' : 'spark'); await route(); drawGame(true); });
-    return;
-  }
-  if (R.status !== 'done') { c.innerHTML = head + reveal + `<p style="margin-top:16px"><span class="chip"><i class="dot"></i>Waiting for ${esc(them)} to judge your guess…</span></p>`; return; }
-  const got = R.theirJudge * 5, gave = R.myJudge * 5, lbl = v => ['❌ Nope', '🤏 Close', '✅ Nailed it'][v];
-  c.innerHTML = head + reveal + `<div class="pts" style="margin-top:14px"><div><b>+${got}</b>for you · ${lbl(R.theirJudge)}</div><div><b>+${gave}</b>for ${esc(them)} · ${lbl(R.myJudge)}</div></div>
-    <p class="muted small" style="margin-top:10px">You now have <b style="color:var(--gold)">${state.points.me}</b> love points.</p>
-    <button class="btn wide" id="gAgain" style="margin-top:14px">Next question 🎲</button>`;
-  if (got) petals(12);
-  $('gAgain').onclick = async () => { await api('/round/start', {}); await route(); drawGame(true); };
+  // 3. the reveal: flip both cards
+  const firstTime = !revealed[R.id]; revealed[R.id] = true;
+  const win = R.status === 'done' && R.verdict === 2;
+  c.innerHTML = head + `<div class="cards">
+      <div class="flip ${firstTime ? '' : 'on'} ${win ? 'win' : ''}" id="fA"><div class="front">💬</div><div class="back"><small>${guesser ? esc(them) + ' said' : 'You said'}</small><b>${esc(R.answer)}</b></div></div>
+      <div class="flip ${firstTime ? '' : 'on'} ${win ? 'win' : ''}" id="fG"><div class="front">🔮</div><div class="back"><small>${guesser ? 'You guessed' : esc(them) + ' guessed'}</small><b>${esc(R.guess)}</b></div></div></div>
+    <div id="gBottom"></div>`;
+  const bottom = () => {
+    const b = $('gBottom'); if (!b) return;
+    if (R.status === 'judge' && !guesser) {
+      b.innerHTML = `<p style="margin-top:16px">Did ${esc(them)} get it?</p>
+        <div class="verdicts"><button class="btn" data-v="2">✅<span>Nailed it</span><small>+10</small></button><button class="btn ghost" data-v="1">🤏<span>Close</span><small>+5</small></button><button class="btn ghost" data-v="0">❌<span>Nope</span><small>0</small></button></div>`;
+      b.querySelectorAll('[data-v]').forEach(x => x.onclick = async () => { b.querySelectorAll('[data-v]').forEach(y => y.disabled = true); await api('/round/judge', { verdict: +x.dataset.v }); await route(); drawGame(true); });
+    } else if (R.status === 'judge') {
+      b.innerHTML = `<p style="margin-top:16px"><span class="chip"><i class="dot"></i>${esc(them)} is deciding if you got it…</span></p>`;
+    } else {
+      const v = R.verdict, pts = v * 5 + R.bonus;
+      const title = R.auto ? 'Perfect match!' : ['Not quite…', 'So close!', 'Nailed it!'][v];
+      const sub = guesser ? (v ? `+${pts} love points for you` : 'No points this time') : (v ? `${esc(them)} earned +${pts}` : `${esc(them)} gets nothing this time 😌`);
+      b.innerHTML = `<div class="big-result ${v === 2 ? 'win' : ''}">${title}${v === 2 ? ' 💞' : v === 1 ? ' 🤏' : ' 😅'}</div>
+        <p class="muted" style="margin-top:6px">${sub}${R.bonus ? ` · 🔥 streak bonus +${R.bonus}` : ''}</p>
+        ${guesser && state.streak.me > 1 ? `<p style="margin-top:8px"><span class="streak">🔥 ${state.streak.me} in a row</span></p>` : ''}
+        <button class="btn wide" id="gAgain" style="margin-top:16px">Next question 🎲</button>`;
+      $('gAgain').onclick = newRound;
+      if (firstTime) {
+        if (v === 2) { play('win'); confetti(guesser ? 90 : 50); haptic([40, 60, 40, 60, 120]); if (guesser) floater(`+${pts}`, $('fG')); }
+        else if (v === 1) { play('close'); confetti(25); haptic([40, 60, 40]); if (guesser) floater(`+${pts}`, $('fG')); }
+        else { play('nope'); haptic([120]); c.classList.remove('wobble'); void c.offsetWidth; c.classList.add('wobble'); }
+      }
+    }
+  };
+  if (firstTime) {
+    play('reveal'); haptic([20, 40, 20, 40, 20]);
+    setTimeout(() => $('fA') && $('fA').classList.add('on'), 650);
+    setTimeout(() => { $('fG') && $('fG').classList.add('on'); bottom(); }, 1050);
+  } else bottom();
 }
-setInterval(() => { if (gameFrom && !document.hidden) route().then(() => drawGame()); }, 3000);
+setInterval(() => { if ((gameFrom || walletOpen) && !document.hidden) route().then(() => { drawGame(); if (walletOpen) drawWallet(); }); }, 3000);
 
-// rewards
+// ======================= POINTS, WALLET & REWARDS =======================
+let shownPts = null, walletOpen = false;
+function goal(s) {
+  const next = s.rewards.find(([c]) => c > s.points.me) || s.rewards[s.rewards.length - 1];
+  const prev = [...s.rewards].reverse().find(([c]) => c <= s.points.me);
+  const base = prev && prev[0] < next[0] ? prev[0] : 0;
+  const pct = Math.min(100, Math.max(0, (s.points.me - base) / (next[0] - base) * 100));
+  return { next, pct, left: Math.max(0, next[0] - s.points.me) };
+}
 function drawPoints(s) {
-  $('ptsMe').textContent = s.points.me; $('ptsThem').textContent = s.points.them;
-  $('ptsMeLbl').textContent = 'yours'; $('ptsThemLbl').textContent = s.partner.name + "'s";
-  $('rewards').innerHTML = s.rewards.map(([cost, text], i) =>
-    `<div class="rw"><span>${esc(text)}</span><small>${cost} pts</small><button class="btn small${s.points.me >= cost ? '' : ' ghost'}" data-i="${i}" ${s.points.me >= cost ? '' : 'disabled'}>Redeem</button></div>`).join('');
-  $('rewards').querySelectorAll('[data-i]').forEach(b => b.onclick = async () => {
-    b.disabled = true; const r = await api('/redeem', { i: +b.dataset.i });
-    if (!r.ok) return toast('Not enough points yet.');
-    play('spark'); petals(14); toast(`Redeemed 🎁 ${s.partner.demo ? '' : s.partner.name + ' has been told to pay up 😌'}`); route();
-  });
+  const from = shownPts == null ? s.points.me : shownPts; shownPts = s.points.me;
+  countUp($('ptsMe'), from, s.points.me, from < s.points.me);
+  const g = goal(s); $('goalBar').style.width = g.pct + '%';
+  $('goalText').textContent = g.left ? `${g.left} more to “${g.next[1]}”` : 'You can redeem rewards! 🎁';
+  $('ptsThemLine').textContent = `${s.partner.name} has ${s.points.them}`;
+  $('streakHome').hidden = !(s.streak && s.streak.me > 1); if (s.streak) $('streakHome').textContent = `🔥 ${s.streak.me} in a row`;
   const open = s.redeemed.filter(x => !x.done);
   $('owed').innerHTML = open.length ? '<div class="muted small" style="background:none;padding:0 4px">Redeemed, not yet paid</div>' + open.map(x =>
     `<div><span>${x.mine ? 'You redeemed' : esc(s.partner.name) + ' redeemed'}: ${esc(x.text)}</span>${!x.mine || s.partner.demo ? `<button class="link" data-at="${x.at}" style="min-height:0;padding:0">Paid ✅</button>` : '<small class="muted">owed</small>'}</div>`).join('') : '';
-  $('owed').querySelectorAll('[data-at]').forEach(b => b.onclick = async () => { await api('/redeemed/done', { at: +b.dataset.at }); route(); });
+  $('owed').querySelectorAll('[data-at]').forEach(b => b.onclick = async () => { await api('/redeemed/done', { at: +b.dataset.at }); play('check'); route(); });
 }
+let wShown = 0;
+function drawWallet(first) {
+  const s = state; if (!s) return;
+  countUp($('wBal'), first ? 0 : wShown, s.points.me, first && s.points.me > 0); wShown = s.points.me;
+  const g = goal(s); $('wBar').style.width = first ? '0%' : g.pct + '%'; if (first) setTimeout(() => $('wBar').style.width = g.pct + '%', 60);
+  $('wGoal').textContent = g.left ? `${g.left} to “${g.next[1]}”` : 'Rewards unlocked 🎁';
+  $('wStreak').textContent = `🔥 ${s.streak ? s.streak.me : 0} in a row`;
+  $('wThem').textContent = s.points.them; $('wThemLbl').textContent = `${s.partner.name}'s balance`;
+  $('wEarned').textContent = s.ledger.filter(x => x.n > 0).reduce((a, x) => a + x.n, 0);
+  $('rewards').innerHTML = s.rewards.map(([cost, text], i) => {
+    const ok = s.points.me >= cost;
+    return `<div class="rw"><span>${esc(text)}</span><small>${cost}</small><button class="btn small${ok ? '' : ' ghost'}" data-i="${i}" ${ok ? '' : 'disabled'}>${ok ? 'Redeem' : '🔒'}</button></div>`;
+  }).join('');
+  $('rewards').querySelectorAll('[data-i]').forEach(b => b.onclick = async () => {
+    b.disabled = true; const r = await api('/redeem', { i: +b.dataset.i });
+    if (!r.ok) return toast('Not enough points yet.');
+    play('redeem'); confetti(80); haptic([30, 40, 30, 40, 150]); floater('🎁', b);
+    toast(s.partner.demo ? 'Redeemed 🎁' : `Redeemed 🎁 ${s.partner.name} has been told to pay up 😌`);
+    await route(); drawWallet();
+  });
+  $('ledger').innerHTML = s.ledger.length ? s.ledger.map(x => `<div><span>${esc(x.why)}</span><b class="${x.n > 0 ? 'plus' : 'minus'}">${x.n > 0 ? '+' : ''}${x.n}</b></div>`).join('')
+    : '<p class="muted small">Nothing yet. Play a round to start earning 💞</p>';
+}
+$('walletBtn').addEventListener('click', async () => { audio(); walletOpen = true; show('scWallet'); drawWallet(true); });
+$('walletClose').addEventListener('click', () => { walletOpen = false; $('over').classList.remove('show'); route(); });
 $('tally').textContent = store.get('tally-' + new Date().toLocaleDateString(), 0);
 
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {}); } catch (e) {}

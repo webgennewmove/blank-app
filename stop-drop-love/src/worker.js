@@ -145,6 +145,7 @@ async function api(req, env, url) {
   const { pair, side } = m, them = other(side);
 
   pair.points = pair.points || { a: 0, b: 0 }; pair.redeemed = pair.redeemed || []; pair.used = pair.used || [];
+  pair.ledger = pair.ledger || []; pair.streak = pair.streak || { a: 0, b: 0 };
   if (path === '/state') {
     return json({
       me: { name: pair[side].name, side, notify: !!pair[side].sub },
@@ -154,7 +155,8 @@ async function api(req, env, url) {
       instant: pair.instant[side], now: Date.now(),
       points: { me: pair.points[side], them: pair.points[them] || 0 }, rewards: REWARDS,
       redeemed: pair.redeemed.slice(-12).reverse().map(x => ({ at: x.at, mine: x.by === side, text: REWARDS[x.i][1], cost: REWARDS[x.i][0], done: x.done })),
-      round: roundView(pair.round, side, them)
+      round: roundView(pair.round, side, them), streak: { me: pair.streak[side], them: pair.streak[them] || 0 },
+      ledger: pair.ledger.filter(x => x.s === side).slice(-30).reverse().map(x => ({ n: x.n, why: x.why, at: x.at }))
     });
   }
   if (path === '/demo' && req.method === 'POST') {   // solo testing: pair with a pretend partner
@@ -190,43 +192,57 @@ async function api(req, env, url) {
     await ringPush(env, pair, target);
     return json({ ok: true });
   }
-  // ----- game: How well do you know me? -----
+  // ----- game: How well do you know me? (one question about one of you per round) -----
   const save = () => putJ(env, 'pair:' + pair.id, pair);
   const demo = !!pair[them].demo;
+  const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+  const award = (who, n, why) => { if (!n) return; pair.points[who] += n; pair.ledger.push({ s: who, n, why, at: Date.now() }); pair.ledger = pair.ledger.slice(-120); };
+  function settle(R, v, auto) {
+    R.verdict = v; R.auto = !!auto; R.status = 'done';
+    const g = R.guesser, subj = pair[R.subject].name;
+    pair.streak[g] = v === 2 ? (pair.streak[g] || 0) + 1 : 0;
+    R.bonus = v === 2 && pair.streak[g] % 3 === 0 ? 10 : 0;
+    award(g, v * 5, `${['Missed', 'Close on', 'Nailed'][v]} ${subj}'s answer: ${R.q.replace(/^What('s| was| would)? ?(your )?/i, '').replace(/\?$/, '')}`);
+    award(g, R.bonus, `🔥 ${pair.streak[g]} in a row bonus`);
+  }
   if (path === '/round/start' && req.method === 'POST') {
-    if (pair.round && pair.round.status !== 'done') return json({ ok: true });
+    if (pair.round && pair.round.guesser && pair.round.status !== 'done') return json({ ok: true });
     const pool = QUESTIONS.map((_, i) => i).filter(i => !pair.used.includes(i));
     const q = pool[Math.floor(Math.random() * pool.length)];
-    pair.used = [...pair.used, q].slice(-20);
-    pair.round = { id: rand(4), q: QUESTIONS[q], ans: { [side]: null, [them]: null }, judge: { [side]: null, [them]: null }, status: 'answer' };
-    if (demo) pair.round.ans[them] = { self: 'test answer', guess: 'test guess' };
+    pair.used = [...pair.used, q].slice(-25);
+    // whoever starts the round guesses; the partner answers about themselves
+    pair.round = { id: rand(4), q: QUESTIONS[q], subject: them, guesser: side, answer: null, guess: null, verdict: null, status: 'answer' };
+    if (demo) pair.round.answer = ['pizza', 'blue', 'paris', 'dogs', 'summer', 'chocolate'][Math.floor(Math.random() * 6)];
     await save();
-    if (!demo) await push(env, pair[them].sub, { title: `${pair[side].name} started a round 🎲`, body: `How well do you know each other? ${QUESTIONS[q]}` }, pair, them);
+    if (!demo) await push(env, pair[them].sub, { title: `${pair[side].name} wants to test how well they know you 🎲`, body: `${QUESTIONS[q]} Answer it in the app.` }, pair, them);
     return json({ ok: true });
   }
   if (path === '/round/answer' && req.method === 'POST') {
     const R = pair.round; if (!R || R.status !== 'answer') return json({ error: 'state' }, 409);
-    const self = cleanName(body.self).slice(0, 60), guess = cleanName(body.guess).slice(0, 60);
-    if (!self || !guess) return json({ error: 'empty' }, 400);
-    R.ans[side] = { self, guess };
-    if (R.ans[them]) {
-      R.status = 'judge';
-      if (demo) { const v = Math.floor(Math.random() * 3); R.judge[them] = v; pair.points[side] += v * 5; }
-      else await push(env, pair[them].sub, { title: `${pair[side].name} answered 👀`, body: 'Both answers are in. Open the app to reveal and judge.' }, pair, them);
+    const t = cleanName(body.text).slice(0, 60); if (!t) return json({ error: 'empty' }, 400);
+    if (side === R.subject) R.answer = t; else R.guess = t;
+    if (R.answer && R.guess) {
+      if (norm(R.answer) === norm(R.guess)) settle(R, 2, true);
+      else if (demo) settle(R, Math.floor(Math.random() * 3));
+      else R.status = 'judge';
+      if (!demo) await push(env, pair[them].sub, R.status === 'done'
+        ? { title: 'Perfect match! 💞', body: `${pair[R.guesser].name} got it exactly right.` }
+        : { title: 'Both answers are in 👀', body: side === R.guesser ? `Did ${pair[side].name} get it right? You decide.` : `${pair[side].name} answered. See how you did.` }, pair, them);
     }
     await save(); return json({ ok: true });
   }
   if (path === '/round/judge' && req.method === 'POST') {
-    const R = pair.round, v = +body.verdict; if (!R || R.status !== 'judge' || R.judge[side] != null || ![0, 1, 2].includes(v)) return json({ error: 'state' }, 409);
-    R.judge[side] = v; if (!demo) pair.points[them] += v * 5;
-    if (R.judge[them] != null) R.status = 'done';
-    await save(); return json({ ok: true });
+    const R = pair.round, v = +body.verdict;
+    if (!R || R.status !== 'judge' || side !== R.subject || ![0, 1, 2].includes(v)) return json({ error: 'state' }, 409);
+    settle(R, v); await save();
+    if (!demo) await push(env, pair[them].sub, { title: ['Not quite 😅', 'So close 🤏', 'Nailed it! 💞'][v], body: v ? `+${v * 5 + (R.bonus || 0)} love points for you.` : 'No points this time. Next one!' }, pair, them);
+    return json({ ok: true });
   }
   if (path === '/round/skip' && req.method === 'POST') { pair.round = null; await save(); return json({ ok: true }); }
   if (path === '/redeem' && req.method === 'POST') {
     const i = +body.i, rw = REWARDS[i]; if (!rw) return json({ error: 'bad' }, 400);
     if (pair.points[side] < rw[0]) return json({ error: 'points' }, 409);
-    pair.points[side] -= rw[0]; pair.redeemed.push({ by: side, i, at: Date.now(), done: false }); pair.redeemed = pair.redeemed.slice(-40);
+    pair.points[side] -= rw[0]; pair.ledger.push({ s: side, n: -rw[0], why: `Redeemed: ${rw[1]}`, at: Date.now() }); pair.redeemed.push({ by: side, i, at: Date.now(), done: false }); pair.redeemed = pair.redeemed.slice(-40);
     await save();
     if (!demo) await push(env, pair[them].sub, { title: `${pair[side].name} redeemed a reward 🎁`, body: `${rw[1]}. Pay up 😌` }, pair, them);
     return json({ ok: true });
@@ -248,11 +264,12 @@ async function api(req, env, url) {
 }
 
 function roundView(R, side, them) {
-  if (!R) return null;
-  const both = R.ans[side] && R.ans[them];
+  if (!R || !R.guesser) return null;
+  const role = side === R.subject ? 'subject' : 'guesser', both = R.answer && R.guess;
   return {
-    id: R.id, q: R.q, status: R.status, mine: R.ans[side], theirsIn: !!R.ans[them],
-    theirs: both ? R.ans[them] : null, myJudge: R.judge[side], theirJudge: both ? R.judge[them] : null
+    id: R.id, q: R.q, status: R.status, role, other: R.subject === side ? R.guesser : R.subject,
+    mine: role === 'subject' ? R.answer : R.guess, theirsIn: !!(role === 'subject' ? R.guess : R.answer),
+    answer: both ? R.answer : null, guess: both ? R.guess : null, verdict: R.verdict, auto: !!R.auto, bonus: R.bonus || 0
   };
 }
 async function ringPush(env, pair, side) {
