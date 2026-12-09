@@ -7,6 +7,7 @@ import FILES from './assets.js';
 import { gamesApi, gamesView, touchDay } from './games.js';
 import { loopsApi, loopsView, grow } from './loops.js';
 import { radioApi, radioView, radioCallback } from './radio.js';
+import { movieApi, movieView } from './movie.js';
 const bin = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, { type: v.type, body: Uint8Array.from(atob(v.b64), c => c.charCodeAt(0)) }]));
 function serve(path) {
   const f = bin[path === '/' ? '/index.html' : path] || bin['/index.html'];
@@ -232,7 +233,7 @@ async function authed(req, env, url, body, path, pair, side) {
         text: x.by === side || x.openedAt ? x.text : null })),
       lastSess: pair.lastSess || null, thinkFrom: th ? th.at : null,
       recovery: pair[side].token,
-      games: gamesView(pair, side, url.searchParams.get('day')), loops: loopsView(pair, side, url.searchParams.get('day')), radio: radioView(pair, side, env),
+      games: gamesView(pair, side, url.searchParams.get('day')), loops: loopsView(pair, side, url.searchParams.get('day')), radio: radioView(pair, side, env), movie: movieView(pair, side),
       me: { name: pair[side].name, side, notify: !!pair[side].sub, ep: pair[side].sub ? pair[side].sub.endpoint.slice(-24) : null },
       partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo, notify: !!pair[them].sub, apple: !!(pair[them].sub && /push\.apple\.com/.test(pair[them].sub.endpoint)) } : null,
       invite: pair.invite,
@@ -352,6 +353,15 @@ async function authed(req, env, url, body, path, pair, side) {
     const res = await gamesApi(path, body, { pair, side, them, award, save, notify, bonus: (w, n, why) => addPoints(pair, w, n, why),
       played: k => { questTick(pair, k === 'spark' ? 'sparks' : 'games'); grow(pair, k === 'spark' ? 3 : 1); } });
     if (res) return json(res, res.ok === false ? 409 : 200);
+  }
+  if (path.startsWith('/mv/') && req.method === 'POST') {   // movie night
+    const notify = async (who, title, msg) => {
+      const seen = +(await env.KV.get(`seen:${pair.id}:${who}`)) || 0;
+      if (Date.now() - seen > 40000) await push(env, pair[who].sub, { title, body: msg }, pair, who);
+    };
+    const res = await movieApi(path, body, { pair, side, notify, push: (w, title, msg) => push(env, pair[w].sub, { title, body: msg }, pair, w),
+      bonus: (w, n, why) => addPoints(pair, w, n, why), grow: n => grow(pair, n) });
+    if (res) { if (!res.error) await save(); return json(res, res.error ? 409 : 200); }
   }
   if (path.startsWith('/radio/') && req.method === 'POST') {   // shared Spotify radio
     const notify = async (who, title, msg) => {

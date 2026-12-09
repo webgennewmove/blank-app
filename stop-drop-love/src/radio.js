@@ -100,6 +100,16 @@ export async function radioCallback(env, url, store) {
     : `Connected as ${conn.name}. Now when either of you plays a song, it starts on both your phones 🎧`, true);
 }
 
+// ---------- YouTube link lookup (title + thumbnail via oEmbed, no API key) ----------
+export async function ytLookup(url) {
+  const m = String(url || '').match(YTID) || (/^[A-Za-z0-9_-]{11}$/.test(url || '') ? [0, url] : null); if (!m) return { error: 'link' };
+  const id = m[1], o = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!o) return { error: 'novideo' };
+  const raw = String(o.title || 'Untitled'); let name = raw, artist = String(o.author_name || '').replace(/\s*-\s*Topic$/, '').replace(/VEVO$/i, '');
+  const d = name.match(/^(.{1,60}?)\s+[-–—]\s+(.+)$/); if (d) { artist = d[1]; name = d[2]; }
+  name = name.replace(/\s*[\(\[](official|lyric|audio|music|video|visuali[sz]er|hd|4k)[^\)\]]*[\)\]]/gi, '').trim() || name;
+  return { ok: true, track: { uri: 'yt:' + id, name: name.slice(0, 120), artist: artist.slice(0, 120), art: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` }, raw: raw.slice(0, 150), channel: String(o.author_name || '').slice(0, 80) };
+}
 // ---------- API ----------
 export async function radioApi(path, body, url, { env, pair, side, push, notify }) {
   const them = other(side), St = pair.station = pair.station || { tracks: [], on: false, startAt: 0, paused: false, pos: 0 };
@@ -114,15 +124,7 @@ export async function radioApi(path, body, url, { env, pair, side, push, notify 
     const r = await sp(env, pair, who, 'GET', '/v1/search?' + new URLSearchParams({ q, type: 'track', limit: '12' }));
     return { ok: r.status === 200, tracks: r.status === 200 ? ((r.json.tracks && r.json.tracks.items) || []).map(trackOut) : [] };
   }
-  if (path === '/radio/yt') {   // look up a pasted YouTube link: title + thumbnail, no API key needed
-    const m = String(body.url || '').match(YTID) || (/^[A-Za-z0-9_-]{11}$/.test(body.url || '') ? [0, body.url] : null); if (!m) return { error: 'link' };
-    const id = m[1], o = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)).then(r => r.ok ? r.json() : null).catch(() => null);
-    if (!o) return { error: 'novideo' };
-    let name = String(o.title || 'Untitled'), artist = String(o.author_name || '').replace(/\s*-\s*Topic$/, '').replace(/VEVO$/i, '');
-    const d = name.match(/^(.{1,60}?)\s+[-–—]\s+(.+)$/); if (d) { artist = d[1]; name = d[2]; }
-    name = name.replace(/\s*[\(\[](official|lyric|audio|music|video|visuali[sz]er|hd|4k)[^\)\]]*[\)\]]/gi, '').trim() || name;
-    return { ok: true, track: { uri: 'yt:' + id, name: name.slice(0, 120), artist: artist.slice(0, 120), art: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` } };
-  }
+  if (path === '/radio/yt') return ytLookup(body.url);
   if (path === '/radio/dur') {   // a phone loaded the video and knows its real length
     const t = St.tracks.find(x => x.uri === body.uri), d = Math.round(+body.dur || 0); if (!t || !t.est || d < 5000 || d > 30 * 60000) return { ok: true };
     const A = St.on ? onAir(St, Date.now()) : null; t.dur = d; t.est = false;
