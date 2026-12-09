@@ -1,5 +1,5 @@
 // Stop, Drop & Love: offline shell + notifications for the Home Screen app.
-const CACHE = 'sdl-v6';
+const CACHE = 'sdl-v7';
 const SHELL = ['/', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 const ANDROID = /android/i.test(self.navigator.userAgent);
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
