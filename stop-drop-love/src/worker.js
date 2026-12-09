@@ -5,6 +5,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import FILES from './assets.js';
 import { gamesApi, gamesView, touchDay } from './games.js';
+import { loopsApi, loopsView, grow } from './loops.js';
 const bin = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, { type: v.type, body: Uint8Array.from(atob(v.b64), c => c.charCodeAt(0)) }]));
 function serve(path) {
   const f = bin[path === '/' ? '/index.html' : path] || bin['/index.html'];
@@ -230,7 +231,7 @@ async function authed(req, env, url, body, path, pair, side) {
         text: x.by === side || x.openedAt ? x.text : null })),
       lastSess: pair.lastSess || null, thinkFrom: th ? th.at : null,
       recovery: pair[side].token,
-      games: gamesView(pair, side, url.searchParams.get('day')),
+      games: gamesView(pair, side, url.searchParams.get('day')), loops: loopsView(pair, side, url.searchParams.get('day')),
       me: { name: pair[side].name, side, notify: !!pair[side].sub, ep: pair[side].sub ? pair[side].sub.endpoint.slice(-24) : null },
       partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo, notify: !!pair[them].sub, apple: !!(pair[them].sub && /push\.apple\.com/.test(pair[them].sub.endpoint)) } : null,
       invite: pair.invite,
@@ -319,7 +320,7 @@ async function authed(req, env, url, body, path, pair, side) {
     if (!L) return json({ error: 'none' }, 404);
     if (L.unlockAt && L.unlockAt > Date.now()) return json({ error: 'sealed', unlockAt: L.unlockAt }, 409);
     if (!L.openedAt) {
-      L.openedAt = Date.now(); await save();
+      L.openedAt = Date.now(); grow(pair, 3); await save();
       await push(env, pair[them].sub, { title: `💌 ${pair[side].name} just opened your letter`, body: L.when ? `“Open when ${L.when}”` : 'The sealed one. It reached them 🤍' }, pair, them);
     }
     return json({ ok: true, text: L.text });
@@ -347,7 +348,18 @@ async function authed(req, env, url, body, path, pair, side) {
       const seen = +(await env.KV.get(`seen:${pair.id}:${who}`)) || 0;
       if (Date.now() - seen > 40000) await push(env, pair[who].sub, { title, body: msg }, pair, who);
     };
-    const res = await gamesApi(path, body, { pair, side, them, award, save, notify, bonus: (w, n, why) => addPoints(pair, w, n, why), played: k => questTick(pair, k === 'spark' ? 'sparks' : 'games') });
+    const res = await gamesApi(path, body, { pair, side, them, award, save, notify, bonus: (w, n, why) => addPoints(pair, w, n, why),
+      played: k => { questTick(pair, k === 'spark' ? 'sparks' : 'games'); grow(pair, k === 'spark' ? 3 : 1); } });
+    if (res) return json(res, res.ok === false ? 409 : 200);
+  }
+  if (path.startsWith('/l/') && req.method === 'POST') {   // garden, missions, love map
+    const notify = async (who, title, msg) => {
+      const seen = +(await env.KV.get(`seen:${pair.id}:${who}`)) || 0;
+      if (Date.now() - seen > 40000) await push(env, pair[who].sub, { title, body: msg }, pair, who);
+    };
+    let dirty = false;
+    const res = await loopsApi(path, body, { pair, side, them, notify, save: () => { dirty = true; }, bonus: (w, n, why) => addPoints(pair, w, n, why) });
+    if (dirty) await save();
     if (res) return json(res, res.ok === false ? 409 : 200);
   }
   function settle(R, v, auto) {
@@ -465,7 +477,7 @@ async function authed(req, env, url, body, path, pair, side) {
       stat(pair, 'minutes', real);
       if (Date.now() < L.at + L.len * 60000 * .5) { addPoints(pair, side, -3, 'Ended a session early 🥀'); pair.lastSess = { at: L.at, early: true, by: side }; }
       else {
-        touchDay(pair, body.day); stat(pair, 'sessions'); questTick(pair, 'sessions');
+        touchDay(pair, body.day); stat(pair, 'sessions'); questTick(pair, 'sessions'); grow(pair, 4);
         const d = localDay(pair[side]); pair.sessCap = pair.sessCap && pair.sessCap.day === d ? pair.sessCap : { day: d, n: 0 };
         let pts = 0, mystery = 0;
         if (pair.sessCap.n < 3) {

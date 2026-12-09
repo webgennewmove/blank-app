@@ -460,6 +460,34 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .rip { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; pointer-events: none; z-index: 3;
   background: radial-gradient(circle, rgba(255,255,255,.5), rgba(255,255,255,0) 70%); transform: scale(0); animation: rip .55s ease-out forwards; }
 @keyframes rip { to { transform: scale(14); opacity: 0; } }
+/* ---------- Garden, missions, love map ---------- */
+.qnav .qn { padding: 11px 4px 9px; } .qnav .qn .qi { font-size: 25px; }
+.gmini { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 14px 16px; text-align: left; cursor: pointer; }
+.gmini .gp { font-size: 46px; line-height: 1; animation: sway 5s ease-in-out infinite; transform-origin: 50% 100%; }
+.gmini b { display: block; font: 600 19px/1.2 'Cormorant Garamond', serif; } .gmini small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.gmini .wbtn { flex: none; border: 0; cursor: pointer; font: 600 13px 'Inter', sans-serif; padding: 10px 14px; border-radius: 999px; color: #08233a; background: linear-gradient(180deg, #d6f2ff, #7cc8ff); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 4px 0 #3f86b5; }
+.gmini .wbtn:disabled { color: var(--muted); background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.wilt .gp, .wilt .gbig { filter: saturate(.35) brightness(.85); transform: rotate(-8deg); animation: none; }
+@keyframes sway { 50% { transform: rotate(3deg); } }
+.gstage { position: relative; height: 230px; margin: 4px -6px 6px; border-radius: 22px; overflow: hidden; background: radial-gradient(70% 60% at 50% 100%, rgba(125,255,176,.18), transparent 70%), linear-gradient(180deg, rgba(120,160,255,.08), rgba(255,143,184,.06)); }
+.gstage::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: 18px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(110,70,40,.75), rgba(110,70,40,0)); }
+.gbig { position: absolute; left: 50%; bottom: 26px; font-size: 120px; line-height: 1; translate: -50% 0; z-index: 1; animation: sway 6s ease-in-out infinite; transform-origin: 50% 100%; filter: drop-shadow(0 10px 24px rgba(125,255,176,.25)); }
+.gfl { position: absolute; font-size: 26px; z-index: 2; animation: nudge 3.6s ease-in-out infinite; }
+.gdrop { position: absolute; left: 50%; top: 20px; font-size: 30px; z-index: 3; animation: dropw 1s cubic-bezier(.5,0,.8,.6) forwards; }
+@keyframes dropw { from { transform: translate(-50%, -30px); opacity: 0; } 20% { opacity: 1; } to { transform: translate(-50%, 150px); opacity: 0; } }
+.gbar { height: 8px; border-radius: 8px; background: rgba(255,255,255,.1); overflow: hidden; margin-top: 10px; } .gbar i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #7dffb0, #ffd9a8); transition: width .8s; }
+.ghow { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 14px; } .ghow b { color: #9ff0b8; font-weight: 600; text-align: right; }
+.flw { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.16); } .flw + .flw { margin-top: 8px; } .flw i { font-style: normal; font-size: 26px; } .flw small { display: block; color: var(--muted); font-size: 12px; }
+.mis { margin-top: 12px; text-align: left; } .mis .mt { display: flex; gap: 12px; align-items: flex-start; } .mis .me3 { font-size: 34px; line-height: 1; }
+.mis .mtx { font: 600 20px/1.3 'Cormorant Garamond', serif; } .mis .mst { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.mis.done { box-shadow: inset 0 0 0 1.5px rgba(125,255,176,.5), 0 10px 30px rgba(0,0,0,.4); } .mis.done .mst { color: #9ff0b8; }
+.mis .row3 { display: flex; gap: 8px; margin-top: 12px; } .mis .row3 .btn { flex: 1; min-height: 46px; font-size: 15px; }
+.mapq { font: 600 24px/1.3 'Cormorant Garamond', serif; margin: 6px 0 12px; }
+.truth { margin-top: 12px; padding: 14px; border-radius: 16px; background: rgba(170,140,255,.18); box-shadow: inset 0 0 0 1px rgba(170,140,255,.35); text-align: left; animation: rise .5s both; }
+.mrow { display: flex; gap: 10px; align-items: center; width: 100%; padding: 11px 12px; border: 0; border-radius: 14px; background: rgba(0,0,0,.16); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.mrow + .mrow, .mrow + .medit, .medit + .mrow { margin-top: 7px; } .mrow i { font-style: normal; font-size: 20px; } .mrow span { flex: 1; font-size: 14px; } .mrow small { display: block; color: var(--muted); font-size: 12px; }
+.mrow.empty small { color: #ffb0c8; } .medit { padding: 10px; border-radius: 14px; background: rgba(255,143,184,.12); }
+.kpct { font: 300 54px/1 'Inter', sans-serif; letter-spacing: -.04em; color: var(--gold); }
 /* ---------- Seasons & letters ---------- */
 .season { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(120deg, rgba(255,217,168,.12), rgba(199,125,255,.12)); box-shadow: inset 0 0 0 1px rgba(255,226,189,.22); text-align: left; }
 .season .se { font-size: 26px; line-height: 1; }
@@ -586,10 +614,14 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
     </div>
 
     <nav class="qnav" aria-label="Sections" style="grid-template-columns:1fr 1fr 1fr">
-      <button class="qn" id="playBtn" style="--i:0"><span class="qi">🎮</span>Games</button>
-      <button class="qn" id="letBtn" style="--i:1"><span class="qi">💌</span>Letters</button>
-      <button class="qn" id="usBtn" style="--i:2"><span class="qi">💞</span>Us</button>
+      <button class="qn" id="gardenBtn" style="--i:0"><span class="qi" id="gardenIco">🌱</span>Garden</button>
+      <button class="qn" id="playBtn" style="--i:1"><span class="qi">🎮</span>Games</button>
+      <button class="qn" id="misBtn" style="--i:2"><span class="qi">🎯</span>Missions</button>
+      <button class="qn" id="mapBtn" style="--i:3"><span class="qi">🗺️</span>Love map</button>
+      <button class="qn" id="letBtn" style="--i:4"><span class="qi">💌</span>Letters</button>
+      <button class="qn" id="usBtn" style="--i:5"><span class="qi">💞</span>Us</button>
     </nav>
+    <div class="glass gmini" id="gMini" hidden></div>
     <div class="glass stack" id="partnerPush" hidden>
       <div class="status" style="background:none;border:0;padding:0"><span>🔕</span><span class="grow" id="partnerPushTxt"></span></div>
     </div>
@@ -769,6 +801,30 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
     <button class="link" id="setClose">Close</button>
   </section>
 
+  <section class="screen" id="scGarden" hidden>
+    <div class="glass center" id="gHero"></div>
+    <div class="glass stack" id="gAct"></div>
+    <div class="glass stack" style="text-align:left"><h3>Our flowers 🌷</h3><p class="muted small">Every 25 growth points a flower blooms. Name it after a moment of yours.</p><div id="gFlowers"></div></div>
+    <div class="glass stack" style="text-align:left"><h3>How it grows</h3><div class="ghow">
+      <span>💧 Water it</span><b>+1 each, +2 together</b><span>✨ Daily spark together</span><b>+3</b><span>💞 Session together</span><b>+4</b>
+      <span>🎯 Mission done</span><b>+6</b><span>💌 Letter opened</span><b>+3</b><span>🎮 Game round · 🗺️ love map</span><b>+1</b></div>
+      <p class="muted small">If you both forget for 3 days it droops a little. It never dies; one drop of water brings it back.</p></div>
+    <button class="link" id="gClose">Close</button>
+  </section>
+  <section class="screen" id="scMissions" hidden>
+    <div class="glass center"><h2 class="serif" style="font-size:30px">This week's missions 🎯</h2>
+      <p class="muted small">Three real-life things to do together. One of you ticks it, the other confirms. +20 each, and all three earns +30 more.</p>
+      <p class="small" id="misHead" style="margin-top:10px"></p></div>
+    <div id="misList"></div>
+    <button class="link" id="misClose">Close</button>
+  </section>
+  <section class="screen" id="scMap" hidden>
+    <div class="glass center"><h2 class="serif" style="font-size:30px">Love map 🗺️</h2>
+      <p class="muted small">Everything that makes each of you, you. Fill in yours, then learn theirs.</p>
+      <div class="ltabs" style="grid-template-columns:1fr 1fr" role="tablist"><button data-m="quiz" role="tab" id="mapTabQ">Learn them</button><button data-m="mine" role="tab">My map</button></div></div>
+    <div id="mapBody"></div>
+    <button class="link" id="mapClose">Close</button>
+  </section>
   <section class="screen" id="scLetters" hidden>
     <div class="glass center">
       <h2 class="serif" style="font-size:30px">Open when… 💌</h2>
@@ -1257,7 +1313,7 @@ function render(s) {
   const dn = $('playBtn').querySelector('.dotn'), hot = gamesHot(s);
   if (dn && !hot) dn.remove(); else if (hot && !dn) $('playBtn').insertAdjacentHTML('beforeend', '<i class="dotn" aria-label="Your move"></i>');
   $('gear').hidden = false;
-  drawSpark(s); drawPresence(s); drawToday(s); drawPartnerPush(s); lettersNotice(s); if (letOpen) drawLetters();
+  drawSpark(s); drawPresence(s); drawToday(s); drawPartnerPush(s); lettersNotice(s); if (letOpen) drawLetters(); drawHomeGarden(s); if (gardenOpen) drawGarden(); if (misOpen) drawMissions(); if (mapOpen) drawMap();
   setT($('tally'), (s.stats && s.stats.sessions) || 0);
   if (s.thinkFrom && s.thinkFrom > +store.get('thinkSeen', 0)) {
     store.set('thinkSeen', s.thinkFrom);
@@ -1394,7 +1450,7 @@ async function wake() { try { if (navigator.wakeLock && !lock) { lock = await na
 
 // ======================= THE SESSION =======================
 let active = null, ringLoop = null, sess = null, declines = 0;
-function show(id) { ['scIncoming', 'scCalling', 'scSession', 'scHub', 'scPlay', 'scGame', 'scWallet', 'scDone', 'scSettings', 'scUs', 'scLetters', 'scOnboard'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
+function show(id) { ['scIncoming', 'scCalling', 'scSession', 'scHub', 'scPlay', 'scGame', 'scWallet', 'scDone', 'scSettings', 'scUs', 'scLetters', 'scGarden', 'scMissions', 'scMap', 'scOnboard'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
 function petals(n) {
   const bits = ['🌸', '💗', '🌹', '✨', '💕', '🤍'];
   for (let i = 0; i < n; i++) {
@@ -1406,7 +1462,7 @@ function petals(n) {
   }
 }
 function ring(from, len, seed) {
-  active = { from, len, seed }; hubOpen = false; playing = null; gameFrom = null; walletOpen = false; usOpen = false; letOpen = false; letReading = null;
+  active = { from, len, seed }; hubOpen = false; playing = null; gameFrom = null; walletOpen = false; usOpen = false; letOpen = false; letReading = null; gardenOpen = misOpen = mapOpen = false;
   declines = 0; $('declineLbl').textContent = 'Decline'; $('decline').hidden = false;
   $('caller').textContent = from; $('callAv').textContent = initial(from);
   show('scIncoming'); petals(16); document.title = `💗 ${from} is calling…`;
@@ -2146,6 +2202,104 @@ const BADGES = [
   ['🔥', '7-day streak', (S, K) => K.best >= 7], ['🌕', '30-day streak', (S, K) => K.best >= 30], ['💌', 'First coupon honoured', S => S.honoured >= 1],
   ['💭', '25 heartbeats sent', S => S.thinks >= 25], ['🏆', 'Monthly quest', S => S.quests >= 1], ['🗓️', '100 days in the app', (S, K, d) => d >= 100]];
 function openUs() { audio(); usOpen = true; show('scUs'); drawUs(); route().then(() => usOpen && drawUs()); }
+// ======================= GARDEN · MISSIONS · LOVE MAP =======================
+let gardenOpen = false, misOpen = false, mapOpen = false, mapTab = 'quiz', gKey = '', mKey = '', mapKey = '', mapEdit = null, gPrevStage = null, gPrevPend = 0;
+const flowerSpots = [[18, 30], [78, 26], [10, 62], [88, 58], [28, 12], [68, 10], [5, 40], [93, 40], [36, 70], [62, 70]];
+function drawHomeGarden(s) {
+  const L = s.loops; if (!L) return; const G = L.garden, them = esc(s.partner.name);
+  setT($('gardenIco'), G.e);
+  const pctTo = G.next ? Math.round((G.xp - G.from) / (G.next.at - G.from) * 100) : 100;
+  setH($('gMini'), `<span class="gp">${G.e}</span><span style="flex:1"><b>${G.wilt ? 'Your garden misses you' : esc(G.name)}</b><small>${G.pend ? '🌷 A flower is ready to bloom!' : G.mine && G.theirs ? 'Both watered today 💞' : G.mine ? `Watered. Waiting for ${them} 💧` : G.theirs ? `${them} watered it. Your turn 💧` : G.wilt ? 'A drop of water brings it back 🥀' : 'Water it together today'}</small><div class="gbar" style="margin-top:6px"><i style="width:${pctTo}%"></i></div></span><button class="wbtn" id="gMiniW"${G.mine ? ' disabled' : ''}>${G.mine ? '✓' : '💧 Water'}</button>`);
+  $('gMini').classList.toggle('wilt', !!G.wilt); $('gMini').hidden = false;
+  $('gMiniW').onclick = e => { e.stopPropagation(); water(e.currentTarget); };
+  const dn = $('gardenBtn').querySelector('.dotn'), hot = !G.mine || G.pend > 0;
+  if (dn && !hot) dn.remove(); else if (hot && !dn) $('gardenBtn').insertAdjacentHTML('beforeend', '<i class="dotn"></i>');
+  const M = L.missions, mh = M && M.list.some(x => x.claim === 'them' && !x.done), md = $('misBtn').querySelector('.dotn');
+  if (md && !mh) md.remove(); else if (mh && !md) $('misBtn').insertAdjacentHTML('beforeend', '<i class="dotn"></i>');
+  if (gPrevStage !== null && G.stage > gPrevStage && !overlayBusy()) { floater(`${G.e} Your garden grew: ${G.name}!`, $('gMini')); play('win', .7); confetti(50); }
+  gPrevStage = G.stage;
+}
+async function water(btn) {
+  audio(); if (btn) btn.disabled = true; haptic([20, 40, 20]); play('lock', .7);
+  if (gardenOpen) { const d = document.createElement('div'); d.className = 'gdrop'; d.textContent = '💧'; $('gHero').querySelector('.gstage') && $('gHero').querySelector('.gstage').appendChild(d); setTimeout(() => d.remove(), 1100); }
+  const r = await api('/l/garden/water', { day: today() });
+  if (r.together) { toast('You both watered it today 💞 +2 each'); confetti(40); }
+  gKey = ''; await route(); if (gardenOpen) drawGarden(true);
+}
+function openGarden() { audio(); gardenOpen = true; gKey = ''; show('scGarden'); drawGarden(true); route().then(() => gardenOpen && drawGarden()); }
+function drawGarden(force) {
+  const s = state; if (!s || !s.loops || !gardenOpen) return; const G = s.loops.garden, them = esc(s.partner.name);
+  const key = JSON.stringify(G); if (!force && key === gKey) return; if (document.activeElement && document.activeElement.id === 'gName') return; gKey = key;
+  const pctTo = G.next ? Math.round((G.xp - G.from) / (G.next.at - G.from) * 100) : 100, fl = G.flowers.slice(-flowerSpots.length);
+  $('gHero').className = 'glass center' + (G.wilt ? ' wilt' : '');
+  $('gHero').innerHTML = `<div class="gstage"><span class="gbig">${G.e}</span>${fl.map((f, i) => `<span class="gfl" style="left:${flowerSpots[i][0]}%;top:${flowerSpots[i][1] + 20}%;animation-delay:${i * .4}s" title="${esc(f.name)}">${f.e}</span>`).join('')}</div>
+    <h2 class="serif" style="font-size:30px">${esc(G.name)}</h2><p class="muted small">${G.wilt ? 'It droops a little when you both forget. One drop and it perks right up 🥀' : esc(G.line)}</p>
+    <div class="gbar"><i style="width:${pctTo}%"></i></div><p class="muted small" style="margin-top:6px">${G.next ? `${G.next.at - G.xp} to ${G.next.e} ${esc(G.next.name)} · next flower in ${G.toBloom}` : `Fully grown 💮 · next flower in ${G.toBloom}`}</p>`;
+  $('gAct').innerHTML = (G.pend ? `<h3>🌷 A flower is ready to bloom</h3><p class="muted small">Name it after a moment of yours. ${them} will see it.</p><input class="field" id="gName" maxlength="60" placeholder="e.g. the night we got lost in the rain"><button class="btn wide" id="gNameGo">Let it bloom 🌷</button>` : '')
+    + `<button class="btn wide" id="gWater"${G.mine ? ' disabled' : ''}>${G.mine ? (G.theirs ? 'Both watered today 💞' : `Watered ✓ Waiting for ${them}`) : G.theirs ? `${them} watered it. Your turn 💧` : 'Water it 💧'}</button>`;
+  if ($('gWater')) $('gWater').onclick = e => water(e.currentTarget);
+  if ($('gNameGo')) $('gNameGo').onclick = async () => { const t = $('gName').value.trim(); if (!t) return $('gName').focus(); audio(); const r = await api('/l/garden/name', { text: t }); if (!r.ok) return toast("Couldn't plant it. Try again."); play('win'); confetti(60); haptic([30, 50, 30]); gKey = ''; await route(); drawGarden(true); };
+  $('gFlowers').innerHTML = G.flowers.length ? G.flowers.slice().reverse().map(f => `<div class="flw"><i>${f.e}</i><span>${esc(f.name)}<small>Named by ${f.mine ? 'you' : them} · ${new Date(f.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</small></span></div>`).join('')
+    : `<p class="muted small">Your first flower blooms at 25. Water it, answer sparks, do a mission 🌱</p>`;
+}
+function openMissions() { audio(); misOpen = true; mKey = ''; show('scMissions'); drawMissions(true); route().then(() => misOpen && drawMissions()); }
+function drawMissions(force) {
+  const s = state; if (!s || !s.loops || !misOpen) return; const M = s.loops.missions, them = esc(s.partner.name); if (!M) return;
+  const key = JSON.stringify(M); if (!force && key === mKey) return; if (document.activeElement && document.activeElement.classList.contains('misnote')) return; mKey = key;
+  setH($('misHead'), `<b>${M.done}/3</b> done this week · ${M.left} day${M.left === 1 ? '' : 's'} left${M.done === 3 ? ' · <span style="color:var(--gold)">all three! 🏅</span>' : ''}<br><span class="muted">${M.total} missions together, ever</span>`);
+  $('misList').innerHTML = M.list.map(x => `<div class="glass mis${x.done ? ' done' : ''}" data-id="${x.id}"><div class="mt"><span class="me3">${x.e}</span><div style="flex:1"><div class="mtx">${esc(x.text)}</div>
+    <div class="mst">${x.done ? `Done together ✅ +20 each${x.note ? ` · “${esc(x.note)}”` : ''}` : x.claim === 'me' ? `Waiting for ${them} to confirm… 💭` : x.claim === 'them' ? `<b style="color:var(--gold)">${them} says you did this!</b>${x.note ? ` “${esc(x.note)}”` : ''}` : 'Not yet'}</div></div></div>
+    ${x.done ? '' : x.claim === 'me' ? `<div class="row3"><button class="btn ghost" data-undo>Undo</button></div>` : x.claim === 'them' ? `<div class="row3"><button class="btn" data-did>Yes, we did 💞</button></div>`
+      : `<input class="field misnote" maxlength="200" placeholder="How was it? (optional)" style="margin-top:10px"><div class="row3"><button class="btn" data-did>We did it ✅</button>${M.canSwap ? '<button class="btn ghost" data-swap style="flex:.6">Swap 🔄</button>' : ''}</div>`}</div>`).join('');
+  $('misList').querySelectorAll('.mis').forEach(c => {
+    const id = c.dataset.id, note = c.querySelector('.misnote');
+    const go = async (path, extra) => { audio(); const r = await api(path, { id, day: today(), ...extra }); if (!r.ok) toast(r.error === 'swapped' ? 'You already swapped one this week' : 'Try again'); mKey = ''; await route(); drawMissions(true); return r; };
+    c.querySelector('[data-did]') && (c.querySelector('[data-did]').onclick = async () => { const confirm = !!c.querySelector('.mst b'); await go('/l/mission/did', { note: note ? note.value : '' }); play(confirm ? 'win' : 'lock'); if (confirm) { confetti(70); haptic([40, 60, 40]); } else toast(`Sent to ${state.partner.name} to confirm 💌`); });
+    c.querySelector('[data-undo]') && (c.querySelector('[data-undo]').onclick = () => go('/l/mission/undo'));
+    c.querySelector('[data-swap]') && (c.querySelector('[data-swap]').onclick = async () => { if (await ask('Swap this mission?', 'You each get one swap a week.', 'Swap it', 'Keep it')) { await go('/l/mission/swap'); play('tap'); } });
+  });
+}
+function openMap(tab) { audio(); mapOpen = true; mapKey = ''; mapEdit = null; if (tab) mapTab = tab; else if (state && state.loops) { const P = state.loops.map; mapTab = P.next || P.pending ? 'quiz' : !P.filled ? 'mine' : mapTab; } show('scMap'); drawMap(true); route().then(() => mapOpen && drawMap()); }
+function drawMap(force) {
+  const s = state; if (!s || !s.loops || !mapOpen) return; const P = s.loops.map, them = esc(s.partner.name);
+  document.querySelectorAll('#scMap .ltabs button').forEach(b => b.classList.toggle('on', b.dataset.m === mapTab)); setT($('mapTabQ'), `Learn ${s.partner.name}`);
+  const key = JSON.stringify([mapTab, P, mapEdit]); if (!force && key === mapKey) return;
+  if (document.activeElement && ['mapGuess', 'mapIn'].includes(document.activeElement.id)) return; mapKey = key;
+  if (mapTab === 'mine') {
+    $('mapBody').innerHTML = `<div class="glass stack" style="text-align:left"><div class="row2"><h3>My map</h3><span class="small" style="color:var(--gold)">${P.filled}/${P.total}</span></div>
+      <p class="muted small">${them} knows <b>${P.theyKnow}</b> of these so far. The more you fill in, the more they can learn you.</p><div class="gbar"><i style="width:${P.filled / P.total * 100}%"></i></div>
+      <div style="margin-top:12px">${P.qs.map(q => mapEdit === q.i ? `<div class="medit"><p class="small">${q.e} ${esc(q.q)}</p><input class="field" id="mapIn" maxlength="120" value="${esc(q.mine || '')}" style="margin-top:6px"><div class="row3" style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="mapSave" style="flex:1;min-height:44px">Save</button><button class="btn ghost" id="mapCancel" style="flex:.5;min-height:44px">Cancel</button></div></div>`
+        : `<button class="mrow${q.mine ? '' : ' empty'}" data-q="${q.i}"><i>${q.e}</i><span>${esc(q.q)}<small>${q.mine ? esc(q.mine) : 'Tap to add'}</small></span></button>`).join('')}</div></div>`;
+    $('mapBody').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { mapEdit = +b.dataset.q; drawMap(true); setTimeout(() => $('mapIn') && $('mapIn').focus(), 30); });
+    if ($('mapSave')) {
+      const save = async () => { const t = $('mapIn').value.trim(); if (!t) return $('mapIn').focus(); audio(); const qi = mapEdit; mapEdit = null; $('mapIn').blur(); await api('/l/map/set', { qi, text: t }); play('lock', .6); await route(); drawMap(true); };
+      $('mapSave').onclick = save; $('mapIn').onkeydown = e => { if (e.key === 'Enter') save(); }; $('mapCancel').onclick = () => { mapEdit = null; drawMap(true); };
+    }
+    return;
+  }
+  const head = `<div class="glass center"><div class="kpct">${P.pct}%</div><p class="muted small">of ${them}'s love map you know (${P.known}/${P.theirsN})</p><div class="gbar"><i style="width:${P.pct}%"></i></div></div>`;
+  let card;
+  if (P.pending) {
+    const q = P.qs[P.pending.qi];
+    card = `<div class="glass stack"><p class="muted small">${q.e} Your guess vs the truth</p><div class="mapq">${esc(P.pending.q3)}</div><div class="sa me"><small>You guessed</small>${esc(P.pending.g)}</div>
+      <div class="truth"><small style="display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7">${them} said</small>${esc(P.pending.truth || '')}</div>
+      ${P.pending.auto ? `<button class="btn wide" data-v="2">Nailed it! 🎯</button>` : `<p class="muted small center">Be honest 😇</p><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><button class="btn" data-v="2" style="font-size:14px">Nailed it</button><button class="btn ghost" data-v="1" style="font-size:14px">Close</button><button class="btn ghost" data-v="0" style="font-size:14px">Missed</button></div>`}</div>`;
+  } else if (P.next) {
+    card = `<div class="glass stack"><p class="muted small">${P.next.e} ${P.next.again ? 'Checking you still know…' : 'Do you know…'}</p><div class="mapq">${esc(P.next.q3)}?</div>
+      <input class="field" id="mapGuess" maxlength="120" placeholder="Your guess…"><button class="btn wide" id="mapGo">Reveal 👀</button></div>`;
+  } else card = `<div class="glass center"><p class="muted">${P.theirsN ? `You know everything ${them} has shared so far 🎉 Ask them to add more to their map.` : `${them} hasn't filled in their map yet. Fill in yours first. They'll get a nudge to learn you 💭`}</p><button class="btn wide" id="mapToMine" style="margin-top:12px">Fill in my map</button></div>`;
+  const learned = P.learned.length ? `<div class="glass stack" style="text-align:left"><h3>What you know about ${them} 💗</h3>${P.learned.map(x => `<div class="mrow" style="cursor:default"><i>${x.e}</i><span>${esc(x.q)}<small>${esc(x.t)}</small></span></div>`).join('')}</div>` : '';
+  $('mapBody').innerHTML = head + card + learned;
+  if ($('mapGo')) { const go = async () => { const g = $('mapGuess').value.trim(); if (!g) return $('mapGuess').focus(); audio(); $('mapGuess').blur(); const r = await api('/l/map/guess', { qi: P.next.qi, text: g, day: today() }); play('reveal'); if (r.auto) { confetti(40); } await route(); drawMap(true); }; $('mapGo').onclick = go; $('mapGuess').onkeydown = e => { if (e.key === 'Enter') go(); }; }
+  $('mapBody').querySelectorAll('[data-v]').forEach(b => b.onclick = async () => { audio(); const v = +b.dataset.v; await api('/l/map/score', { v, day: today() }); play(v === 2 ? 'win' : v ? 'check' : 'tap', .7); if (v === 2) haptic([30, 40, 30]); await route(); drawMap(true); });
+  if ($('mapToMine')) $('mapToMine').onclick = () => { mapTab = 'mine'; drawMap(true); };
+}
+$('gardenBtn').addEventListener('click', openGarden); $('gMini').addEventListener('click', openGarden);
+$('misBtn').addEventListener('click', openMissions); $('mapBtn').addEventListener('click', () => openMap());
+document.querySelectorAll('#scMap .ltabs button').forEach(b => b.addEventListener('click', () => { mapTab = b.dataset.m; mapEdit = null; play('tap'); drawMap(true); }));
+const closeOver = () => { gardenOpen = misOpen = mapOpen = false; $('over').classList.remove('show'); route(); };
+$('gClose').addEventListener('click', closeOver); $('misClose').addEventListener('click', closeOver); $('mapClose').addEventListener('click', closeOver);
+
 // ======================= OPEN WHEN… LETTERS =======================
 const WHENS = ['you miss me', "you can't sleep", 'you need a laugh', "you're having a hard day", "we've just argued", 'you doubt yourself', "you're proud of yourself", 'you want me', "it's raining", 'you feel far away'];
 let letOpen = false, letTab = 'in', letKey = '', letReading = null, letSeen = null, wSeal = null, wWhen = WHENS[0];
