@@ -8,6 +8,7 @@ import { gamesApi, gamesView, touchDay } from './games.js';
 import { loopsApi, loopsView, grow } from './loops.js';
 import { arcadeApi, arcadeView } from './arcade.js';
 import { dailyApi, dailyView } from './daily.js';
+import { roomsApi, roomsView } from './rooms.js';
 const bin = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, { type: v.type, etag: v.etag, body: Uint8Array.from(atob(v.b64), c => c.charCodeAt(0)) }]));
 function serve(path, req) {
   const f = bin[path === '/' ? '/index.html' : path] || bin['/index.html'];
@@ -236,7 +237,7 @@ async function authed(req, env, url, body, path, pair, side) {
       lastSess: pair.lastSess || null, thinkFrom: th ? th.at : null,
       recovery: pair[side].token,
       games: gamesView(pair, side, url.searchParams.get('day')), arcade: arcadeView(pair, side), loops: loopsView(pair, side, url.searchParams.get('day')),
-      daily: dailyView(pair, side, url.searchParams.get('day')),
+      daily: dailyView(pair, side, url.searchParams.get('day')), rooms: roomsView(pair, side, url.searchParams.get('day')),
       me: { name: pair[side].name, side, notify: !!pair[side].sub, ep: pair[side].sub ? pair[side].sub.endpoint.slice(-24) : null },
       partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo, notify: !!pair[them].sub, apple: !!(pair[them].sub && /push\.apple\.com/.test(pair[them].sub.endpoint)) } : null,
       invite: pair.invite,
@@ -375,6 +376,13 @@ async function authed(req, env, url, body, path, pair, side) {
     const res = await dailyApi(path, body, { pair, side, them, notify, grow, save: () => { dirty = true; }, bonus: (w, n, why) => addPoints(pair, w, n, why) });
     if (dirty) await save();
     if (res) return json(res, res.ok === false ? 409 : 200);
+  }
+  if (path.startsWith('/r/') && req.method === 'POST') {   // leisure-centre rooms (src/rooms.js)
+    const notify = async (who, title, msg) => { const seen = +(await env.KV.get(`seen:${pair.id}:${who}`)) || 0; if (Date.now() - seen > 40000) await push(env, pair[who].sub, { title, body: msg }, pair, who); };
+    let dirty = false;
+    const res = await roomsApi(path, body, { pair, side, them, notify, grow, localDay: w => localDay(pair[w]), save: () => { dirty = true; }, bonus: (w, n, why) => addPoints(pair, w, n, why), award, stat: k => stat(pair, k) });
+    if (dirty) await save();
+    if (res) return json(res, res.error || res.ok === false ? 409 : 200);
   }
   if (path.startsWith('/l/') && req.method === 'POST') {   // garden, missions, love map
     const notify = async (who, title, msg) => {

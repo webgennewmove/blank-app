@@ -1454,6 +1454,7 @@ function render(s) {
   $('gear').hidden = false;
   drawSpark(s); drawPresence(s); drawToday(s); drawPartnerPush(s); lettersNotice(s); if (letOpen) drawLetters(); drawHomeGarden(s); if (gardenOpen) drawGarden(); if (window.drawHomeArcade) { drawHomeArcade(s); if (arcOpen) drawArcade(); }
   if (window.drawDaily) drawDaily(s);
+  for (const R of Object.values(ROOMS)) { try { if (R.home) R.home(s); if (R.isOpen && R.draw) R.draw(s); } catch (e) { console.error('room', R.key, e); } }
   if (misOpen) drawMissions(); if (mapOpen) drawMap();
   setT($('tally'), (s.stats && s.stats.sessions) || 0);
   if (s.thinkFrom && s.thinkFrom > +store.get('thinkSeen', 0)) {
@@ -1590,7 +1591,20 @@ async function wake() { try { if (navigator.wakeLock && !lock) { lock = await na
 
 // ======================= THE SESSION =======================
 let active = null, ringLoop = null, sess = null, declines = 0;
-function show(id) { ['scIncoming', 'scCalling', 'scSession', 'scHub', 'scPlay', 'scGame', 'scWallet', 'scDone', 'scSettings', 'scUs', 'scLetters', 'scGarden', 'scMissions', 'scMap', 'scArcade', 'scOnboard'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
+// ----- room plug-ins: a room file calls addRoom({...}) and gets its own door on home and its own screen -----
+// addRoom({ key: 'bar', name: 'Bar', sub: 'Both yes', emoji: '🍸', hue: 330, html: '<inner screen html>', onOpen(), draw(state), home(state) })
+// The screen is <section id="sc<Key>" data-room>; it gets a Close button. room.isOpen is managed for you. Dot on the door: roomDot(key, bool).
+const ROOMS = {};
+function addRoom(R) {
+  const id = 'sc' + R.key[0].toUpperCase() + R.key.slice(1); R.id = id; R.isOpen = false; ROOMS[R.key] = R;
+  const nav = document.querySelector('nav.rooms'), n = nav.querySelectorAll('.door').length;
+  nav.insertAdjacentHTML('beforeend', `<button class="qn door" id="${R.key}Btn" style="--i:${n};--hue:${R.hue || 300}"><span class="qi">${R.emoji}</span><span class="dn">${esc(R.name)}</span><span class="ds">${esc(R.sub || '')}</span></button>`);
+  $('scGarden').insertAdjacentHTML('beforebegin', `<section class="screen" id="${id}" data-room hidden>${R.html || ''}<button class="link" id="${R.key}Close">Close</button></section>`);
+  $(R.key + 'Btn').addEventListener('click', () => { audio(); Object.values(ROOMS).forEach(x => x.isOpen = false); R.isOpen = true; show(id); try { R.onOpen && R.onOpen(); if (state && R.draw) R.draw(state); } catch (e) { console.error(e); } route(); });
+  $(R.key + 'Close').addEventListener('click', () => { R.isOpen = false; R.onClose && R.onClose(); $('over').classList.remove('show'); route(); });
+}
+function roomDot(key, on) { const b = $(key + 'Btn'); if (!b) return; const d = b.querySelector('.dotn'); if (d && !on) d.remove(); else if (on && !d) b.insertAdjacentHTML('beforeend', '<i class="dotn"></i>'); }
+function show(id) { document.querySelectorAll('.screen[data-room]').forEach(x => x.hidden = x.id !== id); ['scIncoming', 'scCalling', 'scSession', 'scHub', 'scPlay', 'scGame', 'scWallet', 'scDone', 'scSettings', 'scUs', 'scLetters', 'scGarden', 'scMissions', 'scMap', 'scArcade', 'scOnboard'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
 function petals(n) {
   const bits = ['🌸', '💗', '🌹', '✨', '💕', '🤍'];
   for (let i = 0; i < n; i++) {
@@ -1602,7 +1616,7 @@ function petals(n) {
   }
 }
 function ring(from, len, seed) {
-  active = { from, len, seed }; hubOpen = false; playing = null; gameFrom = null; walletOpen = false; usOpen = false; letOpen = false; letReading = null; gardenOpen = misOpen = mapOpen = false; if (window.arcStop && arcOpen) { arcStop(); arcOpen = false; }
+  active = { from, len, seed }; hubOpen = false; playing = null; gameFrom = null; walletOpen = false; usOpen = false; letOpen = false; letReading = null; gardenOpen = misOpen = mapOpen = false; Object.values(ROOMS).forEach(x => x.isOpen = false); if (window.arcStop && arcOpen) { arcStop(); arcOpen = false; }
   declines = 0; $('declineLbl').textContent = 'Decline'; $('decline').hidden = false;
   $('caller').textContent = from; $('callAv').textContent = initial(from);
   show('scIncoming'); petals(16); document.title = `💗 ${from} is calling…`;
