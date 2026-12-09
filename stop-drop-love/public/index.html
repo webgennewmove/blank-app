@@ -1421,6 +1421,20 @@ function callerSync(s) {
     if (pending) $('outState').textContent = waited > 120000 ? `No answer yet… ${them} will see it the moment they pick up their phone 💗` : 'Ringing… 📞';
     else if (!s.theirLive) { $('over').classList.remove('show'); }
   }
+  // the app reloaded mid-session: rejoin it where it is, on either side
+  if (!sess && !(overlay && ['scIncoming', 'scDone'].some(id => !$(id).hidden))) {
+    const M = s.myLive, T = s.theirLive, live = x => x && !x.done && now < x.end - 3000;
+    const R = live(M) ? { L: M, caller: false } : live(T) && +store.get('seenLive', 0) === T.at ? { L: T, caller: true } : null;
+    if (R) {
+      const L = R.L; active = { from: them, len: L.len };
+      $('sessTitle').textContent = `Still just you and ${them} 💗`;
+      $('dropLine').textContent = `You're back in your session with ${them}. Keep going, the clock kept running.`;
+      sess = { len: L.len * 60, start: L.at, end: L.end, timer: null, chimed: false, caller: R.caller, liveAt: L.at };
+      $('endEarly').textContent = 'End session';
+      show('scSession'); sess.timer = setInterval(sessTick, 1000); sessTick(); wake();
+      return;
+    }
+  }
   // they picked up: join the session from your side
   const L = s.theirLive;
   if (L && !L.done && now < L.end && +store.get('seenLive', 0) !== L.at) {
