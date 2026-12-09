@@ -1,6 +1,7 @@
 // The Arcade: quick competitive 2D games for points and forfeits.
 // Cup Pong is turn-based (take turns throwing at each other's cups); the rest are duels:
 // you both play the same round on your own phone, and the scores are compared once you're both in.
+import { gameOfDay } from './daily.js';
 const rid = () => [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(36)).join('').slice(0, 6);
 const other = s => s === 'a' ? 'b' : 'a';
 
@@ -34,7 +35,7 @@ export const FORFEITS = {
 };
 
 async function finish(pair, A, M, ctx, winner) {   // points, forfeit, record
-  const { award, bonus, played, notify } = ctx;
+  const { bonus, played, notify } = ctx, x2 = gameOfDay(pair, M.game) ? 2 : 1, award = (w, n, why) => ctx.award(w, n * x2, x2 > 1 ? `${why} · game of the day ×2` : why);
   M.state = 'done'; M.winner = winner; M.at = Date.now();
   A.record = A.record || { a: 0, b: 0 }; A.byGame = A.byGame || {};
   const G = A.byGame[M.game] = A.byGame[M.game] || { a: 0, b: 0 };

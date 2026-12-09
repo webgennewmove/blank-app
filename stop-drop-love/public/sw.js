@@ -1,6 +1,6 @@
 // Stop, Drop & Love: offline shell + notifications for the Home Screen app.
-const CACHE = 'sdl-v15';
-const SHELL = ['/', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/arc-fx.js', '/arc-core.js', '/arc-pong.js', '/arc-darts.js', '/arc-draw.js', '/arc-hoops.js'];
+const CACHE = 'sdl-v16';
+const SHELL = ['/', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/arc-fx.js', '/arc-core.js', '/arc-pong.js', '/arc-darts.js', '/arc-draw.js', '/arc-hoops.js', '/daily.js'];
 const ANDROID = /android/i.test(self.navigator.userAgent);
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
