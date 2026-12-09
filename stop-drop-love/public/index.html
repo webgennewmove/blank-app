@@ -434,7 +434,7 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 #sheet { position: fixed; inset: 0; z-index: 70; display: none; align-items: flex-end; justify-content: center; background: rgba(8,2,16,.55); padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 #sheet.show { display: flex; animation: fadeIn .25s; }
 #sheet .in { width: min(100%, 440px); text-align: center; animation: rise .45s cubic-bezier(.3,1.3,.5,1); }
-.hubg .gcard { animation: rise .5s both; animation-delay: calc(var(--i) * 55ms); }
+.hubg.fresh .gcard { animation: rise .5s both; animation-delay: calc(var(--i) * 55ms); }
 .tag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: linear-gradient(180deg, #ffe2bd, #ffb98f); color: #3a1208; vertical-align: middle; }
 .rw.gift { background: linear-gradient(120deg, rgba(255,143,184,.18), rgba(199,125,255,.14)); box-shadow: inset 0 0 0 1px rgba(255,170,210,.3); }
 .rw .x { background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; padding: 0 4px; }
@@ -445,6 +445,16 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .mine-cards div { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 12px; background: rgba(0,0,0,.16); font-size: 14px; }
 .mine-cards div span { flex: 1; } .mine-cards div.used { opacity: .5; }
 .btn.drop { background-size: 200% 100%; }
+.pill { position: relative; }
+.pdot { position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: #ff5c93; box-shadow: 0 0 0 2px #1a0826, 0 0 10px #ff5c93; animation: pulse 1.6s ease-in-out infinite; }
+.ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+.ideas button { border: 0; cursor: pointer; font: 500 13px 'Inter', sans-serif; color: var(--ink); padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.ideas button:active { transform: scale(.95); }
+.rw .acts { display: flex; gap: 2px; }
+.rw.prop { flex-wrap: wrap; background: rgba(255,217,168,.08); box-shadow: inset 0 0 0 1px rgba(255,217,168,.3); }
+.rw.prop .pa { width: 100%; display: flex; gap: 8px; justify-content: flex-end; }
+.owed div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.16); font-size: 14px; }
+.owed div + div { margin-top: 6px; }
 /* ---------- polish: gentle life, compositor-only (transform + opacity), nothing that repaints every frame ---------- */
 .duo .btn { flex-direction: column; gap: 1px; line-height: 1.15; padding: 0 12px; }
 .duo .btn small { font-size: 12px; font-weight: 500; opacity: .75; }
@@ -481,7 +491,7 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
   <header class="top">
     <div class="brand">Stop, Drop <em>&amp;</em> Love</div>
     <div style="display:flex;gap:8px;align-items:center">
-      <button class="pill" id="walletPill" hidden aria-label="Your love points wallet"><span class="pheart">💞</span><span class="pnum" id="pillNum">0</span></button>
+      <button class="pill" id="walletPill" hidden aria-label="Your love points wallet"><span class="pheart">💞</span><span class="pnum" id="pillNum">0</span><i class="pdot" id="pillDot" hidden></i></button>
       <button class="btn ghost small" id="mute" aria-label="Sound is on. Tap to mute" style="width:44px;padding:0">🔔</button>
       <button class="btn ghost small" id="gear" aria-label="Settings" style="width:44px;padding:0" hidden>⚙️</button>
     </div>
@@ -556,12 +566,13 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
       <div class="tday" id="tday"></div>
     </div>
 
-    <nav class="qnav" aria-label="Sections">
+    <nav class="qnav" aria-label="Sections" style="grid-template-columns:1fr 1fr">
       <button class="qn" id="playBtn" style="--i:0"><span class="qi">🎮</span>Games</button>
       <button class="qn" id="usBtn" style="--i:1"><span class="qi">💞</span>Us</button>
-      <button class="qn" id="walletBtn" style="--i:2"><span class="qi">👛</span>Wallet</button>
-      <button class="qn" id="setOpen" style="--i:3"><span class="qi">⚙️</span>Settings</button>
     </nav>
+    <div class="glass stack" id="partnerPush" hidden>
+      <div class="status" style="background:none;border:0;padding:0"><span>🔕</span><span class="grow" id="partnerPushTxt"></span></div>
+    </div>
 
     <div class="glass stack" id="notifyCard">
       <div class="status" style="background:none;border:0;padding:0"><span>🔔</span><span class="grow" id="notifyText">Turn on notifications so it rings you even when the app is closed.</span></div>
@@ -587,15 +598,6 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
       <div id="sparkBody"></div>
     </div>
 
-    <div class="glass stack center" style="margin-top:8px">
-      <div class="row2"><span>Your love points 💞</span><span class="streak" id="streakHome" hidden>🔥 0</span></div>
-      <div class="bal" id="ptsMe">0</div>
-      <div class="prog2"><i id="goalBar" style="width:0%"></i></div>
-      <p class="muted small" id="goalText">Next reward</p>
-      <p class="muted small" id="ptsThemLine" style="margin-top:0"></p>
-      <div class="qbar" id="questMini"></div>
-      <div class="owed" id="owed" style="text-align:left"></div>
-    </div>
 
     <div class="glass stack" id="installCard" hidden>
       <div class="status" style="background:none;border:0;padding:0"><span>📲</span><span class="grow">Install it as an app, so it rings like a phone call.</span></div>
@@ -604,7 +606,7 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 
     <div class="glass stack" id="alarmTip" hidden>
       <h3>Make it ring like an alarm ⏰</h3>
-      <p class="muted small" style="line-height:1.55">When the next ring arrives, <b>press and hold the notification</b>, tap <b>⚙️ Settings</b>, then <b>Sound</b>, and pick a ringtone. Turn on <b>Pop up on screen</b> too. After that, every ring sounds like a call.</p>
+      <p class="muted small" style="line-height:1.55">When the next ring arrives, <b>press and hold the notification</b>, tap <b>⚙️ Settings</b>, then <b>Sound</b>, and pick a ringtone. Turn on <b>Pop up on screen</b> too. On Samsung, also go to <b>Settings → Battery → Background usage limits → Never sleeping apps</b> and add <b>Chrome</b>, or rings stop once the app is closed.</p>
       <button class="btn wide ghost" id="testRing">Send me a test ring now</button>
       <button class="link" id="alarmTipOk">Done ✓</button>
     </div>
@@ -679,16 +681,26 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
       <p style="margin-top:8px"><span class="streak" id="wStreak">🔥 0 days</span></p>
       <div class="pts" style="margin-top:14px"><div><b id="wEarned">0</b>earned all time</div><div><b id="wThem">0</b><span id="wThemLbl">theirs</span></div></div>
     </div>
-    <div class="glass stack" style="text-align:left">
-      <h3>Rewards 🎁</h3>
-      <div class="rewards" id="rewards"></div>
+    <div class="glass stack" style="text-align:left" id="owedWrap" hidden>
+      <h3>Owed 💌</h3>
+      <div class="owed" id="owed"></div>
+    </div>
+    <div class="glass stack" style="text-align:left" id="propWrap" hidden>
+      <h3>Waiting for a yes 🤝</h3>
+      <div class="rewards" id="props"></div>
     </div>
     <div class="glass stack" style="text-align:left">
-      <h3 id="offerTitle">Rewards you offer 💝</h3>
-      <p class="muted small" id="offerSub">Write your own coupons. Your partner buys them with their points.</p>
-      <div class="rewards" id="offers"></div>
+      <h3>Our rewards 🎁</h3>
+      <p class="muted small" id="shopSub">You choose these together. Any new reward, price change or removal needs both of you to agree.</p>
+      <div class="rewards" id="rewards"></div>
+    </div>
+    <div class="glass stack" style="text-align:left" id="shopForm">
+      <h3 id="sfTitle">Suggest a reward ✍️</h3>
       <div class="grid2" style="grid-template-columns:minmax(0,1fr) 92px"><input class="field" id="offText" maxlength="80" placeholder="e.g. Breakfast in bed 🥐"><input class="field" id="offCost" type="number" inputmode="numeric" min="10" max="5000" placeholder="Points"></div>
-      <button class="btn wide ghost" id="offAdd">Add this reward 🎁</button>
+      <button class="btn wide ghost" id="offAdd">Suggest it 💌</button>
+      <button class="link" id="sfCancel" hidden style="display:block;margin:0 auto">Cancel the change</button>
+      <p class="muted small" style="margin-top:12px">Need ideas? Tap one to fill it in:</p>
+      <div class="ideas" id="ideas"></div>
       <p class="muted small center">Coupons are gifts, never obligations. Anything can be rescheduled or renegotiated with love.</p>
     </div>
     <div class="glass stack" style="text-align:left" id="vWrap" hidden>
@@ -722,6 +734,7 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
       <label class="setrow"><span>Background music</span><input type="checkbox" class="switch" id="musOn"></label>
       <div class="setrow"><span id="pushLine">Notifications</span><button class="btn small ghost" id="setPush">Turn on</button></div>
       <button class="btn wide ghost" id="setTest">Send me a test ring 📞</button>
+      <p class="muted small" id="pushHelp" style="line-height:1.55"></p>
     </div>
     <div class="glass stack" style="text-align:left">
       <h3>Your account 🔑</h3>
@@ -965,16 +978,28 @@ const cues = {
 };
 const renderClip = (secs, draw) => new Promise(res => { const c = new OAC(2, Math.ceil(44100 * secs), 44100); draw(synth(c), .05);
   c.oncomplete = e => res(e.renderedBuffer); const p = c.startRendering(); if (p && p.then) p.then(res); });
-(async () => { if (!OAC) return; for (const [n, [s, d]] of Object.entries(cues)) { try { bufs[n] = await renderClip(s, d); } catch (e) {} } renderAmbient(); })();
-
-// ---------- ambient soundtrack: a slow, warm loop that fills the quiet ----------
 let ambBuf = null, amb = null;
 const AMB_LEN = 48, AMB_VOL = .16;
+(async () => { if (!OAC) return; renderAmbient(); for (const [n, [s, d]] of Object.entries(cues)) { try { bufs[n] = await renderClip(s, d); } catch (e) {} } })();
+
+// ---------- ambient soundtrack: a slow, warm loop that fills the quiet ----------
+const AMB_KEY = 'amb-v3';
+const idb = () => new Promise((res, rej) => { const r = indexedDB.open('sdl', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const idbGet = k => idb().then(db => new Promise(res => { const q = db.transaction('k').objectStore('k').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); })).catch(() => null);
+const idbPut = (k, v) => idb().then(db => new Promise(res => { const t = db.transaction('k', 'readwrite'); t.objectStore('k').put(v, k); t.oncomplete = res; t.onerror = res; })).catch(() => {});
 async function renderAmbient() {
+  try {   // made once, then kept on the phone: next time it's ready instantly
+    const c = await idbGet(AMB_KEY);
+    if (c && c.l && c.r) {
+      const buf = new OAC(2, c.l.length, c.sr).createBuffer(2, c.l.length, c.sr);
+      [c.l, c.r].forEach((d, ch) => { const o = buf.getChannelData(ch); for (let i = 0; i < d.length; i++) o[i] = d[i] / 32767; });
+      ambBuf = buf; window.__ambient = buf; ambUpdate(); return;
+    }
+  } catch (e) {}
   try {
-    const SR = 32000, tail = 8, a = new OAC(2, SR * (AMB_LEN + tail), SR);
+    const SR = 22050, tail = 6, a = new OAC(2, SR * (AMB_LEN + tail), SR);
     const bus = a.createGain(); bus.gain.value = 1; bus.connect(a.destination);
-    const verb = a.createConvolver(), vl = SR * 5, ir = a.createBuffer(2, vl, SR), nr = rng('amb-room');
+    const verb = a.createConvolver(), vl = SR * 3.5, ir = a.createBuffer(2, vl, SR), nr = rng('amb-room');
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < vl; i++) d[i] = (nr() * 2 - 1) * Math.pow(1 - i / vl, 2.6); }
     verb.buffer = ir; const wet = a.createGain(); wet.gain.value = .5; verb.connect(wet); wet.connect(bus);
     const send = (node, dry, rv) => { const g = a.createGain(); g.gain.value = dry; node.connect(g); g.connect(bus); const w = a.createGain(); w.gain.value = rv; node.connect(w); w.connect(verb); };
@@ -1011,7 +1036,9 @@ async function renderAmbient() {
       for (let i = 0; i < N; i++) { d[i] = src[i] + (i + N < src.length ? src[i + N] : 0); peak = Math.max(peak, Math.abs(d[i])); }
     }
     if (peak > 0) for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < N; i++) d[i] *= .7 / peak; }
-    ambBuf = buf; window.__ambient = buf;
+    ambBuf = buf; window.__ambient = buf; ambUpdate();
+    const q = ch => { const d = buf.getChannelData(ch), o = new Int16Array(d.length); for (let i = 0; i < d.length; i++) o[i] = Math.max(-1, Math.min(1, d[i])) * 32767; return o; };
+    setTimeout(() => idbPut(AMB_KEY, { sr: SR, l: q(0), r: q(1) }), 3000);
   } catch (e) { ambBuf = null; }
 }
 let musicOn = store.get('music', '1') === '1';
@@ -1024,7 +1051,7 @@ function ambUpdate() {
   const want = ambWanted();
   if (want && !amb) {
     const s = actx.createBufferSource(), g = actx.createGain(), duck = actx.createGain(); s.buffer = ambBuf; s.loop = true;
-    g.gain.setValueAtTime(0, actx.currentTime); g.gain.linearRampToValueAtTime(AMB_VOL, actx.currentTime + 4);
+    g.gain.setValueAtTime(0, actx.currentTime); g.gain.linearRampToValueAtTime(AMB_VOL, actx.currentTime + 2);
     s.connect(duck); duck.connect(g); g.connect(actx.destination); s.start(0, Math.random() * AMB_LEN); amb = { s, g, duck };
   } else if (!want && amb) {
     const { s, g } = amb, t = actx ? actx.currentTime : 0; amb = null;
@@ -1033,7 +1060,7 @@ function ambUpdate() {
 }
 function ambDuck(sec) {   // step back while a sound effect plays
   if (!amb || !actx) return; const d = amb.duck.gain, t = actx.currentTime;
-  d.cancelScheduledValues(t); d.setValueAtTime(d.value, t); d.linearRampToValueAtTime(.3, t + .15); d.setValueAtTime(.3, t + sec); d.linearRampToValueAtTime(1, t + sec + 1.5);
+  d.cancelScheduledValues(t); d.setTargetAtTime(.6, t, .12); d.setTargetAtTime(1, t + sec, .6);
 }
 setInterval(ambUpdate, 700); window.__ambOn = () => !!amb;
 document.addEventListener('visibilitychange', ambUpdate);
@@ -1047,7 +1074,7 @@ function audio() {
 function play(name, vol = 1) {
   if (!soundOn || !audio() || !bufs[name]) return null;
   const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = bufs[name]; g.gain.value = vol; s.connect(g); g.connect(actx.destination); s.start();
-  if (name !== 'tap') ambDuck(Math.min(bufs[name].duration, 4));
+  if (bufs[name].duration > 1.2) ambDuck(Math.min(bufs[name].duration, 4));   // only longer sounds step the music back, smoothly
   return { s, g };
 }
 function playMain(n) { fade(); current = play(n); }
@@ -1081,11 +1108,15 @@ const joinCode = (location.pathname.match(/^\/join\/([a-z0-9]{8})$/) || [])[1];
 function view(id) { ['vInstall', 'vStart', 'vJoin', 'vHome'].forEach(v => $(v).hidden = v !== id); if (id !== 'vHome') $('walletPill').hidden = true; scrollTo(0, 0); }
 const initial = n => (n || '?').trim()[0].toUpperCase();
 
+let routeSeq = 0, routeDone = 0;
 async function route() {
   if (joinCode) document.getElementById('manifest').href = '/manifest.webmanifest?start=/join/' + joinCode;
   if (ios && !standalone && store.get('skipInstall', '0') !== '1') return view('vInstall');
   if (token) {
+    const my = ++routeSeq;
     const s = await api('/state?day=' + today() + '&tz=' + new Date().getTimezoneOffset());
+    if (my < routeDone) return;   // an older answer arrived after a newer one: ignore it, never step backwards
+    routeDone = my;
     $('offline').hidden = s.status !== 0;
     if (s.status === 401) {
       if (s.gone) ask(`${s.gone} unpaired 💔`, 'Your pairing has ended. You can start fresh with a new partner code whenever you like.', 'OK', null);
@@ -1195,7 +1226,7 @@ function render(s) {
   $('playBtn').querySelector('.dotn') && $('playBtn').querySelector('.dotn').remove();
   if (gamesHot(s)) $('playBtn').insertAdjacentHTML('beforeend', '<i class="dotn" aria-label="Your move"></i>');
   $('gear').hidden = false;
-  drawSpark(s); drawPresence(s); drawToday(s); drawQuestMini(s);
+  drawSpark(s); drawPresence(s); drawToday(s); drawPartnerPush(s);
   $('tally').textContent = (s.stats && s.stats.sessions) || 0;
   if (s.thinkFrom && s.thinkFrom > +store.get('thinkSeen', 0)) {
     store.set('thinkSeen', s.thinkFrom);
@@ -1220,11 +1251,6 @@ function drawToday(s) {   // four small rituals a day; lighting them all up feel
   const n = items.filter(x => x[2]).length;
   $('tday').textContent = n === 4 ? 'All four today. You two are glowing ✨' : n ? `${n} of 4 little rituals today` : 'Four little rituals a day keep you close';
   if (prev && n === 4 && prev !== '1111') { confetti(60); play('win', .7); }
-}
-function drawQuestMini(s) {
-  const Q = s.quest; if (!Q) return;
-  const tot = ['sessions', 'sparks', 'games'].reduce((a, k) => a + Math.min(1, Q[k] / Q.goal[k]), 0) / 3 * 100;
-  $('questMini').innerHTML = `<div class="row2" style="margin-top:12px"><span>Monthly quest 🏆</span><span>${Q.done ? 'Done! +100 each' : `${Math.round(tot)}%`}</span></div><div class="prog2"><i style="width:${tot}%"></i></div>`;
 }
 const overlayBusy = () => $('over').classList.contains('show') && ['scIncoming', 'scCalling', 'scSession', 'scDone', 'scOnboard'].some(id => !$(id).hidden);
 function tick() {
@@ -1304,15 +1330,34 @@ $('testRing').addEventListener('click', async () => {
   const r = await api('/testring', {}); if (!r.ok) return toast("Couldn't send it. Check your connection.");
   toast('Sent 📞 Lock your phone or leave the app to see it ring.');
 }); 
+const b64raw = key => Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((key.length + 3) % 4)), c => c.charCodeAt(0));
+let pushSynced = 0;
+async function syncPush(force) {   // keep this phone's push address registered with the server, quietly, every time the app opens
+  if (!token || !('serviceWorker' in navigator) || !('PushManager' in window) || !window.Notification || Notification.permission !== 'granted') return false;
+  if (!force && Date.now() - pushSynced < 10 * 60000) return true; pushSynced = Date.now();
+  try {
+    const reg = await navigator.serviceWorker.ready, key = await vapidKey(); if (!key) return false;
+    const raw = b64raw(key); let sub = await reg.pushManager.getSubscription();
+    const k = sub && sub.options && sub.options.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null;
+    if (sub && k && (k.length !== raw.length || k.some((v, i) => v !== raw[i]))) { await sub.unsubscribe(); sub = null; }   // made with an old key: start fresh
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
+    if (force || !state || !state.me.notify || state.me.ep !== sub.endpoint.slice(-24)) { const r = await api('/sub', { sub: sub.toJSON() }); if (!r.ok) throw new Error('sub'); }
+    return true;
+  } catch (e) { pushSynced = 0; return false; }
+}
 $('notifyBtn').addEventListener('click', async () => {
   try {
-    const perm = await Notification.requestPermission(); if (perm !== 'granted') return toast('Notifications are off. You can turn them on in Settings.');
-    const reg = await navigator.serviceWorker.ready, key = await vapidKey();
-    const raw = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((key.length + 3) % 4)), c => c.charCodeAt(0));
-    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
-    await api('/sub', { sub: sub.toJSON() }); play('check'); toast("Notifications on 🔔 You'll be rung even when it's closed."); route();
+    const perm = await Notification.requestPermission(); if (perm !== 'granted') return toast(ios ? 'Notifications are blocked. Turn them on in iPhone Settings → Notifications → Stop, Drop & Love.' : 'Notifications are blocked. Turn them on in your phone settings for this browser.');
+    if (!(await syncPush(true))) return toast("Couldn't turn on notifications here.");
+    play('check'); toast("Notifications on 🔔 You'll be rung even when it's closed."); route();
   } catch (e) { toast("Couldn't turn on notifications here."); }
 });
+function drawPartnerPush(s) {
+  const P = s.partner, off = !P.notify, n = esc(P.name);
+  $('partnerPush').hidden = !off;
+  if (off) $('partnerPushTxt').innerHTML = `<b>${n}'s phone can't be rung while the app is closed.</b> Ask ${n} to open the app and tap <b>Turn on notifications</b>. On an iPhone it has to be opened from the Home Screen icon, not Safari.`;
+  if (!overlayBusy()) syncPush();
+}
 let lock = null;
 async function wake() { try { if (navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch (e) {} }
 
@@ -1565,6 +1610,7 @@ setInterval(() => { if ((gameFrom || walletOpen) && !document.hidden) route().th
 // ======================= POINTS, WALLET & REWARDS =======================
 let shownPts = null, walletOpen = false, redeeming = false;
 function goal(s) {
+  if (!s.rewards.length) return { next: null, pct: 0, left: 0 };
   const next = s.rewards.find(([c]) => c > s.points.me) || s.rewards[s.rewards.length - 1];
   const prev = [...s.rewards].reverse().find(([c]) => c <= s.points.me);
   const base = prev && prev[0] < next[0] ? prev[0] : 0;
@@ -1577,17 +1623,11 @@ function drawPoints(s) {
     const why = (s.ledger.find(x => x.n < 0) || {}).why; play('nope', .7); haptic([80, 40, 80]);
     floater(`−${from - s.points.me} 💔`, $('walletPill')); if (why) toast(`−${from - s.points.me} love points: ${why}`);
   }
-  countUp($('ptsMe'), from, s.points.me, from < s.points.me);
   $('walletPill').hidden = false; $('pillNum').textContent = s.points.me;
   if (from !== s.points.me) { $('walletPill').classList.remove('bump'); void $('walletPill').offsetWidth; $('walletPill').classList.add('bump'); }
-  const g = goal(s); $('goalBar').style.width = g.pct + '%';
-  $('goalText').textContent = g.left ? `${g.left} more to “${g.next[1]}”` : 'You can redeem rewards! 🎁';
-  $('ptsThemLine').textContent = `${s.partner.name} has ${s.points.them}`;
-  $('streakHome').hidden = !(s.streak && s.streak.me > 1); if (s.streak) $('streakHome').textContent = `🔥 ${s.streak.me} in a row`;
-  const open = s.redeemed.filter(x => !x.done);
-  $('owed').innerHTML = open.length ? '<div class="muted small" style="background:none;padding:0 4px">Redeemed, not yet paid</div>' + open.map(x =>
-    `<div><span>${x.mine ? 'You redeemed' : esc(s.partner.name) + ' redeemed'}: ${esc(x.text)}</span>${!x.mine ? `<button class="link" data-at="${x.at}" style="min-height:0;padding:0">Honour 💌</button>` : `<button class="link" data-at="${x.at}" style="min-height:0;padding:0">Coupon 💌</button>`}</div>`).join('') : '';
-  $('owed').querySelectorAll('[data-at]').forEach(b => b.onclick = () => { const v = s.redeemed.find(x => x.at === +b.dataset.at); if (v) { play('tap'); openVoucher(v); } });
+  // a dot on the wallet when something needs you: a coupon to honour or a reward change to agree to
+  const need = s.redeemed.some(x => !x.done && !x.mine) || (s.shopProps || []).some(x => !x.mine);
+  $('pillDot').hidden = !need; $('walletPill').setAttribute('aria-label', `Your wallet: ${s.points.me} love points${need ? ', something needs you' : ''}`);
 }
 // ---------- love coupons ----------
 const fmtDay = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -1710,21 +1750,29 @@ function badge(k, s) {
   return [''];
 }
 function gamesHot(s) { return s && s.partner && GAMES.some(g => badge(g.k, s)[1]); }
-function openHub(from) { if (from !== undefined) hubFrom = from; hubOpen = true; playing = null; show('scHub'); drawHub(); }
+let hubHTML = '';
+function openHub(from) {
+  if (from !== undefined) hubFrom = from; hubOpen = true; playing = null; show('scHub'); hubHTML = '';
+  $('hubList').classList.add('fresh'); drawHub(); setTimeout(() => $('hubList').classList.remove('fresh'), 900);
+}
 function drawHub() {
   if (!state || !state.partner) return;
   const C = state.cap || { used: 0, max: 120 };
   $('hubCap').innerHTML = C.used >= C.max ? `Today's game points are maxed ✨ <b>${C.max}/${C.max}</b>. Play on for love.` : `Game points today <b>${C.used}/${C.max}</b>`;
-  $('hubList').innerHTML = GAMES.map((g, gi) => { const [b, hot] = badge(g.k, state);
+  const html = GAMES.map((g, gi) => { const [b, hot] = badge(g.k, state);
     return `<button class="glass gcard${hot ? ' hotc' : ''}" style="--i:${gi}" data-k="${g.k}"><span class="ge">${g.e}</span><span><b>${g.t}</b><small>${g.d}</small></span><span class="gb${hot ? ' hot' : ''}">${esc(b)}</span></button>`; }).join('');
-  $('hubList').querySelectorAll('[data-k]').forEach(el => el.onclick = () => { audio(); el.dataset.k === 'quiz' ? (hubOpen = false, openGame('hub')) : openPlay(el.dataset.k); });
+  if (html === hubHTML) return;   // nothing changed: leave the cards alone (no flicker, no re-animating)
+  hubHTML = html; $('hubList').innerHTML = html;
+  $('hubList').querySelectorAll('[data-k]').forEach(el => el.onclick = () => { if (playing || !hubOpen) return; audio(); el.dataset.k === 'quiz' ? (hubOpen = false, openGame('hub')) : openPlay(el.dataset.k); });
 }
 const START = { ws: '/g/ws/new', c4: '/g/c4/new', wyr: '/g/wyr/next', td: '/g/td/start', mlt: '/g/mlt/next', nhie: '/g/nhie/next', ttl: '/g/ttl/start' };
 async function openPlay(k) {
   playing = k; tdWriting = false; playKey = ''; hubOpen = false; show('scPlay'); $('playCard').innerHTML = '<p class="muted center">Setting up… ✨</p>';
-  if (!state.games || !state.games[k] || k === 'td') await api(START[k], {});
   tdPicking = false;
-  await route(); drawPlay(true);
+  if (state.games && state.games[k] && k !== 'td') drawPlay(true);   // already have it: show it right away
+  if (!state.games || !state.games[k] || k === 'td') await api(START[k], {});
+  for (let i = 0; i < 3 && playing === k; i++) { await route(); if (state.games && state.games[k]) break; }
+  if (playing === k) drawPlay(true);
 }
 $('playBtn').addEventListener('click', () => { audio(); openHub('home'); });
 $('sessPlay').addEventListener('click', () => openHub('scSession'));
@@ -1740,7 +1788,7 @@ function drawPlay(force) {
   if (playing === 'ttl' && !force && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.t != null) return;
   if (playing === 'td' && tdWriting && document.activeElement && document.activeElement.id === 'tdTxt') return;
   playKey = key; const c = $('playCard'), them = esc(state.partner.name), prev = prevG[playing]; prevG[playing] = g;
-  if (!g) { c.innerHTML = '<p class="muted center">Loading…</p>'; return; }
+  if (!g) { if (!c.innerHTML.includes('Setting up')) c.innerHTML = '<p class="muted center">Setting up… ✨</p>'; playKey = ''; return; }
   ({ ws: drawWS, c4: drawC4, wyr: drawWYR, td: drawTD, mlt: drawMLT, nhie: drawNHIE, ttl: drawTTL })[playing](g, c, them, prev && prev.id === g.id ? prev : null);
 }
 
@@ -1941,21 +1989,40 @@ function drawWallet(first) {
   const s = state; if (!s) return;
   countUp($('wBal'), first ? 0 : wShown, s.points.me, first && s.points.me > 0); wShown = s.points.me;
   const g = goal(s); $('wBar').style.width = first ? '0%' : g.pct + '%'; if (first) setTimeout(() => $('wBar').style.width = g.pct + '%', 60);
-  $('wGoal').textContent = g.left ? `${g.left} to “${g.next[1]}”` : 'Rewards unlocked 🎁';
+  $('wGoal').textContent = !g.next ? 'Choose your rewards together below 💞' : g.left ? `${g.left} to “${g.next[1]}”` : 'Rewards unlocked 🎁';
   const K = (s.games && s.games.streak) || { n: 0 }; $('wStreak').textContent = K.n ? `🔥 ${K.n} day${K.n > 1 ? 's' : ''} together` : '🔥 start a streak';
   $('wThem').textContent = s.points.them; $('wThemLbl').textContent = `${s.partner.name}'s balance`;
   $('wEarned').textContent = s.ledger.filter(x => x.n > 0).reduce((a, x) => a + x.n, 0);
-  const gifts = (s.custom || []).filter(x => !x.mine), them = esc(s.partner.name);
-  $('rewards').innerHTML = gifts.map(x => { const ok = s.points.me >= x.cost;
-    return `<div class="rw gift"><span><span class="tag">from ${them}</span> ${esc(x.text)}</span><small>${x.cost}</small><button class="btn small${ok ? '' : ' ghost'}" data-id="${esc(x.id)}" ${ok ? '' : 'disabled'}>${ok ? 'Redeem' : '🔒'}</button></div>`; }).join('') +
-    s.rewards.map(([cost, text], i) => {
-    const ok = s.points.me >= cost;
-    return `<div class="rw"><span>${esc(text)}</span><small>${cost}</small><button class="btn small${ok ? '' : ' ghost'}" data-i="${i}" ${ok ? '' : 'disabled'}>${ok ? 'Redeem' : '🔒'}</button></div>`;
-  }).join('');
-  const mine = (s.custom || []).filter(x => x.mine);
-  $('offerTitle').textContent = `Rewards you offer ${s.partner.name} 💝`;
-  $('offers').innerHTML = mine.length ? mine.map(x => `<div class="rw"><span>${esc(x.text)}</span><small>${x.cost}</small><button class="x" data-del="${esc(x.id)}" aria-label="Remove">✕</button></div>`).join('') : `<p class="muted small">Nothing yet. What would make ${them} smile?</p>`;
-  $('offers').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await api('/reward/del', { id: b.dataset.del }); play('close', .5); await route(); drawWallet(); });
+  const them = esc(s.partner.name), P = s.shopProps || [];
+  // owed coupons
+  const open = s.redeemed.filter(x => !x.done); $('owedWrap').hidden = !open.length;
+  $('owed').innerHTML = open.map(x => `<div><span>${x.mine ? 'You redeemed' : them + ' redeemed'}: ${esc(x.text)}</span><button class="link" data-at="${x.at}" style="min-height:0;padding:0">${x.mine ? 'Coupon 💌' : 'Honour 💌'}</button></div>`).join('');
+  $('owed').querySelectorAll('[data-at]').forEach(b => b.onclick = () => { const v = s.redeemed.find(x => x.at === +b.dataset.at); if (v) { play('tap'); openVoucher(v); } });
+  // suggestions waiting for a yes
+  $('propWrap').hidden = !P.length;
+  const desc = x => x.op === 'add' ? `Add <b>${esc(x.item.text)}</b> · ${x.item.cost}` : x.op === 'edit' ? `Change <b>${esc(x.was ? x.was.text : '…')}</b> (${x.was ? x.was.cost : '?'}) to <b>${esc(x.item.text)}</b> · ${x.item.cost}` : `Remove <b>${esc(x.was ? x.was.text : '…')}</b>`;
+  $('props').innerHTML = P.map(x => `<div class="rw prop"><span>${x.mine ? 'You suggested: ' : `${them} suggests: `}${desc(x)}</span><div class="pa">${x.mine
+    ? `<span class="muted small" style="flex:1;align-self:center">Waiting for ${them}…</span><button class="btn small ghost" data-pno="${esc(x.id)}">Take back</button>`
+    : `<button class="btn small ghost" data-pno="${esc(x.id)}">Not this</button><button class="btn small" data-pyes="${esc(x.id)}">Agree 💞</button>`}</div></div>`).join('');
+  $('props').querySelectorAll('[data-pyes],[data-pno]').forEach(b => b.onclick = async () => {
+    const yes = !!b.dataset.pyes; b.disabled = true;
+    const r = await api('/shop/answer', { id: b.dataset.pyes || b.dataset.pno, yes }); if (!r.ok) return toast("Couldn't do that. Try again.");
+    if (yes) { play('win'); confetti(50); haptic([30, 30, 100]); toast('Agreed 💞 Your rewards are updated.'); } else play('close', .6);
+    await route(); drawWallet();
+  });
+  // the shared list
+  const pend = new Set(P.filter(x => x.target).map(x => x.target));
+  $('rewards').innerHTML = s.shop && s.shop.length ? s.shop.map(x => { const ok = s.points.me >= x.cost;
+    return `<div class="rw"><span>${esc(x.text)}</span><small>${x.cost}</small><span class="acts">${pend.has(x.id) ? '<span class="muted small">⏳</span>' : `<button class="x" data-edit="${esc(x.id)}" aria-label="Suggest a change">✎</button><button class="x" data-rm="${esc(x.id)}" aria-label="Suggest removing">✕</button>`}</span><button class="btn small${ok ? '' : ' ghost'}" data-id="${esc(x.id)}" ${ok ? '' : 'disabled'}>${ok ? 'Redeem' : '🔒'}</button></div>`; }).join('')
+    : `<p class="muted small">No rewards yet. Suggest one below, or tap an idea. It joins the list when ${them} agrees.</p>`;
+  $('rewards').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const x = s.shop.find(y => y.id === b.dataset.edit); sfEdit = x.id;
+    $('offText').value = x.text; $('offCost').value = x.cost; sfDraw(); $('shopForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); play('tap'); });
+  $('rewards').querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { const x = s.shop.find(y => y.id === b.dataset.rm);
+    if (!(await ask('Suggest removing this?', `“${esc(x.text)}” is removed only when ${them} agrees.`, 'Suggest removing', 'Keep it'))) return;
+    const r = await api('/shop/propose', { op: 'del', target: x.id }); if (!r.ok) return toast("Couldn't send that."); play('lock'); toast(`Sent to ${s.partner.name} 💌`); await route(); drawWallet(); });
+  $('ideas').innerHTML = (s.ideas || []).filter(([c, t]) => !(s.shop || []).some(x => x.text === t)).map(([c, t]) => `<button data-idea="${esc(t)}" data-c="${c}">${esc(t)} · ${c}</button>`).join('');
+  $('ideas').querySelectorAll('[data-idea]').forEach(b => b.onclick = () => { $('offText').value = b.dataset.idea; $('offCost').value = b.dataset.c; play('tap'); $('offCost').focus(); });
+  sfDraw();
   $('rewards').querySelectorAll('[data-i],[data-id]').forEach(b => b.onclick = async () => {
     b.disabled = true; redeeming = true; const r = await api('/redeem', b.dataset.id ? { id: b.dataset.id } : { i: +b.dataset.i }); setTimeout(() => redeeming = false, 4000);
     if (!r.ok) return toast('Not enough points yet.');
@@ -1973,10 +2040,18 @@ $('offAdd').addEventListener('click', async () => {
   const text = $('offText').value.trim(), cost = Math.round(+$('offCost').value);
   if (text.length < 3) { toast('Describe the reward first 💝'); return $('offText').focus(); }
   if (!(cost >= 10 && cost <= 5000)) { toast('Pick a price between 10 and 5000 points.'); return $('offCost').focus(); }
-  const r = await api('/reward/add', { text, cost }); if (!r.ok) return toast(r.error === 'full' ? 'You can offer up to 20 rewards.' : "Couldn't add it. Try again.");
-  $('offText').value = ''; $('offCost').value = ''; play('lock'); confetti(30); toast(`Added. ${state.partner.name} can buy it now 🎁`); await route(); drawWallet();
+  const r = await api('/shop/propose', sfEdit ? { op: 'edit', target: sfEdit, text, cost } : { op: 'add', text, cost });
+  if (!r.ok) return toast(r.error === 'full' ? 'Lots of suggestions waiting already. Agree on some first 💬' : "Couldn't send it. Try again.");
+  $('offText').value = ''; $('offCost').value = ''; sfEdit = null; play('lock'); confetti(30);
+  toast(`Sent to ${state.partner.name} 💌 It's added once they agree.`); await route(); drawWallet();
 });
-$('walletBtn').addEventListener('click', openWallet);
+let sfEdit = null;
+function sfDraw() {
+  const x = sfEdit && state && (state.shop || []).find(y => y.id === sfEdit); if (sfEdit && !x) sfEdit = null;
+  $('sfTitle').textContent = sfEdit ? `Suggest a change ✍️` : 'Suggest a reward ✍️';
+  $('offAdd').textContent = sfEdit ? 'Suggest this change 💌' : 'Suggest it 💌'; $('sfCancel').hidden = !sfEdit;
+}
+$('sfCancel').addEventListener('click', () => { sfEdit = null; $('offText').value = ''; $('offCost').value = ''; sfDraw(); });
 $('walletPill').addEventListener('click', openWallet);
 $('walletClose').addEventListener('click', () => { walletOpen = false; $('over').classList.remove('show'); route(); });
 
@@ -1989,9 +2064,11 @@ function openSettings() {
   $('sfxOn').checked = soundOn; $('musOn').checked = musicOn;
   const pushOn = state.me.notify && window.Notification && Notification.permission === 'granted';
   $('pushLine').textContent = pushOn ? 'Notifications are on ✓' : 'Notifications are off'; $('setPush').hidden = !!pushOn;
+  $('pushHelp').innerHTML = android ? 'Not getting rings when the app is closed? On Samsung: <b>Settings → Battery → Background usage limits → Never sleeping apps</b>, add <b>Chrome</b>. Then long-press a ring notification → <b>Settings</b> and allow sound and pop-ups.'
+    : ios ? 'Rings only arrive if the app was added to your Home Screen and opened from that icon. Check <b>Settings → Notifications → Stop, Drop &amp; Love</b> is allowed, and that a Focus mode isn\'t silencing it.' : '';
   $('recKey').textContent = state.recovery || ''; $('recKey').dataset.k = state.recovery || '';
 }
-$('gear').addEventListener('click', openSettings); $('setOpen').addEventListener('click', openSettings);
+$('gear').addEventListener('click', openSettings);
 $('sfxOn').addEventListener('change', () => { soundOn = $('sfxOn').checked; store.set('sound', soundOn ? '1' : '0'); muteLbl(); if (soundOn) { audio(); play('check'); } else fade(); ambUpdate(); });
 $('musOn').addEventListener('change', () => { musicOn = $('musOn').checked; store.set('music', musicOn ? '1' : '0'); audio(); ambUpdate(); });
 $('setPush').addEventListener('click', () => $('notifyBtn').click());

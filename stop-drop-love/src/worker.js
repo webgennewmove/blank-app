@@ -207,6 +207,10 @@ async function authed(req, env, url, body, path, pair, side) {
   pair.points = pair.points || { a: 0, b: 0 }; pair.redeemed = pair.redeemed || []; pair.used = pair.used || [];
   pair.ledger = pair.ledger || []; pair.streak = pair.streak || { a: 0, b: 0 };
   const save = () => putJ(env, 'pair:' + pair.id, pair);
+  if (!pair.shop) {   // one shared reward list; anything one of you offered becomes a suggestion for the other to agree to
+    pair.shop = []; pair.shopProps = (pair.custom || []).map(x => ({ id: x.id, by: x.by, op: 'add', item: { text: x.text, cost: x.cost }, at: Date.now() }));
+    delete pair.custom;
+  }
   if (path === '/state') {
     await env.KV.put(`seen:${pair.id}:${side}`, String(Date.now()));
     const tzp = url.searchParams.get('tz'), tz = tzp == null || tzp === '' ? NaN : Number(tzp);
@@ -219,18 +223,19 @@ async function authed(req, env, url, body, path, pair, side) {
       settings: { quiet: pair[side].quiet || null, anniv: pair.anniv || null, created: pair.created || null, partnerQuiet: pair[them] ? inQuiet(pair[them]) : false,
         partnerQuietTo: pair[them] && pair[them].quiet ? pair[them].quiet.to : null },
       seenThem, stats: pair.stats || {}, quest: { ...Q, goal: QUEST }, cap: { used: cap, max: GAME_CAP },
-      custom: (pair.custom || []).map(x => ({ id: x.id, text: x.text, cost: x.cost, mine: x.by === side })),
+      shop: pair.shop, shopProps: (pair.shopProps || []).map(x => ({ id: x.id, op: x.op, item: x.item, target: x.target || null, mine: x.by === side,
+        was: x.target ? (pair.shop.find(y => y.id === x.target) || null) : null })),
       memories: (pair.memories || []).slice(-120).reverse().map(x => ({ day: x.day, q: x.q, me: x.a[side], them: x.a[them] })),
       lastSess: pair.lastSess || null, thinkFrom: th ? th.at : null,
       recovery: pair[side].token,
       games: gamesView(pair, side, url.searchParams.get('day')),
-      me: { name: pair[side].name, side, notify: !!pair[side].sub },
-      partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo } : null,
+      me: { name: pair[side].name, side, notify: !!pair[side].sub, ep: pair[side].sub ? pair[side].sub.endpoint.slice(-24) : null },
+      partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo, notify: !!pair[them].sub, apple: !!(pair[them].sub && /push\.apple\.com/.test(pair[them].sub.endpoint)) } : null,
       invite: pair.invite,
       onMe: pair.rules[side], onPartner: pair.rules[them],
       instant: pair.instant[side], now: Date.now(),
       outgoing: pair.instant[them] || null, theirLive: (pair.live || {})[them] || null, myLive: (pair.live || {})[side] || null,
-      points: { me: pair.points[side], them: pair.points[them] || 0 }, rewards: REWARDS,
+      points: { me: pair.points[side], them: pair.points[them] || 0 }, rewards: (pair.shop || []).map(x => [x.cost, x.text]), ideas: REWARDS,
       redeemed: pair.redeemed.slice(-40).reverse().map(x => ({ at: x.at, mine: x.by === side, text: x.text || REWARDS[x.i][1], cost: x.cost || REWARDS[x.i][0], done: x.done, doneAt: x.doneAt || null,
         code: x.code || ('SDL-' + String(x.at).slice(-6)), to: pair[x.by] ? pair[x.by].name : '', from: pair[other(x.by)] ? pair[other(x.by)].name : '' })),
       round: roundView(pair.round, side, them), streak: { me: pair.streak[side], them: pair.streak[them] || 0 },
@@ -360,18 +365,41 @@ async function authed(req, env, url, body, path, pair, side) {
     return json({ ok: true });
   }
   if (path === '/round/skip' && req.method === 'POST') { pair.round = null; await save(); return json({ ok: true }); }
-  if (path === '/reward/add' && req.method === 'POST') {   // a coupon you offer your partner
-    const text = String(body.text || '').replace(/[<>]/g, '').trim().slice(0, 80), cost = Math.round(+body.cost);
-    if (text.length < 3 || !(cost >= 10 && cost <= 5000)) return json({ error: 'bad' }, 400);
-    pair.custom = pair.custom || []; if (pair.custom.filter(x => x.by === side).length >= 20) return json({ error: 'full' }, 409);
-    pair.custom.push({ id: rand(4), by: side, text, cost }); await save();
-    await push(env, pair[them].sub, { title: `${pair[side].name} added a reward for you 🎁`, body: `${text} · ${cost} points` }, pair, them);
+  // ----- the reward list: either of you suggests a change, it only happens when the other agrees -----
+  if (path === '/shop/propose' && req.method === 'POST') {
+    const op = body.op, P = pair.shopProps = pair.shopProps || [];
+    if (!['add', 'edit', 'del'].includes(op)) return json({ error: 'bad' }, 400);
+    const target = op === 'add' ? null : pair.shop.find(x => x.id === body.target); if (op !== 'add' && !target) return json({ error: 'gone' }, 404);
+    let item = null;
+    if (op !== 'del') {
+      const text = String(body.text || '').replace(/[<>]/g, '').trim().slice(0, 80), cost = Math.round(+body.cost);
+      if (text.length < 3 || !(cost >= 10 && cost <= 5000)) return json({ error: 'bad' }, 400);
+      item = { text, cost };
+    }
+    if (P.length >= 30) return json({ error: 'full' }, 409);
+    P.push({ id: rand(4), by: side, op, item, target: target ? target.id : null, at: Date.now() }); await save();
+    const what = op === 'add' ? `add “${item.text}” for ${item.cost}` : op === 'edit' ? `change “${target.text}” to “${item.text}” for ${item.cost}` : `remove “${target.text}”`;
+    await push(env, pair[them].sub, { title: `${pair[side].name} wants to ${op === 'add' ? 'add' : op === 'edit' ? 'change' : 'remove'} a reward 🎁`, body: `They'd like to ${what}. Open the wallet to agree.` }, pair, them);
     return json({ ok: true });
   }
-  if (path === '/reward/del' && req.method === 'POST') { pair.custom = (pair.custom || []).filter(x => !(x.id === body.id && x.by === side)); await save(); return json({ ok: true }); }
+  if (path === '/shop/answer' && req.method === 'POST') {
+    const P = pair.shopProps || [], x = P.find(y => y.id === body.id);
+    if (!x) return json({ error: 'gone' }, 404);
+    if (x.by === side && body.yes) return json({ error: 'self' }, 409);   // the other one has to agree
+    pair.shopProps = P.filter(y => y !== x);
+    if (body.yes) {
+      if (x.op === 'add') pair.shop.push({ id: rand(4), ...x.item });
+      else if (x.op === 'edit') { const t = pair.shop.find(y => y.id === x.target); if (t) Object.assign(t, x.item); }
+      else pair.shop = pair.shop.filter(y => y.id !== x.target);
+      pair.shop.sort((p, q) => p.cost - q.cost);
+    }
+    await save();
+    if (x.by !== side) await push(env, pair[them].sub, body.yes ? { title: `${pair[side].name} agreed 💞`, body: 'Your reward list is updated.' } : { title: `${pair[side].name} said not this one`, body: 'Your reward suggestion was declined. Talk it over 💬' }, pair, them);
+    return json({ ok: true });
+  }
   if (path === '/redeem' && req.method === 'POST') {
-    const cu = body.id ? (pair.custom || []).find(x => x.id === body.id && x.by === them) : null;
-    const i = cu ? -1 : +body.i, rw = cu ? [cu.cost, cu.text] : REWARDS[i]; if (!rw) return json({ error: 'bad' }, 400);
+    const cu = (pair.shop || []).find(x => x.id === body.id);
+    const i = -1, rw = cu ? [cu.cost, cu.text] : null; if (!rw) return json({ error: 'bad' }, 400);
     if (pair.points[side] < rw[0]) return json({ error: 'points' }, 409);
     pair.points[side] -= rw[0]; pair.ledger.push({ s: side, n: -rw[0], why: `Redeemed: ${rw[1]}`, at: Date.now() });
     pair.redeemed.push({ by: side, i, text: rw[1], cost: rw[0], at: Date.now(), done: false, code: 'SDL-' + rand(3).toUpperCase().slice(0, 6) }); pair.redeemed = pair.redeemed.slice(-40);

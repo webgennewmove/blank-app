@@ -1,5 +1,5 @@
 // Stop, Drop & Love: offline shell + notifications for the Home Screen app.
-const CACHE = 'sdl-v5';
+const CACHE = 'sdl-v6';
 const SHELL = ['/', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 const ANDROID = /android/i.test(self.navigator.userAgent);
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
@@ -48,7 +48,7 @@ self.addEventListener('push', e => {
   if (d.ring) return e.waitUntil(ringNotify(d));
   e.waitUntil(self.registration.showNotification(d.title || 'Stop, Drop & Love 💗', {
     body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.think ? 'sdl-think' : 'sdl', renotify: true,
-    vibrate: d.think ? [90, 140, 90] : [120, 80, 120]   // "thinking of you" feels like a heartbeat
+    silent: false, vibrate: d.think ? [120, 160, 120, 600, 120, 160, 120] : [250, 120, 250]   // "thinking of you" feels like a heartbeat
   }));
 });
 const clearRings = () => self.registration.getNotifications().then(ns => ns.forEach(n => n.tag && n.tag.startsWith('sdl-ring') && n.close()));
