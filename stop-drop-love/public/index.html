@@ -312,6 +312,10 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 #vch .ticket { animation: issue .8s cubic-bezier(.2,1.4,.4,1) both; }
 @keyframes issue { from { transform: translateY(60px) rotate(-6deg) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fadeIn { from { opacity: 0; } }
+.pcode { font: 300 46px 'Inter', sans-serif; letter-spacing: .14em; margin: 4px 0 2px; font-variant-numeric: tabular-nums; user-select: all; -webkit-user-select: all;
+  background: linear-gradient(180deg, #fffaf3 0%, #ffe2bd 55%, #ffb98f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 18px rgba(255,190,130,.25)); }
+.codein { text-align: center; font: 400 26px 'Inter', sans-serif; letter-spacing: .22em; text-transform: uppercase; }
+.codein::placeholder { letter-spacing: .22em; opacity: .35; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 </style>
 </head>
@@ -345,22 +349,23 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
   <section id="vStart" hidden>
     <div class="glass center">
       <h1>When it rings,<br>you're <em>all mine.</em></h1>
-      <p class="muted" style="margin-top:12px">Pair up with your partner once. Then either of you can ring the other, and they drop everything.</p>
+      <p class="muted" style="margin-top:12px">Pair up with your partner once using a code. Then either of you can ring the other, and they drop everything.</p>
     </div>
     <div class="glass stack" id="startForm">
       <div><label class="lbl" for="nameA">Your first name</label><input class="field" id="nameA" maxlength="20" autocomplete="given-name" placeholder="e.g. Alex"></div>
-      <button class="btn wide" id="startBtn">Invite my partner 💌</button>
+      <button class="btn wide" id="startBtn">Get my partner code 💌</button>
     </div>
     <div class="glass stack center" id="waiting" hidden>
-      <span class="chip"><i class="dot"></i>Waiting for your partner to join</span>
-      <p class="muted small">Send them this link. It only works once.</p>
-      <div class="invite" id="inviteLink"></div>
-      <button class="btn wide" id="shareBtn">Send the link 💌</button>
+      <span class="chip"><i class="dot"></i>Waiting for your partner</span>
+      <div class="muted small" style="margin-top:6px">Your partner code</div>
+      <div class="pcode" id="myCode">——— ———</div>
+      <p class="muted small">Your partner opens the app and types this in. It works once.</p>
+      <button class="btn wide" id="shareBtn">Send my code 💌</button>
     </div>
-    <div class="glass stack" id="pasteCard">
-      <p class="muted small" id="pasteLead">Already got a link from your partner? Paste it here to join them.</p>
-      <input class="field" id="pasteLink" autocomplete="off" inputmode="url" placeholder="Paste their link">
-      <button class="btn wide ghost" id="pasteBtn">Join my partner 💞</button>
+    <div class="glass stack" id="codeCard">
+      <h3 id="codeLead">Got your partner's code?</h3>
+      <input class="field codein" id="codeIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC 123">
+      <button class="btn wide ghost" id="codeBtn">Pair with my partner 💞</button>
     </div>
   </section>
 
@@ -857,26 +862,36 @@ $('startBtn').addEventListener('click', async () => {
   if (!r.ok) return toast("Couldn't reach the server. Try again in a moment.");
   token = r.token; store.set('token', token); play('check'); route();
 });
+const prettyCode = c => (c || '').length === 6 ? c.slice(0, 3) + ' ' + c.slice(3) : (c || '');
 function showInvite(code) {
   $('startForm').hidden = true; $('waiting').hidden = false; view('vStart');
-  const link = location.origin + '/join/' + code; $('inviteLink').textContent = link;
+  $('myCode').textContent = prettyCode(code); $('codeLead').textContent = 'Or got their code instead?';
   $('shareBtn').onclick = async () => {
-    const text = 'Be my Stop, Drop & Love partner 💗 When it rings, you drop everything for me.';
-    try { if (navigator.share) return await navigator.share({ title: 'Stop, Drop & Love', text, url: link }); } catch (e) { if (e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(text + ' ' + link); toast('Link copied 💌 Paste it to your partner.'); } catch (e) { toast('Copy the link above and send it to your partner.'); }
+    const text = `Be my Stop, Drop & Love partner 💗 Get the app at ${location.origin} and enter my code: ${prettyCode(code)}`;
+    try { if (navigator.share) return await navigator.share({ title: 'Stop, Drop & Love', text }); } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text); toast('Copied 💌 Paste it to your partner.'); } catch (e) { toast('Tell your partner your code: ' + prettyCode(code)); }
   };
 }
-// joining from a pasted link (backup if the link opened in the wrong place)
-$('pasteBtn').addEventListener('click', async () => {
-  const m = ($('pasteLink').value || '').match(/join\/([a-z0-9]{8})/i);
-  if (!m) { toast("That doesn't look like a Stop, Drop & Love link."); return $('pasteLink').focus(); }
-  const code = m[1].toLowerCase(), inv = await api('/invite/' + code);
-  if (!inv.ok) return toast('That link was already used. Ask your partner for a fresh one.');
+// pairing by typing your partner's code
+$('codeIn').addEventListener('input', e => {
+  const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  e.target.value = v.length > 3 ? v.slice(0, 3) + ' ' + v.slice(3) : v;
+});
+$('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('codeBtn').click(); });
+$('codeBtn').addEventListener('click', async () => {
+  audio(); const code = $('codeIn').value.replace(/\s/g, '');
+  if (code.length < 6) { toast("Type your partner's 6-character code."); return $('codeIn').focus(); }
   const name = (state && state.me && state.me.name) || $('nameA').value.trim();
-  if (!name) { toast('Type your first name above first.'); return $('nameA').focus(); }
-  const r = await api('/join', { invite: code, name });
-  if (!r.ok) return toast("Couldn't join. Check your connection.");
-  token = r.token; store.set('token', token); play('spark'); $('startForm').hidden = false; $('waiting').hidden = true; route();
+  if (!name) { toast('Type your first name first.'); return $('nameA').focus(); }
+  $('codeBtn').disabled = true;
+  const inv = await api('/invite/' + code);
+  if (!inv.ok) { $('codeBtn').disabled = false; play('nope'); return toast(inv.status === 404 ? "That code doesn't work. Check it, or ask for a fresh one." : "Couldn't reach the server. Try again."); }
+  const r = await api('/join', { invite: code, name }); $('codeBtn').disabled = false;
+  if (r.status === 409) { play('nope'); return toast("That's your own code 😄 Type your partner's."); }
+  if (!r.ok) return toast("Couldn't pair. Try again.");
+  token = r.token; store.set('token', token); play('spark'); confetti(60); $('codeIn').value = '';
+  $('startForm').hidden = false; $('waiting').hidden = true; route();
+  toast(`Paired with ${inv.from} 💞`);
 });
 // join
 $('joinBtn').addEventListener('click', async () => {
@@ -1059,7 +1074,7 @@ function callerSync(s) {
     if (mine && mine.done && (sess.caller ? mine.at === sess.liveAt : mine.at >= sess.start - 60000)) finish(true, mine.mins);
   }
 }
-setInterval(() => { if (!document.hidden && token && (sess || outgoingPending(state))) route(); }, 3000);
+setInterval(() => { if (!document.hidden && token && (sess || outgoingPending(state) || (state && !state.partner))) route(); }, 3000);
 function sessTick() {
   if (!sess) return;
   const left = (sess.end - Date.now()) / 1000;

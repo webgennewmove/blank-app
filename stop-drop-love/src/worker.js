@@ -78,6 +78,13 @@ const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, header
 const rand = (n = 16) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
 const ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789';
 const shortCode = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => ALPHA[b % ALPHA.length]).join('');
+const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no O/0, I/1/L lookalikes
+const partnerCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => CODE_ABC[b % CODE_ABC.length]).join('');
+async function findInvite(env, raw) {   // forgiving: spaces, dashes, lowercase, or a whole pasted link
+  const t = String(raw || ''), m = t.match(/join\/([a-z0-9]{8})/i), c = (m ? m[1] : t).replace(/[^a-z0-9]/gi, '');
+  for (const k of [c.toUpperCase(), c.toLowerCase()]) { const id = k && await env.KV.get('invite:' + k); if (id) return { id, key: k }; }
+  return { id: null, key: null };
+}
 const cleanName = n => String(n || '').replace(/[<>&"]/g, '').trim().slice(0, 20);
 const other = s => s === 'a' ? 'b' : 'a';
 const getJ = async (env, k) => { const v = await env.KV.get(k); return v ? JSON.parse(v) : null; };
@@ -111,7 +118,8 @@ async function api(req, env, url) {
 
   if (path === '/start' && req.method === 'POST') {
     const name = cleanName(body.name); if (!name) return json({ error: 'name' }, 400);
-    const id = rand(8), token = rand(), invite = shortCode();
+    let invite = partnerCode(); while (await env.KV.get('invite:' + invite)) invite = partnerCode();
+    const id = rand(8), token = rand();
     await putJ(env, 'pair:' + id, { id, a: { name, token, sub: null }, b: null, invite, rules: { a: null, b: null }, instant: { a: null, b: null }, points: { a: 0, b: 0 }, round: null, redeemed: [], used: [], created: Date.now() });
     await putJ(env, 'user:' + token, { pair: id, side: 'a' });
     await env.KV.put('invite:' + invite, id, { expirationTtl: 7 * 86400 });
@@ -119,7 +127,7 @@ async function api(req, env, url) {
   }
 
   if (path.startsWith('/invite/')) {
-    const id = await env.KV.get('invite:' + path.slice(8));
+    const { id } = await findInvite(env, decodeURIComponent(path.slice(8)));
     const pair = id && await getJ(env, 'pair:' + id);
     if (!pair || pair.b) return json({ error: 'used' }, 404);
     return json({ from: pair.a.name });
@@ -127,10 +135,11 @@ async function api(req, env, url) {
 
   if (path === '/join' && req.method === 'POST') {
     const name = cleanName(body.name); if (!name) return json({ error: 'name' }, 400);
-    const id = await env.KV.get('invite:' + body.invite);
+    const { id, key } = await findInvite(env, body.invite);
     const pair = id && await getJ(env, 'pair:' + id);
     if (!pair || pair.b) return json({ error: 'used' }, 404);
     const old = req.headers.get('x-token'), mine = old && await getJ(env, 'user:' + old);
+    if (mine && mine.pair === id) return json({ error: 'self' }, 409);
     if (mine && mine.pair !== id) {   // you'd started your own invite too: drop it, you're joining theirs
       const op = await getJ(env, 'pair:' + mine.pair);
       if (op && !op.b) { if (op.invite) await env.KV.delete('invite:' + op.invite); await env.KV.delete('pair:' + op.id); await dropFromIndex(env, op.id); await env.KV.delete('user:' + old); }
@@ -139,7 +148,7 @@ async function api(req, env, url) {
     pair.b = { name, token, sub: null }; pair.invite = null;
     await putJ(env, 'pair:' + id, pair);
     await putJ(env, 'user:' + token, { pair: id, side: 'b' });
-    await env.KV.delete('invite:' + body.invite);
+    await env.KV.delete('invite:' + key);
     await addToIndex(env, id);
     await push(env, pair.a.sub, { title: `${name} joined you 💞`, body: "You're officially Stop, Drop & Love partners." }, pair, 'a');
     return json({ token });
