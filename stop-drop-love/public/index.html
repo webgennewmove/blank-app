@@ -1105,7 +1105,8 @@ function toast(msg) {
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const joinCode = (location.pathname.match(/^\/join\/([a-z0-9]{8})$/) || [])[1];
-function view(id) { ['vInstall', 'vStart', 'vJoin', 'vHome'].forEach(v => $(v).hidden = v !== id); if (id !== 'vHome') $('walletPill').hidden = true; scrollTo(0, 0); }
+let curView = null;
+  function view(id) { ['vInstall', 'vStart', 'vJoin', 'vHome'].forEach(v => $(v).hidden = v !== id); if (id !== 'vHome') $('walletPill').hidden = true; if (curView !== id) { curView = id; scrollTo(0, 0); } }
 const initial = n => (n || '?').trim()[0].toUpperCase();
 
 let routeSeq = 0, routeDone = 0;
