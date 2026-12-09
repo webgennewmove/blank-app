@@ -4,6 +4,7 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import FILES from './assets.js';
+import { gamesApi, gamesView } from './games.js';
 const bin = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, { type: v.type, body: Uint8Array.from(atob(v.b64), c => c.charCodeAt(0)) }]));
 function serve(path) {
   const f = bin[path === '/' ? '/index.html' : path] || bin['/index.html'];
@@ -161,7 +162,9 @@ async function api(req, env, url) {
   pair.points = pair.points || { a: 0, b: 0 }; pair.redeemed = pair.redeemed || []; pair.used = pair.used || [];
   pair.ledger = pair.ledger || []; pair.streak = pair.streak || { a: 0, b: 0 };
   if (path === '/state') {
+    await env.KV.put(`seen:${pair.id}:${side}`, String(Date.now()));
     return json({
+      games: gamesView(pair, side),
       me: { name: pair[side].name, side, notify: !!pair[side].sub },
       partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo } : null,
       invite: pair.invite,
@@ -210,6 +213,14 @@ async function api(req, env, url) {
   const demo = !!pair[them].demo;
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
   const award = (who, n, why) => { if (!n) return; pair.points[who] += n; pair.ledger.push({ s: who, n, why, at: Date.now() }); pair.ledger = pair.ledger.slice(-120); };
+  if (path.startsWith('/g/') && req.method === 'POST') {   // the games hub
+    const notify = async (who, title, msg) => {   // only nudge someone who isn't already looking at the app
+      const seen = +(await env.KV.get(`seen:${pair.id}:${who}`)) || 0;
+      if (Date.now() - seen > 40000) await push(env, pair[who].sub, { title, body: msg }, pair, who);
+    };
+    const res = await gamesApi(path, body, { pair, side, them, award, save, notify });
+    if (res) return json(res, res.ok === false ? 409 : 200);
+  }
   function settle(R, v, auto) {
     R.verdict = v; R.auto = !!auto; R.status = 'done';
     const g = R.guesser, subj = pair[R.subject].name;
@@ -291,6 +302,7 @@ async function api(req, env, url) {
   if (path === '/leave' && req.method === 'POST') {
     await env.KV.delete('user:' + pair.a.token); if (pair.b) await env.KV.delete('user:' + pair.b.token);
     await env.KV.delete('pair:' + pair.id); await dropFromIndex(env, pair.id);
+    await env.KV.delete(`seen:${pair.id}:a`); await env.KV.delete(`seen:${pair.id}:b`);
     return json({ ok: true });
   }
   return json({ error: 'notfound' }, 404);
@@ -306,8 +318,21 @@ function roundView(R, side, them) {
   };
 }
 async function ringPush(env, pair, side) {
-  const from = pair[other(side)].name;
-  await push(env, pair[side].sub, { title: `📞 ${from} is calling…`, body: 'Stop, drop & love 💗 Hang up, wrap up and tap to answer.', ring: true, from }, pair, side);
+  const from = pair[other(side)].name, msg = n => ({ title: `📞 ${from} is calling…`, body: 'Stop, drop & love 💗 Hang up, wrap up and tap to answer.', ring: true, from, tag: n ? 'sdl-ring-' + n : 'sdl-ring' });
+  await push(env, pair[side].sub, msg(0), pair, side);
+  // iPhones play the alert sound once per notification, so ring again a few times, like a phone, until it's answered
+  const sub = pair[side].sub;
+  if (sub && /push\.apple\.com/.test(sub.endpoint)) {
+    const started = Date.now(), job = (async () => {
+      for (let n = 1; n <= 4; n++) {
+        await new Promise(r => setTimeout(r, 7000));
+        const p = await getJ(env, 'pair:' + pair.id), L = p && (p.live || {})[side];
+        if (!p || !p[side] || !p[side].sub || (L && L.at >= started - 2000)) return;   // answered, or unpaired
+        await push(env, p[side].sub, msg(n), p, side);
+      }
+    })();
+    env.ctx ? env.ctx.waitUntil(job) : await job;
+  }
   await push(env, pair[other(side)].sub, { title: `${pair[side].name} is being rung 💗`, body: 'Keep your phone close. They\'re all yours.' }, pair, other(side));
 }
 
@@ -381,8 +406,8 @@ function withStore(env) {
 
 // ---------- entry ----------
 export default {
-  async fetch(req, env) {
-    env = withStore(env);
+  async fetch(req, env, ctx) {
+    env = withStore(env); env.ctx = ctx;
     const url = new URL(req.url);
     if (url.pathname.startsWith('/api/')) return api(req, env, url);
     const jm = url.pathname.match(/^\/join\/([a-z0-9]{8})$/);
@@ -403,6 +428,6 @@ export default {
     }
     return serve(url.pathname);   // unknown paths like /join/xxxx get the app
   },
-  async scheduled(event, env) { await cron(withStore(env), event.scheduledTime); }
+  async scheduled(event, env, ctx) { const e = withStore(env); e.ctx = ctx; await cron(e, event.scheduledTime); }
 };
 export { nextTime };

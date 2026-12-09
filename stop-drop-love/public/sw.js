@@ -1,5 +1,5 @@
 // Stop, Drop & Love: offline shell + notifications for the Home Screen app.
-const CACHE = 'sdl-v3';
+const CACHE = 'sdl-v4';
 const SHELL = ['/', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 const ANDROID = /android/i.test(self.navigator.userAgent);
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
@@ -25,7 +25,7 @@ async function ringNotify(d) {
   cs.forEach(c => c.postMessage({ type: 'check' }));
   const opts = n => ({
     body: d.body || 'Stop, drop & love 💗 Tap to answer.', icon: '/icon-192.png', badge: '/icon-192.png',
-    tag: 'sdl-ring', renotify: true, requireInteraction: true, silent: false, vibrate: RING_BUZZ,
+    tag: d.tag || 'sdl-ring', renotify: true, requireInteraction: true, silent: false, vibrate: RING_BUZZ,
     actions: [{ action: 'answer', title: '💗 Answer' }], data: { ring: true, n }
   });
   const started = Date.now(); answered = 0;
@@ -47,8 +47,10 @@ self.addEventListener('push', e => {
     body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: 'sdl', renotify: true, vibrate: [120, 80, 120]
   }));
 });
+const clearRings = () => self.registration.getNotifications().then(ns => ns.forEach(n => n.tag && n.tag.startsWith('sdl-ring') && n.close()));
+self.addEventListener('message', e => { if (e.data && e.data.type === 'clearRings') { answered = Date.now(); e.waitUntil(clearRings()); } });
 self.addEventListener('notificationclick', e => {
-  e.notification.close(); answered = Date.now();
+  e.notification.close(); answered = Date.now(); clearRings();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
     for (const c of cs) if ('focus' in c) { c.postMessage({ type: 'check' }); return c.focus(); }
     return self.clients.openWindow('/');

@@ -316,6 +316,45 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
   background: linear-gradient(180deg, #fffaf3 0%, #ffe2bd 55%, #ffb98f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 18px rgba(255,190,130,.25)); }
 .codein { text-align: center; font: 400 26px 'Inter', sans-serif; letter-spacing: .22em; text-transform: uppercase; }
 .codein::placeholder { letter-spacing: .22em; opacity: .35; }
+/* ---------- games hub ---------- */
+.hubg { display: grid; gap: 12px; }
+.gcard { display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 12px; padding: 14px 16px; text-align: left; cursor: pointer; border: 0; color: var(--ink); font: inherit; width: 100%; }
+.gcard .ge { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 28px; background: linear-gradient(160deg, rgba(255,143,184,.35), rgba(199,125,255,.25)); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 4px 0 rgba(0,0,0,.3); }
+.gcard b { display: block; font: 600 19px 'Cormorant Garamond', serif; }
+.gcard small { color: var(--muted, rgba(255,255,255,.65)); font-size: 13px; }
+.gcard .gb { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.1); white-space: nowrap; }
+.gcard .gb.hot { background: linear-gradient(180deg, #ffd1e3, #ff8fb8); color: #3a0d24; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.06); } }
+.gtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.sc { font: 500 14px 'Inter', sans-serif; padding: 6px 12px; border-radius: 999px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sc.me { background: rgba(255,143,184,.25); box-shadow: inset 0 0 0 1px rgba(255,143,184,.5); }
+.sc.them { background: rgba(170,140,255,.22); box-shadow: inset 0 0 0 1px rgba(170,140,255,.5); }
+/* word search */
+.wsg { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wc { aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; font: 600 clamp(13px, 4vw, 17px) 'Inter', sans-serif; background: rgba(255,255,255,.07); transition: background .2s, transform .15s; }
+.wc.me { background: linear-gradient(160deg, #ff9cc2, #ff6fa5); color: #3a0d24; }
+.wc.them { background: linear-gradient(160deg, #c3b0ff, #9b7dff); color: #1e1240; }
+.wc.sel { background: linear-gradient(160deg, #ffe2bd, #ffb98f); color: #3a1a08; transform: scale(1.08); }
+.wlist { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; }
+.wch { font: 500 12.5px 'Inter', sans-serif; letter-spacing: .06em; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.08); }
+.wch.me { background: rgba(255,143,184,.3); text-decoration: line-through; } .wch.them { background: rgba(170,140,255,.3); text-decoration: line-through; }
+.wsg.bad { animation: wob .4s; } @keyframes wob { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+/* four hearts */
+.c4 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; padding: 8px; border-radius: 18px; background: rgba(0,0,0,.25); box-shadow: inset 0 2px 10px rgba(0,0,0,.4); }
+.c4c { aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.06); box-shadow: inset 0 2px 4px rgba(0,0,0,.45); cursor: pointer; position: relative; }
+.c4c.m::after, .c4c.t::after { content: ''; position: absolute; inset: 7%; border-radius: 50%; box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 6px rgba(0,0,0,.25), 0 3px 6px rgba(0,0,0,.35); }
+.c4c.m::after { background: radial-gradient(circle at 35% 30%, #ffd1e3, #ff5c93); } .c4c.t::after { background: radial-gradient(circle at 35% 30%, #e2d6ff, #8b6dff); }
+.c4c.drop::after { animation: fall .45s cubic-bezier(.4,0,.6,1.4) both; } @keyframes fall { from { transform: translateY(calc(var(--h) * -115%)); } }
+.c4c.win::after { animation: glowp 1.1s ease-in-out infinite; }
+@keyframes glowp { 0%, 100% { box-shadow: 0 0 0 2px #ffe2bd, 0 0 8px rgba(255,226,189,.6); } 50% { box-shadow: 0 0 0 4px #ffe2bd, 0 0 22px #ffe2bd; } }
+.c4 .colhint { outline: 2px solid rgba(255,226,189,.35); }
+/* would you rather / truth or dare */
+.wyr { display: grid; gap: 10px; margin-top: 14px; }
+.wyr .opt { min-height: 74px; font-size: 18px; white-space: normal; line-height: 1.25; padding: 10px 16px; }
+.wyr .opt.mine { outline: 3px solid #ffe2bd; } .wyr .or { font: italic 600 20px 'Cormorant Garamond', serif; color: var(--gold); }
+.tdcard { margin: 14px 0; padding: 22px 18px; border-radius: 20px; font: 600 24px/1.25 'Cormorant Garamond', serif; background: linear-gradient(160deg, rgba(255,143,184,.3), rgba(199,125,255,.22)); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 6px 0 rgba(0,0,0,.3); animation: issue .6s cubic-bezier(.2,1.4,.4,1) both; }
+.td2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.td2 .btn { min-height: 84px; font-size: 20px; flex-direction: column; gap: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 </style>
 </head>
@@ -415,7 +454,7 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
       <div class="prog2"><i id="goalBar" style="width:0%"></i></div>
       <p class="muted small" id="goalText">Next reward</p>
       <p class="muted small" id="ptsThemLine" style="margin-top:0"></p>
-      <button class="btn wide" id="playBtn" style="margin-top:6px">Play a round 🎲</button>
+      <button class="btn wide" id="playBtn" style="margin-top:6px">Games 🎮</button>
       <button class="btn wide ghost" id="walletBtn">Wallet &amp; rewards 👛</button>
       <div class="owed" id="owed" style="text-align:left"></div>
     </div>
@@ -479,8 +518,19 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
         <div class="ringin"><div class="big" id="stime" style="font-size:40px">15:00</div><div class="muted" id="sstate">left together</div></div>
       </div>
     </div>
-    <button class="btn wide" id="sessPlay">Play a round while you talk 🎲</button>
+    <button class="btn wide" id="sessPlay">Play a game while you talk 🎮</button>
     <button class="link" id="endEarly">End session</button>
+  </section>
+
+  <section class="screen" id="scHub" hidden>
+    <div class="glass center"><h2>Games 🎮</h2><p class="muted small" style="margin-top:6px">Play live together. Every game earns love points.</p></div>
+    <div class="hubg" id="hubList"></div>
+    <button class="link" id="hubClose">Close</button>
+  </section>
+
+  <section class="screen" id="scPlay" hidden>
+    <div class="glass" id="playCard"></div>
+    <button class="link" id="playBack">← All games</button>
   </section>
 
   <section class="screen" id="scGame" hidden>
@@ -918,7 +968,9 @@ function render(s) {
     $('setBtn').textContent = 'Update it';
   } else { $('ruleStatus').hidden = true; $('setBtn').textContent = 'Set it 😏'; }
   drawPoints(s); notifyUI(); extrasUI(); tick(); drawGame(); callerSync(s);
+  $('playBtn').textContent = gamesHot(s) ? 'Games 🎮 · your move!' : 'Games 🎮';
 }
+const overlayBusy = () => $('over').classList.contains('show') && ['scIncoming', 'scCalling', 'scSession', 'scDone'].some(id => !$(id).hidden);
 function tick() {
   if (!state || !state.partner) return;
   const now = Date.now(), r = state.onMe, from = state.partner.name;
@@ -926,14 +978,15 @@ function tick() {
     const last = +store.get('lastRung', 0), due = nextTime(r, Math.max(last, now - 30 * 60000, r.setAt));
     if (r.mode === 'S') { $('bigTime').textContent = '??:??'; $('bigState').textContent = `${from} could ring you any moment…`; $('prog').style.strokeDashoffset = 0; }
     else { const step = EVERY[r.opt] * 60, left = (due - now) / 1000; $('bigTime').textContent = fmt(left); $('bigState').textContent = `until ${from} rings you`; $('prog').style.strokeDashoffset = 565.5 * (left / step); }
-    if (due <= now && !$('over').classList.contains('show')) { store.set('lastRung', due); ring(from, r.len, r.seed + '|' + due); }
+    if (due <= now && !overlayBusy()) { store.set('lastRung', due); ring(from, r.len, r.seed + '|' + due); }
   } else { $('bigTime').textContent = '—'; $('bigState').textContent = `${from} hasn't set a ring on you yet`; $('prog').style.strokeDashoffset = 565.5; }
   const i = state.instant;
-  if (i && i.at > +store.get('lastRung', 0) && now - i.at < 30 * 60000 && !$('over').classList.contains('show')) { store.set('lastRung', i.at); ring(from, i.len, 'i|' + i.at); }
+  if (i && i.at > +store.get('lastRung', 0) && now - i.at < 30 * 60000 && !overlayBusy()) { store.set('lastRung', i.at); ring(from, i.len, 'i|' + i.at); }
 }
 setInterval(tick, 1000);
 setInterval(() => { if (!document.hidden && token) route(); }, 15000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && token) route(); });
+const clearRings = () => { try { navigator.serviceWorker && navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({ type: 'clearRings' }); } catch (e) {} };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && token) { route(); clearRings(); } });
 navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', () => token && route());
 
 $('setBtn').addEventListener('click', async () => {
@@ -994,7 +1047,7 @@ async function wake() { try { if (navigator.wakeLock && !lock) { lock = await na
 
 // ======================= THE SESSION =======================
 let active = null, ringLoop = null, sess = null, declines = 0;
-function show(id) { ['scIncoming', 'scCalling', 'scSession', 'scGame', 'scWallet', 'scDone'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
+function show(id) { ['scIncoming', 'scCalling', 'scSession', 'scHub', 'scPlay', 'scGame', 'scWallet', 'scDone'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
 function petals(n) {
   const bits = ['🌸', '💗', '🌹', '✨', '💕', '🤍'];
   for (let i = 0; i < n; i++) {
@@ -1006,7 +1059,7 @@ function petals(n) {
   }
 }
 function ring(from, len, seed) {
-  active = { from, len, seed };
+  active = { from, len, seed }; hubOpen = false; playing = null; gameFrom = null; walletOpen = false;
   declines = 0; $('declineLbl').textContent = 'Decline'; $('decline').hidden = false;
   $('caller').textContent = from; $('callAv').textContent = initial(from);
   show('scIncoming'); petals(16); document.title = `💗 ${from} is calling…`;
@@ -1020,7 +1073,7 @@ $('decline').addEventListener('click', () => {
   $('declineLbl').textContent = declineLines[Math.min(declines, 3)]; if (++declines > 3) b.hidden = true;
 });
 $('answer').addEventListener('click', () => {
-  audio(); wake(); clearInterval(ringLoop); fade(); playMain('begin'); document.title = 'Stop, Drop & Love';
+  audio(); wake(); clearInterval(ringLoop); fade(); playMain('begin'); document.title = 'Stop, Drop & Love'; clearRings();
   $('sessTitle').textContent = `Just you and ${active.from} now.`;
   $('dropLine').textContent = `Hang up, wrap up, put everything else down. For the next ${active.len} minutes, give ${active.from} all of you. Call them, talk, laugh.`;
   sess = { len: active.len * 60, start: Date.now(), end: Date.now() + active.len * 60000, timer: null, chimed: false, caller: false };
@@ -1141,9 +1194,7 @@ async function openGame(from) {
   if (!state.round || state.round.status === 'done') await api('/round/start', {});
   await route(); drawGame(true);
 }
-function closeGame() { gameFrom === 'scSession' && sess ? show('scSession') : ($('over').classList.remove('show'), route()); gameFrom = null; }
-$('playBtn').addEventListener('click', () => { audio(); openGame('home'); });
-$('sessPlay').addEventListener('click', () => openGame('scSession'));
+function closeGame() { gameFrom = null; openHub(hubFrom); }
 $('gameClose').addEventListener('click', closeGame);
 async function newRound() { await api('/round/start', {}); await route(); drawGame(true); }
 function drawGame(force) {
@@ -1311,6 +1362,147 @@ function drawVouchers(s) {
   $('vouchers').innerHTML = s.redeemed.map(v => ticketHTML(v, true)).join('');
   $('vouchers').querySelectorAll('.ticket').forEach((el, i) => el.onclick = () => { play('tap'); openVoucher(s.redeemed[i]); });
 }
+// ======================= GAMES HUB =======================
+let hubOpen = false, playing = null, hubFrom = null, playKey = '', wsDrag = false, wsPending = false, wsTap = null, prevG = {};
+const GAMES = [
+  { k: 'ws', e: '🔎', t: 'Love Word Search', d: 'Race to find the words first' },
+  { k: 'c4', e: '💗', t: 'Four Hearts', d: 'Drop hearts. Four in a row wins' },
+  { k: 'wyr', e: '🤔', t: 'Would You Rather', d: 'Pick, then see if you match' },
+  { k: 'td', e: '🔥', t: 'Truth or Dare', d: 'Flirty and phone-friendly. Take turns' },
+  { k: 'quiz', e: '🔮', t: 'How Well Do You Know Me', d: 'Guess their answers' }
+];
+function badge(k, s) {
+  const G = (s && s.games) || {}, them = s.partner.name;
+  if (k === 'ws') { const W = G.ws; return !W ? ['New race'] : W.done ? ['Play again'] : [`${W.score.me}–${W.score.them} · live`, true]; }
+  if (k === 'c4') { const C = G.c4; return !C ? ['Start'] : C.winner ? ['Rematch?'] : C.turn === 'me' ? ['Your move!', true] : [`${them}'s move`]; }
+  if (k === 'wyr') { const Q = G.wyr; return !Q ? ['Start'] : Q.both ? ['Next one'] : Q.mine == null ? ['Your pick!', true] : [`Waiting for ${them}`]; }
+  if (k === 'td') { const T = G.td; if (!T) return ['Start'];
+    if (T.status === 'choose') return T.turn === 'me' ? ['Your turn!', true] : [`${them} is choosing`];
+    if (T.status === 'doing') return T.turn === 'me' ? ['Do it! 🔥', true] : ['Judge them!', true];
+    return ['Next turn']; }
+  if (k === 'quiz') { const R = s.round; return R && R.status === 'answer' && !R.mine ? ['Your turn!', true] : R && R.status === 'judge' && R.role === 'subject' ? ['Judge it!', true] : ['Play']; }
+  return [''];
+}
+function gamesHot(s) { return s && s.partner && GAMES.some(g => badge(g.k, s)[1]); }
+function openHub(from) { if (from !== undefined) hubFrom = from; hubOpen = true; playing = null; show('scHub'); drawHub(); }
+function drawHub() {
+  if (!state || !state.partner) return;
+  $('hubList').innerHTML = GAMES.map(g => { const [b, hot] = badge(g.k, state);
+    return `<button class="glass gcard" data-k="${g.k}"><span class="ge">${g.e}</span><span><b>${g.t}</b><small>${g.d}</small></span><span class="gb${hot ? ' hot' : ''}">${esc(b)}</span></button>`; }).join('');
+  $('hubList').querySelectorAll('[data-k]').forEach(el => el.onclick = () => { audio(); el.dataset.k === 'quiz' ? (hubOpen = false, openGame('hub')) : openPlay(el.dataset.k); });
+}
+const START = { ws: '/g/ws/new', c4: '/g/c4/new', wyr: '/g/wyr/next', td: '/g/td/start' };
+async function openPlay(k) {
+  playing = k; playKey = ''; hubOpen = false; show('scPlay'); $('playCard').innerHTML = '<p class="muted center">Setting up… ✨</p>';
+  if (!state.games || !state.games[k]) await api(START[k], {});
+  await route(); drawPlay(true);
+}
+$('playBtn').addEventListener('click', () => { audio(); openHub('home'); });
+$('sessPlay').addEventListener('click', () => openHub('scSession'));
+$('hubClose').addEventListener('click', () => { hubOpen = false; playing = null; if (hubFrom === 'scSession' && sess) show('scSession'); else { $('over').classList.remove('show'); route(); } });
+$('playBack').addEventListener('click', () => openHub());
+async function gAct(path, body) { const r = await api(path, body || {}); await route(); drawPlay(true); return r; }
+
+function drawPlay(force) {
+  if (!playing || !state || !state.games) return;
+  const g = state.games[playing], key = playing + JSON.stringify(g);
+  if (!force && key === playKey) return;
+  if (playing === 'ws' && wsDrag) { wsPending = true; return; }
+  playKey = key; const c = $('playCard'), them = esc(state.partner.name), prev = prevG[playing]; prevG[playing] = g;
+  if (!g) { c.innerHTML = '<p class="muted center">Loading…</p>'; return; }
+  ({ ws: drawWS, c4: drawC4, wyr: drawWYR, td: drawTD })[playing](g, c, them, prev && prev.id === g.id ? prev : null);
+}
+
+// ---------- word search ----------
+function drawWS(W, c, them, prev) {
+  const N = 10, owner = {};
+  W.words.forEach(x => { if (x.by) for (let i = 0; i < x.w.length; i++) owner[(x.r + x.dr * i) * N + x.c + x.dc * i] = x.by; });
+  if (prev) W.words.forEach(x => { const p = prev.words.find(y => y.w === x.w); if (x.by === 'them' && p && !p.by) { play('coin'); floater(`${state.partner.name} found ${x.w}`, c); } });
+  const res = W.done ? (W.winner === 'me' ? 'You won the race 🏆 +10' : W.winner === 'them' ? `${them} won this one 😤` : "It's a tie 🤝 +5 each") : '';
+  c.innerHTML = `<div class="gtop"><span class="sc me">You ${W.score.me}</span><span class="muted small center">${W.done ? '' : 'Drag across a word'}</span><span class="sc them">${them} ${W.score.them}</span></div>
+    <div class="wsg" id="wsg">${[...W.grid.join('')].map((ch, i) => `<div class="wc ${owner[i] || ''}" data-i="${i}">${ch}</div>`).join('')}</div>
+    <div class="wlist">${W.words.map(x => `<span class="wch ${x.by || ''}">${x.w}</span>`).join('')}</div>
+    ${W.done ? `<h3 class="center" style="margin-top:14px">${res}</h3><button class="btn wide" id="wsNew" style="margin-top:10px">New puzzle 🔎</button>` : ''}`;
+  if (W.done) { if (prev && !prev.done) { W.winner === 'me' ? (play('win'), confetti(90)) : play('reveal'); } $('wsNew').onclick = () => gAct('/g/ws/new', { force: true }); return; }
+  const grid = $('wsg'), cells = [...grid.children];
+  const line = (a, b) => { const r1 = a / N | 0, c1 = a % N, r2 = b / N | 0, c2 = b % N, dr = Math.sign(r2 - r1), dc = Math.sign(c2 - c1), len = Math.max(Math.abs(r2 - r1), Math.abs(c2 - c1)) + 1;
+    if (!(r1 === r2 || c1 === c2 || Math.abs(r2 - r1) === Math.abs(c2 - c1))) return null; return Array.from({ length: len }, (_, k) => (r1 + dr * k) * N + c1 + dc * k); };
+  const paint = ids => cells.forEach((el, i) => el.classList.toggle('sel', !!ids && ids.includes(i)));
+  let a = null, b = null;
+  const at = e => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.classList.contains('wc') ? +el.dataset.i : null; };
+  const submit = async (p, q) => {
+    paint(line(p, q)); const r = await api('/g/ws/find', { r1: p / N | 0, c1: p % N, r2: q / N | 0, c2: q % N });
+    if (r.hit) { play('win', .8); haptic([20, 30, 60]); floater('+3 💗', grid); confetti(30); }
+    else { play('nope', .6); grid.classList.remove('bad'); void grid.offsetWidth; grid.classList.add('bad'); paint(null); }
+    await route(); drawPlay(true);
+  };
+  grid.onpointerdown = e => { const i = at(e); if (i == null) return; e.preventDefault(); a = b = i; wsDrag = true; grid.setPointerCapture(e.pointerId); paint([i].concat(wsTap != null ? [wsTap] : [])); play('tap', .4); };
+  grid.onpointermove = e => { if (a == null) return; const i = at(e); if (i != null && i !== b) { b = i; paint(line(a, b) || [a]); } };
+  grid.onpointerup = () => {
+    wsDrag = false; const p = a, q = b; a = b = null;
+    if (p == null) return;
+    if (p !== q) { wsTap = null; if (line(p, q)) submit(p, q); else paint(null); }
+    else if (wsTap == null || wsTap === p) { wsTap = wsTap === p ? null : p; paint(wsTap == null ? null : [wsTap]); }
+    else { const s0 = wsTap; wsTap = null; if (line(s0, p)) submit(s0, p); else paint(null); }
+    if (wsPending) { wsPending = false; setTimeout(() => drawPlay(true), 300); }
+  };
+}
+
+// ---------- four hearts ----------
+function drawC4(C, c, them, prev) {
+  const R = 6, K = 7, win = new Set((C.line || []).map(([r, k]) => r * K + k)), last = C.last ? C.last[0] * K + C.last[1] : -1;
+  const moved = !prev || prev.board !== C.board;
+  if (prev && moved && C.turn === 'me' && !C.winner) { play('check', .7); haptic(30); }
+  if (prev && !prev.winner && C.winner) { if (C.winner === 'me') { play('win'); confetti(100); haptic([40, 40, 160]); } else if (C.winner === 'them') play('nope'); else play('reveal'); }
+  const status = C.winner === 'me' ? 'You win! 🏆 +15' : C.winner === 'them' ? `${them} wins 😏` : C.winner === 'draw' ? "It's a draw 🤝 +5 each" : C.turn === 'me' ? 'Your move 💗 tap a column' : `${them} is thinking… 🤔`;
+  c.innerHTML = `<div class="gtop"><span class="sc me">You ${C.wins.me}</span><b style="font:600 20px 'Cormorant Garamond',serif">Four Hearts</b><span class="sc them">${them} ${C.wins.them}</span></div>
+    <p class="center" style="margin-bottom:10px">${status}</p>
+    <div class="c4" id="c4">${[...C.board].map((x, i) => `<div class="c4c ${x === 'm' ? 'm' : x === 't' ? 't' : ''}${i === last && moved && !C.winner ? ' drop' : ''}${win.has(i) ? ' win' : ''}" data-col="${i % K}" style="--h:${(i / K | 0) + 1}"></div>`).join('')}</div>
+    ${C.winner ? '<button class="btn wide" id="c4New" style="margin-top:14px">Rematch 💗</button>' : ''}`;
+  if (C.winner) { $('c4New').onclick = () => gAct('/g/c4/new'); return; }
+  $('c4').onclick = async e => {
+    const el = e.target.closest('.c4c'); if (!el || C.turn !== 'me') { if (el) play('nope', .4); return; }
+    play('lock', .7); haptic(20); const r = await gAct('/g/c4/move', { col: +el.dataset.col }); if (!r.ok) play('nope', .5);
+  };
+}
+
+// ---------- would you rather ----------
+function drawWYR(Q, c, them, prev) {
+  if (prev && !prev.both && Q.both) { if (Q.mine === Q.theirs) { play('win'); confetti(70); } else play('reveal'); }
+  else if (prev && !prev.theirsIn && Q.theirsIn && !Q.both) play('check', .6);
+  const lbl = i => Q.both ? `${Q.mine === i ? '💗 You' : ''}${Q.mine === i && Q.theirs === i ? ' & ' : ''}${Q.theirs === i ? them : ''}` : '';
+  c.innerHTML = `<div class="gtop"><b style="font:600 20px 'Cormorant Garamond',serif">Would you rather…</b><span class="sc me">${Q.stats.match}/${Q.stats.total} matched</span></div>
+    <div class="wyr">
+      <button class="btn opt${Q.mine === 0 ? ' mine' : ''}${Q.mine != null && Q.mine !== 0 ? ' ghost' : ''}" data-i="0">${esc(Q.q[0])}${Q.both ? `<small style="display:block;font-size:13px;opacity:.8">${lbl(0)}</small>` : ''}</button>
+      <div class="or center">or</div>
+      <button class="btn opt${Q.mine === 1 ? ' mine' : ''}${Q.mine != null && Q.mine !== 1 ? ' ghost' : ''}" data-i="1">${esc(Q.q[1])}${Q.both ? `<small style="display:block;font-size:13px;opacity:.8">${lbl(1)}</small>` : ''}</button>
+    </div>
+    <p class="center" style="margin-top:14px">${Q.both ? (Q.mine === Q.theirs ? 'Same wavelength ✨ +3 each' : 'Opposites attract 🧲 +1 each') : Q.mine != null ? `Locked in 🔒 waiting for ${them}…` : Q.theirsIn ? `${them} has picked. Your turn!` : 'Pick one 👆'}</p>
+    ${Q.both ? '<button class="btn wide" id="wyrNext" style="margin-top:10px">Next question →</button>' : ''}`;
+  if (Q.both) $('wyrNext').onclick = () => gAct('/g/wyr/next');
+  else if (Q.mine == null) c.querySelectorAll('.opt').forEach(b => b.onclick = () => { play('lock', .7); haptic(20); gAct('/g/wyr/pick', { i: +b.dataset.i }); });
+}
+
+// ---------- truth or dare ----------
+function drawTD(T, c, them, prev) {
+  if (prev && prev.status !== T.status) { if (T.status === 'doing') play('reveal', .8); if (T.status === 'done') T.result === 'done' ? (play('win'), confetti(50)) : play('nope'); if (T.status === 'choose' && T.turn === 'me') play('check'); }
+  const mine = T.turn === 'me', who = mine ? 'You' : them;
+  let h = `<div class="gtop"><b style="font:600 20px 'Cormorant Garamond',serif">Truth or Dare</b><span class="sc ${mine ? 'me' : 'them'}">${mine ? 'Your turn' : them + "'s turn"}</span></div>`;
+  if (T.status === 'choose') h += mine ? `<p class="center">Truth or dare? 😏</p><div class="td2"><button class="btn ghost" data-k="truth">🤫<span>Truth</span></button><button class="btn" data-k="dare">🔥<span>Dare</span></button></div>`
+    : `<p class="center muted" style="margin:20px 0">${them} is choosing… 😏</p>`;
+  else {
+    h += `<p class="center muted small">${who} picked <b>${T.kind === 'truth' ? 'Truth 🤫' : 'Dare 🔥'}</b></p><div class="tdcard center">${esc(T.card)}</div>`;
+    if (T.status === 'doing') h += mine ? `<p class="center">Go on then 😌 ${them} will confirm you did it.</p>`
+      : `<p class="center">Did ${them} do it?</p><div class="td2"><button class="btn ghost" data-ok="0">🐔<span style="font-size:15px">Chickened out</span></button><button class="btn" data-ok="1">✅<span style="font-size:15px">Done! +4</span></button></div>`;
+    else h += `<h3 class="center">${T.result === 'done' ? `${who} did it! +4 💗` : `${who} chickened out 🐔`}</h3><button class="btn wide" id="tdNext" style="margin-top:12px">Next turn →</button>`;
+  }
+  c.innerHTML = h;
+  c.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { play('lock', .7); gAct('/g/td/choose', { kind: b.dataset.k }); });
+  c.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => gAct('/g/td/judge', { ok: b.dataset.ok === '1' }));
+  if ($('tdNext')) $('tdNext').onclick = () => gAct('/g/td/next');
+}
+setInterval(() => { if ((hubOpen || playing) && !document.hidden && token) route().then(() => { if (playing) drawPlay(); else if (hubOpen && !$('scHub').hidden) drawHub(); }); }, 2000);
+
 let wShown = 0;
 function drawWallet(first) {
   const s = state; if (!s) return;
