@@ -1,5 +1,5 @@
 // Stop, Drop & Love · Arcade. Classic script: shares globals ($, api, state, play, haptic, toast...) with index.html.
-const ARC_GAMES = {};   // each game file registers itself: ARC_GAMES.key = (match, run) => {...}
+const ARC_GAMES = {}, ARC_CARDS = {};   // ARC_CARDS.key = (match, themName, arcadeState) => html for an in-progress turn-based match card   // each game file registers itself: ARC_GAMES.key = (match, run) => {...}
 // ======================= ARCADE =======================
 // Quick competitive 2D games for points and forfeits. Cup Pong takes turns; the others are duels on the same seeded round.
 let arcOpen = false, arcKey = '', arcPick = null, arcStake = 10, arcHeat = '', arcCustom = '', arcRun = null;
@@ -8,6 +8,7 @@ const arcName = k => { const g = state && state.arcade && state.arcade.games.fin
 const fmtScore = (g, v) => v == null ? '–' : g === 'draw' ? (v / 1000).toFixed(2) + 's' : g === 'hoops' ? v + (v === 1 ? ' basket' : ' baskets') : v + ' pts';
 function arcNeeds(A) {   // is the Arcade waiting on me?
   const M = A && A.match; if (!M || M.state !== 'play') return false;
+  if (M.needs != null) return !!M.needs;   // turn-based games say whose move it is
   return M.pong ? M.pong.turn === 'me' : M.mine == null;
 }
 function drawHomeArcade(s) {
@@ -43,6 +44,7 @@ function drawArcade(force) {
       if (!M.pong) h += `<div class="rstat2"><div><b>${fmtScore(M.game, M.mine)}</b>You</div><div><b>${fmtScore(M.game, M.theirs)}</b>${them}</div></div>`;
       if (M.forfeit && !tie) h += `<p class="small" style="margin-top:8px">${win ? `${them} owes you` : `You owe ${them}`}: <b>${esc(M.forfeit)}</b></p>`;
       h += `<button class="btn wide" id="arcAgain" style="margin-top:10px">Rematch 🔁</button>`;
+    } else if (ARC_CARDS[M.game] && !M.pong) { h += ARC_CARDS[M.game](M, them, A);
     } else if (M.pong) {
       const P = M.pong, cups = c => [[0, 1, 2], [3, 4], [5]].map(r => r.map(i => c[i] ? '🥤' : '◌').join(' ')).join('<br>');
       h += `<div class="racks"><div><small class="muted">${them}'s cups</small><p>${cups(P.theirs)}</p></div><div><small class="muted">Your cups</small><p>${cups(P.mine)}</p></div></div>`;
