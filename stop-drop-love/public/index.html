@@ -1229,9 +1229,11 @@ $('mute').addEventListener('click', () => { soundOn = !soundOn; store.set('sound
 // ======================= SERVER =======================
 let token = store.get('token', null), state = null;
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const CONN = Math.random().toString(36).slice(2, 12); let pace = 0;
 async function api(path, body) {
   try {
-    const r = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-token': token || '' }, body: body ? JSON.stringify(body) : undefined });
+    const r = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-token': token || '', 'x-conn': CONN }, body: body ? JSON.stringify(body) : undefined });
+    const pc = +r.headers.get('x-pace'); if (pc >= 0) pace = pc * 1000;
     const d = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, ...d };
   } catch (e) { return { ok: false, status: 0, error: 'offline' }; }
 }
@@ -1412,7 +1414,6 @@ function tick() {
   if (i && i.at > +store.get('lastRung', 0) && now - i.at < 30 * 60000 && !overlayBusy()) { store.set('lastRung', i.at); ring(from, i.len, 'i|' + i.at); }
 }
 setInterval(tick, 1000);
-setInterval(() => { if (!document.hidden && token) route(); }, 6000);
 const clearRings = () => { try { navigator.serviceWorker && navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({ type: 'clearRings' }); } catch (e) {} };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && token) { route(); clearRings(); } });
 navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', () => token && route());
@@ -1603,7 +1604,6 @@ function callerSync(s) {
     if (mine && mine.done && (sess.caller ? mine.at === sess.liveAt : mine.at >= sess.start - 60000)) finish(true, mine.mins);
   }
 }
-setInterval(() => { if (!document.hidden && token && (sess || outgoingPending(state) || (state && !state.partner))) route(); }, 3000);
 function sessTick() {
   if (!sess) return;
   const left = (sess.end - Date.now()) / 1000;
@@ -1765,7 +1765,6 @@ function drawGame(force) {
     setTimeout(() => { $('fG') && $('fG').classList.add('on'); bottom(); }, 1050);
   } else bottom();
 }
-setInterval(() => { if ((gameFrom || walletOpen) && !document.hidden) route().then(() => { drawGame(); if (walletOpen) drawWallet(); }); }, 3000);
 
 // ======================= POINTS, WALLET & REWARDS =======================
 let shownPts = null, walletOpen = false, redeeming = false;
@@ -2145,7 +2144,6 @@ function drawTTL(Q, c, them, prev) {
   if (Q.status === 'guess' && Q.role === 'guesser') c.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { play('lock'); haptic(20); gAct('/g/ttl/guess', { i: +b.dataset.g }); });
   if ($('gNext')) $('gNext').onclick = () => gAct('/g/ttl/next');
 }
-setInterval(() => { if ((hubOpen || playing) && !document.hidden && token) route().then(() => { if (playing) drawPlay(); else if (hubOpen && !$('scHub').hidden) drawHub(); }); }, 2000);
 
 let wShown = 0;
 let walletKey = '';
@@ -2397,7 +2395,30 @@ function drawMovie(force) {
 $('mvJoinBtn').addEventListener('click', mvJoin);
 $('mvBtn').addEventListener('click', openMovie); $('mvMini').addEventListener('click', openMovie);
 $('mvClose').addEventListener('click', () => { mvOpen = false; mvKill(); $('over').classList.remove('show'); route(); });
-setInterval(() => { if ((mvOpen || mvOn) && !document.hidden && token) route(); }, 2000);
+// ======================= LIVE UPDATES =======================
+// A live connection tells this phone the moment something changes, so it only asks the server when there's news.
+// If the connection drops, it falls back to polling, paced by the server so the day's free allowance never runs out.
+let sock = null, wsOK = false, wsTry = 0, wsPing = null, lastPoll = 0, refreshing = null;
+function refresh() {
+  if (refreshing) return refreshing; lastPoll = Date.now();
+  return refreshing = route().then(() => { if (gameFrom) drawGame(); if (walletOpen) drawWallet(); if (playing) drawPlay(); else if (hubOpen && !$('scHub').hidden) drawHub(); })
+    .catch(() => {}).finally(() => { refreshing = null; });
+}
+function wsOpen() {
+  if (!token || document.hidden || (sock && sock.readyState < 2)) return;
+  try { sock = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/ws?t=' + encodeURIComponent(token) + '&c=' + CONN); } catch (e) { return; }
+  sock.onopen = () => { wsOK = true; wsTry = 0; clearInterval(wsPing); wsPing = setInterval(() => { try { sock.send('ping'); } catch (e) {} }, 40000); refresh(); };
+  sock.onmessage = e => { if (e.data === 'poke') refresh(); };
+  sock.onclose = () => { wsOK = false; clearInterval(wsPing); sock = null; if (!document.hidden && token) setTimeout(wsOpen, Math.min(60000, 2000 * 2 ** wsTry++)); };
+}
+function pollEvery() {   // how often to ask the server
+  if (wsOK) return Math.max(60000, pace);   // live: just a safety net
+  const busy = mvOpen || mvOn || ytOn || radioOpen || hubOpen || playing ? 3000 : sess || gameFrom || walletOpen || outgoingPending(state) || (state && !state.partner) ? 4000 : 10000;
+  return Math.max(busy, pace);
+}
+setInterval(() => { if (document.hidden || !token) return; if (!sock) wsOpen(); if (Date.now() - lastPoll >= pollEvery()) refresh(); }, 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (sock) { sock.onclose = null; sock.close(); sock = null; wsOK = false; clearInterval(wsPing); } } else wsOpen(); });
+window.__live = () => ({ wsOK, pace, every: pollEvery() });
 window.__mv = () => ({ st: mvP && mvPReady ? mvP.getPlayerState() : null, t: mvP && mvPReady ? +mvP.getCurrentTime().toFixed(2) : null, on: mvOn, live: mvLive() && +(mvLive().pos / 1000).toFixed(2) });
 
 // ======================= RADIO (shared Spotify station) =======================
@@ -2519,7 +2540,6 @@ function ytState(e) {
 function ytErr(e) { const T = ytTarget(); if (!T || ytBad[T.id]) return; ytBad[T.id] = 1;
   toast([101, 150].includes(e.data) ? `“${T.uri && rNow().t.name}” won't play outside YouTube. Try a "lyrics" or "audio" upload of it 🎶` : "That video can't play right now. Skipping it here."); }
 window.__yt = () => ({ st: ytP && ytReady ? ytP.getPlayerState() : null, t: ytP && ytReady ? +ytP.getCurrentTime().toFixed(2) : null, on: ytOn, vid: ytCur, srv: rNow() ? +(rNow().pos / 1000).toFixed(2) : null });
-setInterval(() => { if ((ytOn || radioOpen) && !document.hidden && token) route(); }, 2000);   // pauses / skips reach the other phone fast
 $('ytX').addEventListener('click', ytStop);
 if (store.get('dockL', '') === '1') $('ytDock').classList.add('left');
 $('ytSide').addEventListener('click', () => { const l = $('ytDock').classList.toggle('left'); store.set('dockL', l ? '1' : ''); }); $('ytOpen').addEventListener('click', openRadio);

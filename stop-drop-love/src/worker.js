@@ -650,6 +650,7 @@ async function push(env, sub, msg, pair, side) {
 }
 
 // ---------- storage: one Durable Object, always consistent ----------
+const BUDGET = 95000;   // stay a little under the free plan's 100k a day
 export class Store extends DurableObject {
   async kget(k) { const v = await this.ctx.storage.get(k); return v === undefined ? null : v; }
   async kput(k, v) { await this.ctx.storage.put(k, v); }
@@ -664,32 +665,83 @@ export class Store extends DurableObject {
   async listAdd(k, v) { const a = (await this.ctx.storage.get(k)) || '[]', l = JSON.parse(a); if (!l.includes(v)) { l.push(v); await this.ctx.storage.put(k, JSON.stringify(l)); } }
   async listDel(k, v) { const a = (await this.ctx.storage.get(k)) || '[]'; await this.ctx.storage.put(k, JSON.stringify(JSON.parse(a).filter(x => x !== v))); }
   // Everything runs in here, so each app request or cron tick costs one Durable Object request, not one per read/write.
+  // Phones hold a live connection (it sleeps for free between messages) and are told when something changes,
+  // instead of asking every few seconds.
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));   // keep-alives never wake us up
+  }
   local() {
     if (this.envL) return this.envL;
     const st = this.ctx.storage, mem = this.mem = this.mem || new Map(), saved = this.saved = this.saved || new Map();
+    this.dirty = new Set();
     const KV = {
-      get: async k => { if (k.startsWith('seen:') && mem.has(k)) return mem.get(k); const v = await st.get(k); return v === undefined ? null : v; },
-      put: async (k, v) => {   // "last seen" changes on every refresh: keep it in memory, write it down at most every 5 minutes
-        if (k.startsWith('seen:')) { mem.set(k, v); if (Date.now() - (saved.get(k) || 0) < 300000) return; saved.set(k, Date.now()); }
+      get: async k => {
+        if (k.startsWith('seen:')) { if (this.ctx.getWebSockets('p:' + k.slice(5)).length) return String(Date.now()); if (mem.has(k)) return mem.get(k); }
+        const v = await st.get(k); return v === undefined ? null : v;
+      },
+      put: async (k, v) => {
+        if (k.startsWith('seen:')) { mem.set(k, v); if (Date.now() - (saved.get(k) || 0) < 300000) return; saved.set(k, Date.now()); }   // written down at most every 5 minutes
+        if (k.startsWith('pair:') && (await st.get(k)) !== v) this.dirty.add(k.slice(5));
         await st.put(k, v);
       },
-      delete: async k => { mem.delete(k); await st.delete(k); },
+      delete: async k => { mem.delete(k); if (k.startsWith('pair:')) this.dirty.add(k.slice(5)); await st.delete(k); },
       lock: k => this.lock('L' + k), unlock: k => this.unlock('L' + k),
       listAdd: (k, v) => this.listAdd(k, v), listDel: (k, v) => this.listDel(k, v), clearSub: (id, s, e) => this.clearSub(id, s, e),
     };
     return this.envL = { ...this.env, KV, ctx: this.ctx };
   }
+  poke(skip) {   // tell open phones of every changed couple to refresh (not the phone that made the change)
+    for (const id of this.dirty) for (const ws of this.ctx.getWebSockets('id:' + id)) {
+      if (skip && this.ctx.getTags(ws).includes('c:' + skip)) continue;
+      try { ws.send('poke'); } catch (e) {}
+    }
+    this.dirty.clear();
+  }
+  // ----- daily budget: Cloudflare's free plan allows ~100k requests a day, resetting at midnight UTC -----
+  async count() {
+    const day = new Date().toISOString().slice(0, 10);
+    if (!this.used || this.used.day !== day) { const v = await this.ctx.storage.get('used'); this.used = v && v.day === day ? v : { day, n: 0 }; }
+    this.used.n++; if (this.used.n % 25 === 0) await this.ctx.storage.put('used', this.used);
+    const left = BUDGET - this.used.n, secs = (Date.parse(day + 'T00:00:00Z') + 86400000 - Date.now()) / 1000;
+    // the slowest pace that two phones polling could keep up until the reset, with a safety margin
+    return { used: this.used.n, pace: left <= 0 ? 600 : Math.min(600, Math.max(0, Math.ceil(2 * secs / (left * 0.6)))) };
+  }
   async fetch(req) {
-    const url = new URL(req.url), env = this.local();
-    if (url.pathname === '/spotify/cb') return radioCallback(env, url, async (id, fn) => {
+    const url = new URL(req.url), env = this.local(), B = await this.count();
+    if (url.pathname === '/api/ws') {
+      if (req.headers.get('Upgrade') !== 'websocket') return new Response('expected websocket', { status: 426 });
+      const t = url.searchParams.get('t') || '', c = (url.searchParams.get('c') || '').slice(0, 20);
+      const u = t.length >= 20 && await getJ(env, 'user:' + t); if (!u) return new Response('auth', { status: 401 });
+      const [client, server] = Object.values(new WebSocketPair());
+      this.ctx.acceptWebSocket(server, ['id:' + u.pair, 'p:' + u.pair + ':' + u.side, 'c:' + c]);
+      this.dirty.add(u.pair); this.poke(c);   // the partner sees "here now" straight away
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    let r;
+    if (url.pathname === '/spotify/cb') r = await radioCallback(env, url, async (id, fn) => {
       await env.KV.lock(id);
-      try { const p = await getJ(env, 'pair:' + id); if (!p) return false; const r = fn(p); if (r) await putJ(env, 'pair:' + id, p); return r; }
+      try { const p = await getJ(env, 'pair:' + id); if (!p) return false; const x = fn(p); if (x) await putJ(env, 'pair:' + id, p); return x; }
       finally { await env.KV.unlock(id); }
     });
-    try { return await api(req, env, url); }
-    catch (e) { console.error('api', url.pathname, e && e.stack); return json({ error: 'server' }, 500); }
+    else {
+      try { r = await api(req, env, url); }
+      catch (e) { console.error('api', url.pathname, e && e.stack); r = json({ error: 'server' }, 500); }
+    }
+    // a refresh never pokes anyone (so two phones can't set each other off); real changes do
+    if (url.pathname === '/api/state') this.dirty.clear(); else this.poke(req.headers.get('x-conn'));
+    r = new Response(r.body, r); r.headers.set('x-pace', String(B.pace)); r.headers.set('x-used', String(B.used));
+    return r;
   }
-  async runCron(t) { await cron(this.local(), t); }
+  async webSocketMessage(ws, m) { if (m !== 'ping') try { ws.send('pong'); } catch (e) {} }
+  async webSocketClose(ws) {   // the partner sees them leave
+    const tags = this.ctx.getTags(ws), tag = tags.find(t => t.startsWith('id:')), p = tags.find(t => t.startsWith('p:')); this.local();
+    if (p) this.mem.set('seen:' + p.slice(2), String(Date.now()));
+    try { ws.close(); } catch (e) {}
+    if (tag) { this.dirty.add(tag.slice(3)); this.poke(); }
+  }
+  async webSocketError(ws) { return this.webSocketClose(ws); }
+  async runCron(t) { const env = this.local(); await this.count(); await cron(env, t); this.poke(); }
   async clearSub(id, side, endpoint) {
     const v = await this.ctx.storage.get('pair:' + id); if (!v) return;
     const p = JSON.parse(v); if (p[side] && p[side].sub && p[side].sub.endpoint === endpoint) { p[side].sub = null; await this.ctx.storage.put('pair:' + id, JSON.stringify(p)); }
