@@ -1,18 +1,21 @@
 // Stop, Drop & Love: offline shell + notifications for the Home Screen app.
-const CACHE = 'sdl-v4';
+const CACHE = 'sdl-v5';
 const SHELL = ['/', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 const ANDROID = /android/i.test(self.navigator.userAgent);
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'sdl-keys').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// network first, but never hang on a weak signal: after 4s, fall back to the saved copy
+const timeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
-  e.respondWith(fetch(e.request).then(r => {
-    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+  const key = e.request.mode === 'navigate' ? '/' : url.pathname;   // one copy per file, no matter the query
+  e.respondWith(timeout(fetch(e.request), 4000).then(r => {
+    if (r.ok && (key === '/' || SHELL.includes(key) || key === '/sw.js')) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
     return r;
-  }).catch(() => caches.match(e.request).then(r => r || caches.match('/'))));
+  }).catch(() => caches.match(key).then(r => r || caches.match('/'))));
 });
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -44,11 +47,26 @@ self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch (_) {}
   if (d.ring) return e.waitUntil(ringNotify(d));
   e.waitUntil(self.registration.showNotification(d.title || 'Stop, Drop & Love 💗', {
-    body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: 'sdl', renotify: true, vibrate: [120, 80, 120]
+    body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.think ? 'sdl-think' : 'sdl', renotify: true,
+    vibrate: d.think ? [90, 140, 90] : [120, 80, 120]   // "thinking of you" feels like a heartbeat
   }));
 });
 const clearRings = () => self.registration.getNotifications().then(ns => ns.forEach(n => n.tag && n.tag.startsWith('sdl-ring') && n.close()));
-self.addEventListener('message', e => { if (e.data && e.data.type === 'clearRings') { answered = Date.now(); e.waitUntil(clearRings()); } });
+self.addEventListener('message', e => {
+  if (!e.data) return;
+  if (e.data.type === 'clearRings') { answered = Date.now(); e.waitUntil(clearRings()); }
+  if (e.data.type === 'token') e.waitUntil(caches.open('sdl-keys').then(c => e.data.token ? c.put('/__token', new Response(e.data.token)) : c.delete('/__token')));
+});
+// the phone rotated its push address (iPhones do this): sign up again quietly so rings keep arriving
+self.addEventListener('pushsubscriptionchange', e => {
+  e.waitUntil((async () => {
+    const c = await caches.open('sdl-keys'), t = await c.match('/__token'); if (!t) return;
+    const token = await t.text(), r = await fetch('/api/vapid'), { key } = await r.json();
+    const raw = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((key.length + 3) % 4)), ch => ch.charCodeAt(0));
+    const sub = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
+    await fetch('/api/sub', { method: 'POST', headers: { 'content-type': 'application/json', 'x-token': token }, body: JSON.stringify({ sub: sub.toJSON() }) });
+  })().catch(() => {}));
+});
 self.addEventListener('notificationclick', e => {
   e.notification.close(); answered = Date.now(); clearRings();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {

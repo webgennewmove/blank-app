@@ -54,8 +54,8 @@ const QUESTIONS = [
   "What's your hidden talent?"
 ];
 const REWARDS = [
-  [150, 'Pick the film tonight 🎬'], [250, 'Coffee or breakfast on them ☕'], [400, 'A massage, next time you\'re together 💆'],
-  [600, 'A whole hour, phones down, all yours 📵'], [900, 'A date: you plan, they pay 🍝'], [1500, 'A surprise gift 🎁'], [2500, 'A whole day of yes 💖']
+  [50, 'A long hug, on demand 🤗'], [100, 'You pick the playlist tonight 🎶'], [150, 'Pick the film tonight 🎬'], [250, 'Coffee or breakfast on them ☕'], [400, 'A massage, next time you\'re together 💆'],
+  [600, 'A whole hour, phones down, all yours 📵'], [900, 'A date: you plan, they pay 🍝'], [1500, 'A surprise gift 🎁'], [2500, 'A day planned all around you (within limits you both agree) 💖']
 ];
 const DAY = 86400000;
 
@@ -86,28 +86,55 @@ async function findInvite(env, raw) {   // forgiving: spaces, dashes, lowercase,
   for (const k of [c.toUpperCase(), c.toLowerCase()]) { const id = k && await env.KV.get('invite:' + k); if (id) return { id, key: k }; }
   return { id: null, key: null };
 }
+const hm = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? (+m[1] % 24) * 60 + (+m[2] % 60) : null; };
+const localMin = (p, now) => ((Math.floor(now / 60000) - ((p && p.tz) || 0)) % 1440 + 1440) % 1440;
+const localDay = (p, now = Date.now()) => new Date(now - (((p && p.tz) || 0) * 60000)).toISOString().slice(0, 10);
+function inQuiet(p, now = Date.now()) {   // their own do-not-disturb window, in their own time zone
+  const q = p && p.quiet; if (!q) return false;
+  const t = localMin(p, now), f = hm(q.from), e = hm(q.to); if (f == null || e == null || f === e) return false;
+  return f < e ? t >= f && t < e : t >= f || t < e;
+}
+const GAME_CAP = 120;   // game points a day each; after that you're playing for love
+function gameAward(pair, who, n, why) {
+  if (n <= 0) return addPoints(pair, who, n, why);
+  const d = localDay(pair[who]); pair.cap = pair.cap || {};
+  const c = pair.cap[who] && pair.cap[who].day === d ? pair.cap[who] : (pair.cap[who] = { day: d, n: 0 });
+  const give = Math.min(n, GAME_CAP - c.n); if (give <= 0) return 0;
+  c.n += give; return addPoints(pair, who, give, why);
+}
+const QUEST = { sessions: 8, sparks: 15, games: 25 };
+function questTick(pair, kind) {   // one shared goal a month: hit all three together and you both win
+  const m = new Date().toISOString().slice(0, 7);
+  const q = pair.quest && pair.quest.m === m ? pair.quest : (pair.quest = { m, sessions: 0, sparks: 0, games: 0, done: false });
+  q[kind] = (q[kind] || 0) + 1;
+  if (!q.done && Object.keys(QUEST).every(k => q[k] >= QUEST[k])) {
+    q.done = true; stat(pair, 'quests');
+    for (const s of ['a', 'b']) addPoints(pair, s, 100, 'Monthly couple quest complete 🏆');
+  }
+}
+const stat = (pair, k, n = 1) => { pair.stats = pair.stats || {}; pair.stats[k] = (pair.stats[k] || 0) + n; };
+const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com|push\.api\.chromium\.org)$/;
+function cleanSub(sub) {   // only real push services, only the fields we need
+  try {
+    const u = new URL(sub.endpoint), k = sub.keys || {};
+    if (u.protocol !== 'https:' || !PUSH_HOSTS.test(u.hostname) || sub.endpoint.length > 1000) return null;
+    if (typeof k.p256dh !== 'string' || typeof k.auth !== 'string' || k.p256dh.length > 200 || k.auth.length > 100) return null;
+    return { endpoint: sub.endpoint, keys: { p256dh: k.p256dh, auth: k.auth } };
+  } catch (e) { return null; }
+}
 const cleanName = n => String(n || '').replace(/[<>&"]/g, '').trim().slice(0, 20);
 const other = s => s === 'a' ? 'b' : 'a';
 const getJ = async (env, k) => { const v = await env.KV.get(k); return v ? JSON.parse(v) : null; };
 const putJ = (env, k, v) => env.KV.put(k, JSON.stringify(v));
 
-async function me(env, req) {
+async function who(env, req) {
   const token = req.headers.get('x-token');
   if (!token || token.length < 20) return null;
   const u = await getJ(env, 'user:' + token);
-  if (!u) return null;
-  const pair = await getJ(env, 'pair:' + u.pair);
-  if (!pair) return null;
-  return { token, side: u.side, pair };
+  return u ? { token, side: u.side, id: u.pair } : null;
 }
-async function addToIndex(env, id) {
-  const ids = (await getJ(env, 'pairs')) || [];
-  if (!ids.includes(id)) { ids.push(id); await putJ(env, 'pairs', ids); }
-}
-async function dropFromIndex(env, id) {
-  const ids = (await getJ(env, 'pairs')) || [];
-  await putJ(env, 'pairs', ids.filter(x => x !== id));
-}
+const addToIndex = (env, id) => env.KV.listAdd('pairs', id);
+const dropFromIndex = (env, id) => env.KV.listDel('pairs', id);
 
 // ---------- API ----------
 async function api(req, env, url) {
@@ -121,7 +148,7 @@ async function api(req, env, url) {
     const name = cleanName(body.name); if (!name) return json({ error: 'name' }, 400);
     let invite = partnerCode(); while (await env.KV.get('invite:' + invite)) invite = partnerCode();
     const id = rand(8), token = rand();
-    await putJ(env, 'pair:' + id, { id, a: { name, token, sub: null }, b: null, invite, rules: { a: null, b: null }, instant: { a: null, b: null }, points: { a: 0, b: 0 }, round: null, redeemed: [], used: [], created: Date.now() });
+    await putJ(env, 'pair:' + id, { id, a: { name, token, sub: null, tz: +body.tz || 0 }, b: null, invite, rules: { a: null, b: null }, instant: { a: null, b: null }, points: { a: 0, b: 0 }, round: null, redeemed: [], used: [], created: Date.now() });
     await putJ(env, 'user:' + token, { pair: id, side: 'a' });
     await env.KV.put('invite:' + invite, id, { expirationTtl: 7 * 86400 });
     return json({ token, invite });
@@ -137,7 +164,10 @@ async function api(req, env, url) {
   if (path === '/join' && req.method === 'POST') {
     const name = cleanName(body.name); if (!name) return json({ error: 'name' }, 400);
     const { id, key } = await findInvite(env, body.invite);
-    const pair = id && await getJ(env, 'pair:' + id);
+    if (!id) return json({ error: 'used' }, 404);
+    await env.KV.lock(id);
+    try {
+    const pair = await getJ(env, 'pair:' + id);
     if (!pair || pair.b) return json({ error: 'used' }, 404);
     const old = req.headers.get('x-token'), mine = old && await getJ(env, 'user:' + old);
     if (mine && mine.pair === id) return json({ error: 'self' }, 409);
@@ -146,24 +176,53 @@ async function api(req, env, url) {
       if (op && !op.b) { if (op.invite) await env.KV.delete('invite:' + op.invite); await env.KV.delete('pair:' + op.id); await dropFromIndex(env, op.id); await env.KV.delete('user:' + old); }
     }
     const token = rand();
-    pair.b = { name, token, sub: null }; pair.invite = null;
+    pair.b = { name, token, sub: null, tz: +body.tz || 0 }; pair.invite = null;
+    for (const s of ['a', 'b']) addPoints(pair, s, 25, 'Welcome bonus: you found each other 💞');
     await putJ(env, 'pair:' + id, pair);
     await putJ(env, 'user:' + token, { pair: id, side: 'b' });
     await env.KV.delete('invite:' + key);
     await addToIndex(env, id);
     await push(env, pair.a.sub, { title: `${name} joined you 💞`, body: "You're officially Stop, Drop & Love partners." }, pair, 'a');
     return json({ token });
+    } finally { await env.KV.unlock(id); }
   }
 
-  const m = await me(env, req);
-  if (!m) return json({ error: 'auth' }, 401);
-  const { pair, side } = m, them = other(side);
+  const w = await who(env, req);
+  if (!w) {
+    const t = req.headers.get('x-token'), gone = t && t.length >= 20 && await env.KV.get('gone:' + t);
+    if (gone) await env.KV.delete('gone:' + t);
+    return json({ error: 'auth', gone: gone || null }, 401);
+  }
+  await env.KV.lock(w.id);
+  try {
+    const pair = await getJ(env, 'pair:' + w.id);
+    if (!pair) return json({ error: 'auth' }, 401);
+    return await authed(req, env, url, body, path, pair, w.side);
+  } finally { await env.KV.unlock(w.id); }
+}
+
+async function authed(req, env, url, body, path, pair, side) {
+  const them = other(side);
 
   pair.points = pair.points || { a: 0, b: 0 }; pair.redeemed = pair.redeemed || []; pair.used = pair.used || [];
   pair.ledger = pair.ledger || []; pair.streak = pair.streak || { a: 0, b: 0 };
+  const save = () => putJ(env, 'pair:' + pair.id, pair);
   if (path === '/state') {
     await env.KV.put(`seen:${pair.id}:${side}`, String(Date.now()));
+    const tzp = url.searchParams.get('tz'), tz = tzp == null || tzp === '' ? NaN : Number(tzp);
+    if (Number.isFinite(tz) && Math.abs(tz) <= 900 && pair[side].tz !== tz) { pair[side].tz = tz; await save(); }
+    const seenThem = pair[them] ? +(await env.KV.get(`seen:${pair.id}:${them}`)) || 0 : 0;
+    const qd = new Date().toISOString().slice(0, 7), Q = pair.quest && pair.quest.m === qd ? pair.quest : { m: qd, sessions: 0, sparks: 0, games: 0, done: false };
+    const capDay = localDay(pair[side]), cap = pair.cap && pair.cap[side] && pair.cap[side].day === capDay ? pair.cap[side].n : 0;
+    const th = (pair.thinks || []).filter(x => x.by === them).slice(-1)[0] || null;
     return json({
+      settings: { quiet: pair[side].quiet || null, anniv: pair.anniv || null, created: pair.created || null, partnerQuiet: pair[them] ? inQuiet(pair[them]) : false,
+        partnerQuietTo: pair[them] && pair[them].quiet ? pair[them].quiet.to : null },
+      seenThem, stats: pair.stats || {}, quest: { ...Q, goal: QUEST }, cap: { used: cap, max: GAME_CAP },
+      custom: (pair.custom || []).map(x => ({ id: x.id, text: x.text, cost: x.cost, mine: x.by === side })),
+      memories: (pair.memories || []).slice(-120).reverse().map(x => ({ day: x.day, q: x.q, me: x.a[side], them: x.a[them] })),
+      lastSess: pair.lastSess || null, thinkFrom: th ? th.at : null,
+      recovery: pair[side].token,
       games: gamesView(pair, side, url.searchParams.get('day')),
       me: { name: pair[side].name, side, notify: !!pair[side].sub },
       partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo } : null,
@@ -172,7 +231,7 @@ async function api(req, env, url) {
       instant: pair.instant[side], now: Date.now(),
       outgoing: pair.instant[them] || null, theirLive: (pair.live || {})[them] || null, myLive: (pair.live || {})[side] || null,
       points: { me: pair.points[side], them: pair.points[them] || 0 }, rewards: REWARDS,
-      redeemed: pair.redeemed.slice(-40).reverse().map(x => ({ at: x.at, mine: x.by === side, text: REWARDS[x.i][1], cost: REWARDS[x.i][0], done: x.done, doneAt: x.doneAt || null,
+      redeemed: pair.redeemed.slice(-40).reverse().map(x => ({ at: x.at, mine: x.by === side, text: x.text || REWARDS[x.i][1], cost: x.cost || REWARDS[x.i][0], done: x.done, doneAt: x.doneAt || null,
         code: x.code || ('SDL-' + String(x.at).slice(-6)), to: pair[x.by] ? pair[x.by].name : '', from: pair[other(x.by)] ? pair[other(x.by)].name : '' })),
       round: roundView(pair.round, side, them), streak: { me: pair.streak[side], them: pair.streak[them] || 0 },
       ledger: pair.ledger.filter(x => x.s === side).slice(-30).reverse().map(x => ({ n: x.n, why: x.why, at: x.at }))
@@ -184,7 +243,32 @@ async function api(req, env, url) {
     return json({ ok: true });
   }
   if (path === '/sub' && req.method === 'POST') {
-    pair[side].sub = body.sub || null; await putJ(env, 'pair:' + pair.id, pair);
+    const sub = body.sub ? cleanSub(body.sub) : null; if (body.sub && !sub) return json({ error: 'badsub' }, 400);
+    pair[side].sub = sub; await save();
+    return json({ ok: true });
+  }
+  if (path === '/settings' && req.method === 'POST') {
+    if (body.name !== undefined) { const n = cleanName(body.name); if (!n) return json({ error: 'name' }, 400); pair[side].name = n; }
+    if (body.quiet !== undefined) pair[side].quiet = body.quiet && hm(body.quiet.from) != null && hm(body.quiet.to) != null ? { from: body.quiet.from, to: body.quiet.to } : null;
+    if (body.anniv !== undefined) pair.anniv = /^\d{4}-\d{2}-\d{2}$/.test(body.anniv || '') ? body.anniv : null;
+    if (Number.isFinite(+body.tz) && Math.abs(+body.tz) <= 900) pair[side].tz = +body.tz;
+    await save(); return json({ ok: true });
+  }
+  if (path === '/export') {   // everything about the two of you, minus the keys
+    const copy = JSON.parse(JSON.stringify(pair));
+    for (const s of ['a', 'b']) if (copy[s]) { delete copy[s].token; delete copy[s].sub; }
+    return new Response(JSON.stringify(copy, null, 2), { headers: { 'content-type': 'application/json', 'content-disposition': 'attachment; filename="stop-drop-love.json"', 'cache-control': 'no-store' } });
+  }
+  if (path === '/leave' && req.method === 'POST') {
+    if (pair.invite) await env.KV.delete('invite:' + pair.invite);
+    for (const s of ['a', 'b']) if (pair[s]) await env.KV.delete('user:' + pair[s].token);
+    if (pair[them]) {
+      await env.KV.put('gone:' + pair[them].token, pair[side].name);
+      await push(env, pair[them].sub, { title: `${pair[side].name} unpaired 💔`, body: 'Your Stop, Drop & Love pairing has ended.' }, null, them);
+    }
+    await env.KV.delete('pair:' + pair.id); await dropFromIndex(env, pair.id);
+    await env.KV.delete(`seen:${pair.id}:a`); await env.KV.delete(`seen:${pair.id}:b`);
+    pair.deleted = true;
     return json({ ok: true });
   }
   if (!pair[them]) return json({ error: 'nopartner' }, 409);
@@ -201,7 +285,16 @@ async function api(req, env, url) {
     if (!body.off && target === them) await push(env, pair[them].sub, { title: `${pair[side].name} set a Stop, Drop & Love on you 😏`, body: "You won't know when. Keep notifications on." }, pair, them);
     return json({ ok: true, rule: pair.rules[target] });
   }
+  if (path === '/thinking' && req.method === 'POST') {   // a gentle buzz: no ring, no obligation
+    pair.thinks = pair.thinks || []; const last = pair.thinks.filter(x => x.by === side).slice(-1)[0];
+    if (last && Date.now() - last.at < 60000) return json({ ok: true, soon: true });
+    pair.thinks.push({ by: side, at: Date.now() }); pair.thinks = pair.thinks.slice(-20); stat(pair, 'thinks'); await save();
+    const lines = ['Just a little heartbeat from them 💓', 'No need to reply. They just love you.', 'You crossed their mind. Again. 💭', 'Sending you a soft squeeze 🤍'];
+    await push(env, pair[them].sub, { title: `💗 ${pair[side].name} is thinking of you`, body: lines[Math.floor(Math.random() * lines.length)], think: true }, pair, them);
+    return json({ ok: true });
+  }
   if (path === '/drop' && req.method === 'POST') {
+    if (inQuiet(pair[target]) && !body.force) return json({ error: 'quiet', until: pair[target].quiet.to }, 409);
     const len = pair.rules[target] ? pair.rules[target].len : 10;
     pair.instant[target] = { at: Date.now(), len };
     await putJ(env, 'pair:' + pair.id, pair);
@@ -209,16 +302,15 @@ async function api(req, env, url) {
     return json({ ok: true });
   }
   // ----- game: How well do you know me? (one question about one of you per round) -----
-  const save = () => putJ(env, 'pair:' + pair.id, pair);
   const demo = !!pair[them].demo;
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
-  const award = (who, n, why) => addPoints(pair, who, n, why);
+  const award = (who, n, why) => gameAward(pair, who, n, why);
   if (path.startsWith('/g/') && req.method === 'POST') {   // the games hub
     const notify = async (who, title, msg) => {   // only nudge someone who isn't already looking at the app
       const seen = +(await env.KV.get(`seen:${pair.id}:${who}`)) || 0;
       if (Date.now() - seen > 40000) await push(env, pair[who].sub, { title, body: msg }, pair, who);
     };
-    const res = await gamesApi(path, body, { pair, side, them, award, save, notify });
+    const res = await gamesApi(path, body, { pair, side, them, award, save, notify, bonus: (w, n, why) => addPoints(pair, w, n, why), played: k => questTick(pair, k === 'spark' ? 'sparks' : 'games') });
     if (res) return json(res, res.ok === false ? 409 : 200);
   }
   function settle(R, v, auto) {
@@ -227,7 +319,7 @@ async function api(req, env, url) {
     pair.streak[g] = v === 2 ? (pair.streak[g] || 0) + 1 : 0;
     R.bonus = v === 2 && pair.streak[g] % 3 === 0 ? 10 : 0;
     award(g, v ? v * 5 : -2, `${['Missed', 'Close on', 'Nailed'][v]} ${subj}'s answer: ${R.q.replace(/^What('s| was| would)? ?(your )?/i, '').replace(/\?$/, '')}`);
-    award(g, R.bonus, `🔥 ${pair.streak[g]} in a row bonus`);
+    award(g, R.bonus, `🔥 ${pair.streak[g]} in a row bonus`); questTick(pair, 'games');
   }
   if (path === '/round/start' && req.method === 'POST') {
     if (pair.round && pair.round.guesser && pair.round.status !== 'done') return json({ ok: true });
@@ -268,19 +360,30 @@ async function api(req, env, url) {
     return json({ ok: true });
   }
   if (path === '/round/skip' && req.method === 'POST') { pair.round = null; await save(); return json({ ok: true }); }
+  if (path === '/reward/add' && req.method === 'POST') {   // a coupon you offer your partner
+    const text = String(body.text || '').replace(/[<>]/g, '').trim().slice(0, 80), cost = Math.round(+body.cost);
+    if (text.length < 3 || !(cost >= 10 && cost <= 5000)) return json({ error: 'bad' }, 400);
+    pair.custom = pair.custom || []; if (pair.custom.filter(x => x.by === side).length >= 20) return json({ error: 'full' }, 409);
+    pair.custom.push({ id: rand(4), by: side, text, cost }); await save();
+    await push(env, pair[them].sub, { title: `${pair[side].name} added a reward for you 🎁`, body: `${text} · ${cost} points` }, pair, them);
+    return json({ ok: true });
+  }
+  if (path === '/reward/del' && req.method === 'POST') { pair.custom = (pair.custom || []).filter(x => !(x.id === body.id && x.by === side)); await save(); return json({ ok: true }); }
   if (path === '/redeem' && req.method === 'POST') {
-    const i = +body.i, rw = REWARDS[i]; if (!rw) return json({ error: 'bad' }, 400);
+    const cu = body.id ? (pair.custom || []).find(x => x.id === body.id && x.by === them) : null;
+    const i = cu ? -1 : +body.i, rw = cu ? [cu.cost, cu.text] : REWARDS[i]; if (!rw) return json({ error: 'bad' }, 400);
     if (pair.points[side] < rw[0]) return json({ error: 'points' }, 409);
-    pair.points[side] -= rw[0]; pair.ledger.push({ s: side, n: -rw[0], why: `Redeemed: ${rw[1]}`, at: Date.now() }); pair.redeemed.push({ by: side, i, at: Date.now(), done: false, code: 'SDL-' + rand(3).toUpperCase().slice(0, 6) }); pair.redeemed = pair.redeemed.slice(-40);
+    pair.points[side] -= rw[0]; pair.ledger.push({ s: side, n: -rw[0], why: `Redeemed: ${rw[1]}`, at: Date.now() });
+    pair.redeemed.push({ by: side, i, text: rw[1], cost: rw[0], at: Date.now(), done: false, code: 'SDL-' + rand(3).toUpperCase().slice(0, 6) }); pair.redeemed = pair.redeemed.slice(-40);
     await save();
-    if (!demo) await push(env, pair[them].sub, { title: `${pair[side].name} redeemed a reward 🎁`, body: `${rw[1]}. Pay up 😌` }, pair, them);
+    if (!demo) await push(env, pair[them].sub, { title: `${pair[side].name} redeemed a reward 🎁`, body: `${rw[1]}. Whenever you're ready 💌` }, pair, them);
     return json({ ok: true });
   }
   if (path === '/redeemed/done' && req.method === 'POST') {
     const x = pair.redeemed.find(x => x.at === +body.at && (x.by === them || demo));
     if (x && !x.done) {
-      x.done = true; x.doneAt = Date.now(); await save();
-      if (!demo) await push(env, pair[them].sub, { title: `${pair[side].name} honoured your coupon 💌`, body: `${REWARDS[x.i][1]}. Stamped and done.` }, pair, them);
+      x.done = true; x.doneAt = Date.now(); stat(pair, 'honoured'); await save();
+      if (!demo) await push(env, pair[them].sub, { title: `${pair[side].name} honoured your coupon 💌`, body: `${x.text || REWARDS[x.i][1]}. Stamped and done.` }, pair, them);
     }
     return json({ ok: true });
   }
@@ -298,18 +401,24 @@ async function api(req, env, url) {
     const mins = Math.max(1, +body.mins || (L ? Math.round((Date.now() - L.at) / 60000) : 1));
     if (L) {
       L.done = true; L.mins = mins; L.doneAt = Date.now();
-      if (Date.now() < L.at + L.len * 60000 * .5) addPoints(pair, side, -3, 'Ended a session early 🥀');
-      else touchDay(pair, body.day);
-      await putJ(env, 'pair:' + pair.id, pair);
+      const real = Math.min(L.len, Math.max(1, Math.round((Date.now() - L.at) / 60000)));
+      stat(pair, 'minutes', real);
+      if (Date.now() < L.at + L.len * 60000 * .5) { addPoints(pair, side, -3, 'Ended a session early 🥀'); pair.lastSess = { at: L.at, early: true, by: side }; }
+      else {
+        touchDay(pair, body.day); stat(pair, 'sessions'); questTick(pair, 'sessions');
+        const d = localDay(pair[side]); pair.sessCap = pair.sessCap && pair.sessCap.day === d ? pair.sessCap : { day: d, n: 0 };
+        let pts = 0, mystery = 0;
+        if (pair.sessCap.n < 3) {
+          pair.sessCap.n++; pts = 10;
+          if (pair.stats.sessions % 5 === 0) mystery = 10 + Math.floor(Math.random() * 21);
+          for (const s of ['a', 'b']) { addPoints(pair, s, pts, 'Showed up for each other 💞'); if (mystery) addPoints(pair, s, mystery, 'Mystery envelope 💌'); }
+        }
+        pair.lastSess = { at: L.at, pts, mystery, n: pair.stats.sessions };
+      }
+      await save();
     }
     await push(env, pair[them].sub, { title: `Session complete 💞`, body: `${mins} minute${mins > 1 ? 's' : ''} of undivided attention.` }, pair, them);
-    return json({ ok: true });
-  }
-  if (path === '/leave' && req.method === 'POST') {
-    await env.KV.delete('user:' + pair.a.token); if (pair.b) await env.KV.delete('user:' + pair.b.token);
-    await env.KV.delete('pair:' + pair.id); await dropFromIndex(env, pair.id);
-    await env.KV.delete(`seen:${pair.id}:a`); await env.KV.delete(`seen:${pair.id}:b`);
-    return json({ ok: true });
+    return json({ ok: true, sess: pair.lastSess || null });
   }
   return json({ error: 'notfound' }, 404);
 }
@@ -355,14 +464,21 @@ function addPoints(pair, who, n, why) {   // losses never take you below zero
 async function cron(env, when) {
   const ids = (await getJ(env, 'pairs')) || [];
   for (const id of ids) {
+    await env.KV.lock(id);
+    try { await cronPair(env, id, when); } catch (e) { console.error('cron', id, e && e.stack); }
+    finally { await env.KV.unlock(id); }
+  }
+}
+async function cronPair(env, id, when) {
+  {
     const pair = await getJ(env, 'pair:' + id);
-    if (!pair || !pair.b) continue;
+    if (!pair || !pair.b) return;
     for (const side of ['a', 'b']) {
       const rule = pair.rules[side];
-      if (rule && nextTime(rule, when - 60000) <= when) await ringPush(env, pair, side);
+      if (rule && nextTime(rule, when - 60000) <= when && !inQuiet(pair[side], when)) await ringPush(env, pair, side);
     }
     // a ring left unanswered for 10 minutes costs 5 points
-    const fresh = await getJ(env, 'pair:' + id); if (!fresh || !fresh.pending) continue;
+    const fresh = await getJ(env, 'pair:' + id); if (!fresh || !fresh.pending) return;
     let changed = false;
     for (const side of ['a', 'b']) {
       const at = fresh.pending[side]; if (!at) continue;
@@ -370,9 +486,13 @@ async function cron(env, when) {
       if (L && L.at >= at - 2000) { delete fresh.pending[side]; changed = true; continue; }
       if (when - at > 10 * 60000) {
         delete fresh.pending[side]; changed = true;
-        const lost = addPoints(fresh, side, -5, `Left ${fresh[other(side)].name} hanging 💔`);
-        if (lost) { await push(env, fresh[side].sub, { title: 'You missed a ring 💔', body: `${fresh[other(side)].name} was waiting. −5 love points.` }, fresh, side);
-          await push(env, fresh[other(side)].sub, { title: `${fresh[side].name} left you hanging 💔`, body: 'They lost 5 love points.' }, fresh, other(side)); }
+        if (inQuiet(fresh[side], at)) continue;   // rang during their quiet hours: never a penalty
+        const d = localDay(fresh[side], at); fresh.missed = fresh.missed || {};
+        const M = fresh.missed[side] && fresh.missed[side].day === d ? fresh.missed[side] : (fresh.missed[side] = { day: d, n: 0 });
+        if (++M.n > 2) continue;   // at most two missed-ring penalties a day
+        const lost = addPoints(fresh, side, -5, `Missed ${fresh[other(side)].name}'s ring 💔`);
+        if (lost) await push(env, fresh[side].sub, { title: 'You missed a ring 💔', body: `${fresh[other(side)].name} was waiting. −${-lost} love points. Ring them back 💗` }, fresh, side);
+        await push(env, fresh[other(side)].sub, { title: `${fresh[side].name} missed your ring`, body: "They'll ring you back when they can 💗" }, fresh, other(side));
       }
     }
     if (changed) await putJ(env, 'pair:' + id, fresh);
@@ -419,8 +539,11 @@ async function push(env, sub, msg, pair, side) {
       headers: { Authorization: await vapidAuth(sub.endpoint, env, origin), TTL: msg.ring ? '900' : '3600', Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream' },
       body: await encrypt(JSON.stringify(msg), sub.keys.p256dh, sub.keys.auth)
     });
-    if ((res.status === 404 || res.status === 410) && pair) { pair[side].sub = null; await putJ(env, 'pair:' + pair.id, pair); }
-  } catch (e) { /* a failed push never breaks the app */ }
+    if (res.status === 404 || res.status === 410 || res.status === 403) {   // that phone's subscription is dead: forget it, safely
+      if (pair && pair[side] && pair[side].sub && pair[side].sub.endpoint === sub.endpoint) pair[side].sub = null;
+      if (pair) await env.KV.clearSub(pair.id, side, sub.endpoint);
+    } else if (!res.ok) console.error('push', res.status, new URL(sub.endpoint).hostname);
+  } catch (e) { console.error('push failed', e && e.message); }   // a failed push never breaks the app
 }
 
 // ---------- storage: one Durable Object, always consistent ----------
@@ -428,10 +551,24 @@ export class Store extends DurableObject {
   async kget(k) { const v = await this.ctx.storage.get(k); return v === undefined ? null : v; }
   async kput(k, v) { await this.ctx.storage.put(k, v); }
   async kdel(k) { await this.ctx.storage.delete(k); }
+  // one request at a time per couple, so two phones never overwrite each other
+  async lock(k) {
+    this.locks = this.locks || new Map(); const give = Date.now() + 8000;
+    while ((this.locks.get(k) || 0) > Date.now() && Date.now() < give) await new Promise(r => setTimeout(r, 15));
+    this.locks.set(k, Date.now() + 20000);
+  }
+  async unlock(k) { this.locks && this.locks.delete(k); }
+  async listAdd(k, v) { const a = (await this.ctx.storage.get(k)) || '[]', l = JSON.parse(a); if (!l.includes(v)) { l.push(v); await this.ctx.storage.put(k, JSON.stringify(l)); } }
+  async listDel(k, v) { const a = (await this.ctx.storage.get(k)) || '[]'; await this.ctx.storage.put(k, JSON.stringify(JSON.parse(a).filter(x => x !== v))); }
+  async clearSub(id, side, endpoint) {
+    const v = await this.ctx.storage.get('pair:' + id); if (!v) return;
+    const p = JSON.parse(v); if (p[side] && p[side].sub && p[side].sub.endpoint === endpoint) { p[side].sub = null; await this.ctx.storage.put('pair:' + id, JSON.stringify(p)); }
+  }
 }
 function withStore(env) {
   const db = env.STORE.get(env.STORE.idFromName('main'));
-  return { ...env, KV: { get: k => db.kget(k), put: (k, v) => db.kput(k, v), delete: k => db.kdel(k) } };
+  return { ...env, KV: { get: k => db.kget(k), put: (k, v) => db.kput(k, v), delete: k => db.kdel(k), lock: k => db.lock('L' + k), unlock: k => db.unlock('L' + k),
+    listAdd: (k, v) => db.listAdd(k, v), listDel: (k, v) => db.listDel(k, v), clearSub: (id, s, e) => db.clearSub(id, s, e) } };
 }
 
 // ---------- entry ----------
@@ -439,7 +576,10 @@ export default {
   async fetch(req, env, ctx) {
     env = withStore(env); env.ctx = ctx;
     const url = new URL(req.url);
-    if (url.pathname.startsWith('/api/')) return api(req, env, url);
+    if (url.pathname.startsWith('/api/')) {
+      try { return await api(req, env, url); }
+      catch (e) { console.error('api', url.pathname, e && e.stack); return json({ error: 'server' }, 500); }
+    }
     const jm = url.pathname.match(/^\/join\/([a-z0-9]{8})$/);
     if (jm) {   // bake the invite into the install manifest, so the installed app opens on the join screen
       const html = new TextDecoder().decode(bin['/index.html'].body).replace('href="/manifest.webmanifest"', `href="/manifest.webmanifest?start=/join/${jm[1]}"`);
