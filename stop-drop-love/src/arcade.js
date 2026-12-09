@@ -2,6 +2,7 @@
 // Cup Pong is turn-based (take turns throwing at each other's cups); the rest are duels:
 // you both play the same round on your own phone, and the scores are compared once you're both in.
 import { gameOfDay } from './daily.js';
+import { pensStart, pensApi, pensView } from './arcade-pens.js';
 const rid = () => [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(36)).join('').slice(0, 6);
 const other = s => s === 'a' ? 'b' : 'a';
 
@@ -10,6 +11,7 @@ export const ARCADE = {
   darts: { name: 'Heart Darts', e: '🎯', d: 'The heart keeps moving. Five darts each, tap to throw. Highest score wins.' },
   draw: { name: 'Quick Draw', e: '⚡', d: 'Wait for it… tap the moment it flashes. Five rounds, fastest total wins. Jump early and it costs you.', low: true },
   hoops: { name: 'Hoops', e: '🏀', d: 'Flick the ball into a moving hoop. Most baskets in 20 seconds wins.' },
+  pens: { name: 'Penalty Shootout', e: '⚽', d: 'Five kicks each, taking turns. Pick your spot or your dive in secret. Same zone = saved. Level after five? Sudden death.', turns: true },
 };
 const LIMITS = { darts: [0, 250], draw: [250, 15000], hoops: [0, 40] };   // plausible scores
 const STAKES = [5, 10, 20];
@@ -67,17 +69,19 @@ export async function arcadeApi(path, body, ctx) {
     else if (FORFEITS[body.heat]) { const L = FORFEITS[body.heat].list; forfeit = L[Math.floor(Math.random() * L.length)]; }
     A.match = { id: rid(), game: g, by: side, stake, heat: body.custom ? 'custom' : (FORFEITS[body.heat] ? body.heat : null), forfeit,
       seed: Math.floor(Math.random() * 1e9), state: 'play', scores: {}, winner: null, at: Date.now() };
+    if (g === 'pens') A.match.pens = pensStart(them);
     if (g === 'pong') A.match.pong = { cups: { a: [1, 1, 1, 1, 1, 1], b: [1, 1, 1, 1, 1, 1] }, turn: them, throws: 0, hits: 0, log: [] };
     const st = `${stake} points${forfeit ? ' + a forfeit' : ''}`;
     await notify(them, `${nm} challenged you to ${ARCADE[g].name} ${ARCADE[g].e}`, g === 'pong' ? `For ${st}. You throw first.` : `For ${st}. Play your round!`);
     return ok();
   }
+  if (path.startsWith('/a/pens/')) return pensApi(path, body, { ...ctx, M, finish: w => finish(pair, A, M, ctx, w) });
   if (path === '/a/cancel') {
     if (!M || M.state === 'done') return { ok: true };
     A.match = null; await notify(them, `${nm} called off the match`, 'No points, no forfeit.'); return ok();
   }
   if (path === '/a/score') {   // a duel round finished
-    if (!M || M.state !== 'play' || M.game === 'pong' || body.id !== M.id) return { error: 'none' };
+    if (!M || M.state !== 'play' || ARCADE[M.game].turns || body.id !== M.id) return { error: 'none' };
     if (M.scores[side] != null) return { ok: true };
     const [lo, hi] = LIMITS[M.game], sc = Math.round(+body.score);
     if (!(sc >= lo && sc <= hi)) return { error: 'score' };
@@ -123,6 +127,7 @@ export function arcadeView(pair, side) {
       mine: M.scores[side] ?? null, theirsIn: M.scores[them] != null, theirs: M.state === 'done' || M.scores[side] != null ? M.scores[them] ?? null : null };
     if (M.pong) match.pong = { mine: M.pong.cups[side], theirs: M.pong.cups[them], turn: rel(M.pong.turn), throws: M.pong.throws, hits: M.pong.hits,
       log: M.pong.log.map(x => ({ by: rel(x.by), cup: x.cup, at: x.at })) };
+    if (M.pens) Object.assign(match, pensView(M, side));
   }
   const R = A.record || { a: 0, b: 0 };
   return {
