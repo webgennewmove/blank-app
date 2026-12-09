@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Stop, Drop &amp; Love</title>
+<meta name="claude:search" content="A love alarm for couples. You set it on your partner with a short code; at a random or regular time their phone rings like an incoming call and starts a timed do-not-disturb session of heartfelt online missions like long voice notes and love letters. Night-sky look with stars, petals and a heartbeat ring. Like a couples game or attention timer.">
+<meta name="theme-color" content="#1d1030">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Drop &amp; Love">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: warm, playful, candlelit; a nudge that takes over, never a siren
+IDEA: a bedside love clock that rings like a phone call and becomes a do-not-disturb session
+PICTURE: a glowing heartbeat ring; at alarm, an incoming-call screen with ripples and petals
+COLOUR and TYPE: night plum, rose, candle gold; Fraunces + Quicksand
+LAYOUT: one centred object, controls under it; alarm takes the whole screen in four steps
+*/
+:root {
+  --night: #1d1030; --plum: #3a1d4f; --rose: #ff7aa8; --rose-soft: #ffc2d6;
+  --gold: #ffd59e; --ink: #fff4f8; --glass: rgba(255,255,255,.08); --line: rgba(255,255,255,.18);
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
+html { background: var(--night); }
+body {
+  font: 16px/1.55 'Quicksand', system-ui, sans-serif; color: var(--ink);
+  min-height: 100vh; min-height: 100dvh; overflow-x: clip;
+  background: radial-gradient(ellipse at 50% 110%, #5a2554 0%, var(--plum) 35%, var(--night) 75%) fixed;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(24px + var(--safe-t)) 16px calc(24px + var(--safe-b));
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] { display: none !important; }
+#stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.star { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; animation: twinkle ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: .15; } 50% { opacity: .9; } }
+
+.wrap { position: relative; z-index: 1; width: min(100%, 520px); text-align: center; padding-top: 40px; }
+h1, h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 500; line-height: 1.05; text-wrap: balance; }
+h1 { font-style: italic; font-size: clamp(2.3rem, 8vw, 3.2rem); }
+h1 span { color: var(--rose); }
+h2 { font-size: clamp(2rem, 8vw, 2.8rem); font-weight: 600; }
+.sub { opacity: .75; margin-top: .4rem; }
+
+/* Clock ring */
+.clock { position: relative; width: min(72vw, 280px); aspect-ratio: 1; margin: 1.6rem auto 1.2rem; }
+.clock svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.track { stroke: rgba(255,255,255,.1); }
+.prog { stroke: url(#g); stroke-linecap: round; transition: stroke-dashoffset 1s linear; filter: drop-shadow(0 0 10px rgba(255,122,168,.7)); }
+.center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.beat { font-size: 3.2rem; animation: hb 1.4s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(255,122,168,.8)); }
+@keyframes hb { 0%,40%,100% { transform: scale(1); } 15% { transform: scale(1.18); } 28% { transform: scale(1.06); } }
+.time { font-family: 'Fraunces', serif; font-size: 2.1rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.state { font-size: .9rem; opacity: .7; }
+
+/* Controls */
+.panel {
+  background: var(--glass); border: 1px solid var(--line); border-radius: 24px;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); padding: 1.1rem;
+}
+.seg { display: flex; gap: 6px; background: rgba(0,0,0,.2); border-radius: 999px; padding: 4px; }
+.seg button { flex: 1; background: transparent; border: 0; color: var(--ink); opacity: .7; padding: .6rem .4rem; border-radius: 999px; font: 600 .95rem 'Quicksand', sans-serif; cursor: pointer; min-height: 44px; }
+.seg button.on { background: var(--rose); color: #3a0f25; opacity: 1; }
+.row { display: flex; align-items: center; justify-content: center; gap: .6rem; margin-top: .9rem; flex-wrap: wrap; }
+.row > label { opacity: .8; }
+.row .seg { flex: 0 1 220px; }
+select, input.field {
+  font: 600 16px 'Quicksand', sans-serif; color: var(--ink); background: rgba(0,0,0,.25);
+  border: 1px solid var(--line); border-radius: 12px; padding: .5rem .8rem; min-height: 44px;
+}
+input.field { text-align: center; width: 100%; max-width: 15em; }
+#codeIn { text-transform: uppercase; letter-spacing: .05em; }
+select option { color: #222; }
+.hint { font-size: .85rem; opacity: .65; margin-top: .5rem; text-wrap: balance; }
+.btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+.btn {
+  font: 600 1rem 'Quicksand', sans-serif; border-radius: 999px; padding: .8rem 1.5rem; min-height: 48px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.35); color: #3a0f25;
+  background: linear-gradient(135deg, var(--rose-soft), var(--rose));
+  box-shadow: 0 8px 24px rgba(255,122,168,.35); transition: transform .2s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn.soft { background: var(--glass); color: var(--ink); box-shadow: none; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.tally { margin-top: 1rem; opacity: .8; font-size: .95rem; }
+.tally b { color: var(--gold); }
+.corner { position: fixed; top: calc(10px + var(--safe-t)); right: 12px; z-index: 30; padding: .5rem .9rem; font-size: .9rem; min-height: 44px; }
+.install { margin-top: 1rem; font-size: .88rem; opacity: .75; }
+
+/* ===== Takeover ===== */
+#over {
+  position: fixed; inset: 0; z-index: 10; display: none; overflow: hidden auto;
+  background: radial-gradient(circle at 50% 40%, #a8457b 0%, #5a2554 45%, #1d1030 100%);
+  padding: calc(20px + var(--safe-t)) 18px calc(20px + var(--safe-b));
+}
+#over.show { display: block; }
+.screen { min-height: 100%; width: min(100%, 480px); margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; z-index: 2; animation: rise .6s ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.petal { position: fixed; top: -30px; pointer-events: none; z-index: 1; animation: drift linear forwards; }
+@keyframes drift { to { transform: translate(var(--dx), 110vh) rotate(540deg); } }
+.glasscard {
+  width: 100%; padding: 1.3rem 1.1rem; border-radius: 24px;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28);
+}
+
+/* 1. Incoming call */
+.calltop { font-size: .95rem; opacity: .8; letter-spacing: .02em; }
+.caller { font-family: 'Fraunces', serif; font-size: clamp(2.4rem, 10vw, 3.4rem); font-weight: 600; margin-top: .3rem; }
+.callsub { opacity: .85; margin-top: .2rem; }
+.avatar { position: relative; width: 150px; height: 150px; margin: 2.4rem auto; }
+.avatar .face { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font-size: 4.2rem; background: linear-gradient(135deg, var(--rose-soft), var(--rose)); box-shadow: 0 0 50px rgba(255,122,168,.7); animation: hb 1.4s ease-in-out infinite; }
+.ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255,194,214,.65); animation: ripple 3.6s ease-out infinite; }
+.ring:nth-child(2) { animation-delay: 1.2s; } .ring:nth-child(3) { animation-delay: 2.4s; }
+@keyframes ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+.words { font-family: 'Fraunces', serif; font-weight: 600; font-size: clamp(1.6rem, 7vw, 2.2rem); line-height: 1.1; }
+.words em { color: var(--gold); }
+.callbtns { display: flex; justify-content: space-around; width: 100%; margin-top: 2.6rem; }
+.callbtn { display: flex; flex-direction: column; align-items: center; gap: .5rem; background: none; border: 0; color: var(--ink); font: 500 .95rem 'Quicksand', sans-serif; cursor: pointer; }
+.callbtn .dot { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; font-size: 1.9rem; }
+.decline .dot { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); }
+.answer .dot { background: linear-gradient(135deg, #ffd59e, var(--rose)); box-shadow: 0 0 30px rgba(255,122,168,.8); animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.shake { animation: shake .45s; }
+@keyframes shake { 20%,60% { transform: translateX(-9px); } 40%,80% { transform: translateX(9px); } }
+
+/* 2. Drop everything */
+.steps { width: 100%; display: grid; gap: 10px; margin: 1.4rem 0 1.2rem; }
+.step {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; cursor: pointer;
+  padding: .9rem 1rem; border-radius: 18px; color: var(--ink); font: inherit;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); transition: background .3s, transform .2s;
+}
+.step:active { transform: scale(.98); }
+.step .ic { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 1.4rem; background: rgba(0,0,0,.2); transition: background .3s; }
+.step b { display: block; font-size: 1.05rem; }
+.step small { opacity: .7; font-size: .88rem; }
+.step.done { background: rgba(255,213,158,.16); border-color: rgba(255,213,158,.55); }
+.step.done .ic { background: linear-gradient(135deg, #ffd59e, var(--rose)); }
+.step.done b { text-decoration: line-through; text-decoration-color: rgba(255,213,158,.8); }
+.meter { width: 100%; }
+.meter .lbl { display: flex; justify-content: space-between; font-size: .92rem; opacity: .85; margin-bottom: .35rem; }
+.bar { height: 10px; border-radius: 99px; background: rgba(255,255,255,.15); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--rose)); transition: width .6s cubic-bezier(.3,1.4,.5,1); }
+
+/* 3. Session */
+.dnd { display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .95rem; border-radius: 999px; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.2); font-size: .9rem; }
+.dnd i { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 10px var(--rose); animation: blink 1.6s infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+.sclock { width: min(58vw, 220px); margin: 1.3rem auto 1.1rem; }
+.sclock .time { font-size: 1.9rem; }
+.mlabel { font-size: .9rem; opacity: .75; }
+.mwhat { font-family: 'Fraunces', serif; font-size: clamp(1.35rem, 5.5vw, 1.75rem); line-height: 1.25; margin: .4rem 0 .9rem; text-wrap: balance; }
+.mtime { margin-top: .5rem; font-variant-numeric: tabular-nums; opacity: .85; }
+.mission.swap { animation: rise .5s ease; }
+.endlink { margin-top: 1rem; background: none; border: 0; color: var(--ink); opacity: .6; font: 500 .9rem 'Quicksand', sans-serif; text-decoration: underline; cursor: pointer; min-height: 44px; }
+
+/* 4. Complete */
+.bigheart { font-size: 5rem; animation: hb 1.4s ease-in-out infinite; filter: drop-shadow(0 0 24px rgba(255,122,168,.8)); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin: 1.3rem 0 .4rem; }
+.stats div { padding: 1rem .5rem; border-radius: 18px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); }
+.stats b { display: block; font-family: 'Fraunces', serif; font-size: 2rem; color: var(--gold); }
+
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+.codebox { margin-top: 1rem; padding: 1rem; border-radius: 18px; background: rgba(255,213,158,.12); border: 1px dashed rgba(255,213,158,.6); }
+.codebox .code { font-family: 'Fraunces', serif; font-size: clamp(1.5rem, 7vw, 2rem); font-weight: 600; color: var(--gold); letter-spacing: .06em; margin: .3rem 0; user-select: all; overflow-wrap: anywhere; }
+.status { display: grid; gap: 8px; margin: 0 0 1rem; }
+.status div { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; padding: .7rem .9rem; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); font-size: .92rem; }
+.status button { flex: none; background: none; border: 0; color: var(--rose-soft); font: 600 .88rem 'Quicksand', sans-serif; text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 .3rem; }
+.write { width: 100%; margin-top: .2rem; }
+.write textarea { width: 100%; min-height: 130px; resize: vertical; font: 16px/1.5 'Quicksand', sans-serif; color: var(--ink); background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: .75rem; }
+.write .wc { display: flex; justify-content: space-between; font-size: .88rem; opacity: .8; margin-top: .35rem; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + var(--safe-b)); transform: translateX(-50%); z-index: 40; width: min(92vw, 440px); padding: 1rem 1.1rem; border-radius: 20px; text-align: center; background: rgba(58,29,79,.92); border: 1px solid rgba(255,194,214,.5); box-shadow: 0 16px 40px rgba(0,0,0,.4); animation: rise .5s ease; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; }
+}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<button class="btn soft corner" id="mute" aria-label="Toggle sound">🔔 On</button>
+
+<main class="wrap">
+  <h1>Stop, Drop <span>&amp;</span> Love</h1>
+  <p class="sub">Set it on your partner. When their phone rings, they hang up, drop everything and give you their whole heart.</p>
+
+  <div class="clock">
+    <svg viewBox="0 0 200 200">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd59e"/><stop offset="1" stop-color="#ff7aa8"/></linearGradient></defs>
+      <circle class="track" cx="100" cy="100" r="88" fill="none" stroke-width="8"/>
+      <circle class="prog" id="prog" cx="100" cy="100" r="88" fill="none" stroke-width="8" stroke-dasharray="552.9" stroke-dashoffset="552.9"/>
+    </svg>
+    <div class="center">
+      <div class="beat">💗</div>
+      <div class="time" id="time">--:--</div>
+      <div class="state" id="state">nothing set yet</div>
+    </div>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="panel">
+    <div class="row"><input class="field" id="myName" placeholder="Your first name" maxlength="12" autocomplete="given-name"></div>
+    <div class="row">
+      <label for="timing">Ring my partner</label>
+      <select id="timing"></select>
+    </div>
+    <div class="row">
+      <label for="len">for a session of</label>
+      <select id="len"></select>
+    </div>
+    <div class="btns"><button class="btn" id="create">Create &amp; copy invite 💌</button></div>
+    <div class="codebox" id="codebox" hidden>
+      <div class="code" id="codeOut"></div>
+      <p class="hint" id="copyNote">Invite copied. Paste it to your partner. Only their phone will ring.</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:12px">
+    <p style="font-weight:600">Got a code from your partner?</p>
+    <div class="row" style="margin-top:.5rem">
+      <input class="field" id="codeIn" placeholder="ALEX-S12-K7QX" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" style="max-width:12em">
+      <button class="btn" id="arm" style="margin:0">Arm 💗</button>
+    </div>
+    <p class="hint" id="armNote">Your phone rings when it's time, and you won't know when.</p>
+    <div class="btns" id="testRow" hidden><button class="btn soft" id="now">Test ring 🧪</button></div>
+    <p class="tally">Sessions completed today: <b id="tally">0</b></p>
+    <p class="install" id="installTip"></p>
+  </div>
+</main>
+
+<div id="over" role="dialog" aria-modal="true" aria-live="assertive">
+  <!-- 1. Incoming -->
+  <section class="screen" id="scIncoming" hidden>
+    <div class="calltop">Stop, Drop &amp; Love</div>
+    <div class="caller" id="caller">💗</div>
+    <div class="callsub">is requesting your undivided attention</div>
+    <div class="avatar"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="face">💗</div></div>
+    <div class="words">Stop. Drop. <em>&amp; Love.</em></div>
+    <div class="callbtns">
+      <button class="callbtn decline" id="decline"><span class="dot">✕</span><span id="declineLbl">Decline</span></button>
+      <button class="callbtn answer" id="answer"><span class="dot">💗</span><span>Answer</span></button>
+    </div>
+  </section>
+
+  <!-- 3. Session -->
+  <section class="screen" id="scSession" hidden>
+    <div class="dnd"><i></i>Do not disturb</div>
+    <p class="sub" id="dropLine" style="margin-top:.7rem"></p>
+    <div class="clock sclock">
+      <svg viewBox="0 0 200 200">
+        <circle class="track" cx="100" cy="100" r="88" fill="none" stroke-width="8"/>
+        <circle class="prog" id="sprog" cx="100" cy="100" r="88" fill="none" stroke-width="8" stroke-dasharray="552.9" stroke-dashoffset="0"/>
+      </svg>
+      <div class="center"><div class="time" id="stime">15:00</div><div class="state" id="sstate">of us time left</div></div>
+    </div>
+    <div class="glasscard mission" id="mcard">
+      <div class="mlabel" id="mnum">Mission 1</div>
+      <div class="mwhat" id="mwhat"></div>
+      <div class="write" id="write" hidden>
+        <textarea id="wtext" placeholder="Write it here first…"></textarea>
+        <div class="wc"><span id="wcount">0 words</span><button class="endlink" id="copyW" style="margin:0;min-height:0">Copy to send</button></div>
+      </div>
+      <div id="timed">
+        <div class="bar"><i id="mbar" style="width:0%"></i></div>
+        <div class="mtime" id="mtime"></div>
+      </div>
+      <div class="btns"><button class="btn" id="next" disabled>Done 💞</button></div>
+    </div>
+    <button class="endlink" id="endEarly">End session early</button>
+  </section>
+
+  <!-- 4. Complete -->
+  <section class="screen" id="scDone" hidden>
+    <div class="bigheart">💞</div>
+    <h2>Session complete</h2>
+    <p class="sub" id="doneMsg"></p>
+    <div class="stats">
+      <div><b id="statMin">0</b>minutes of undivided attention</div>
+      <div><b id="statMis">0</b>missions of love</div>
+    </div>
+    <div class="btns"><button class="btn" id="back">Back to the clock</button></div>
+  </section>
+</div>
+
+<script>
+{
+// Missions are things you do for your partner, online, with real effort.
+// "do": can't be ticked off until the time is up. "write": needs a minimum number of words.
+const missions = [
+  { t: 'do', s: 120, x: "Record a voice note of at least one minute telling them exactly why you love them. No script. Send it." },
+  { t: 'write', w: 40, x: "Write them a love letter. At least 40 words, then copy it and send it." },
+  { t: 'do', s: 120, x: "Three voice notes saying \"I love you\": your silliest voice, your most serious voice, then your most dramatic movie voice." },
+  { t: 'do', s: 120, x: "Change their contact name to something new and cute. Screenshot it, then send a voice note explaining why you picked it." },
+  { t: 'do', s: 300, x: "Video call. Nothing in your other hand, no other screens. Five minutes, and you're not allowed to talk about your day." },
+  { t: 'write', w: 30, x: "Describe your perfect day together, from waking up to falling asleep. At least 30 words." },
+  { t: 'do', s: 180, x: "Go through your camera roll and send your 3 favourite photos of them, or of you two. Explain each one." },
+  { t: 'do', s: 240, x: "Make them a 5-song playlist right now. Every song has to mean something. Send it with one line about each song." },
+  { t: 'write', w: 30, x: "List 10 tiny things they do that you love. The smaller and more specific, the better." },
+  { t: 'do', s: 120, x: "Voice note: hype them up like a sports commentator for a full minute. Full energy, no breaks." },
+  { t: 'do', s: 240, x: "Plan your next date in detail: where, when, what you'll wear, what you'll eat. Send them the plan." },
+  { t: 'write', w: 25, x: "Write them a poem. At least four lines. Bad poems count double." },
+  { t: 'do', s: 180, x: "Find the oldest message between you two. Screenshot it and send a voice note about what you remember from back then." },
+  { t: 'write', w: 25, x: "Tell them something sweet you've never told them before. Write it out first, then send it." },
+  { t: 'do', s: 300, x: "Video call. For five minutes they talk and you only listen. No interrupting, no phone in your other hand." },
+  { t: 'write', w: 25, x: "Write 3 promises you'll keep to them, and mean every one." },
+  { t: 'do', s: 180, x: "Record a 30-second video saying goodnight (or good morning) to them like it's the last scene of a film." },
+  { t: 'do', s: 180, x: "Take a selfie making the face you make when you think about them. No retakes. Then voice note what you were thinking." }
+];
+
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { const v = localStorage.getItem('sdl-' + k); return v == null ? d : v; } catch (e) { return d; } },
+                set(k, v) { try { v == null ? localStorage.removeItem('sdl-' + k) : localStorage.setItem('sdl-' + k, v); } catch (e) {} } };
+const RANGES = [[5, 15], [15, 45], [30, 90], [60, 180], [120, 360]];
+const RANGE_LBL = ['5 – 15 min', '15 – 45 min', '30 – 90 min', '1 – 3 hours', '2 – 6 hours'];
+const EVERY = [30, 60, 120, 180, 240];
+const EVERY_LBL = ['30 minutes', 'hour', '2 hours', '3 hours', '4 hours'];
+const LENS = [10, 15, 20, 30];
+$('timing').innerHTML = RANGE_LBL.map((l, i) => `<option value="S${i}"${i === 1 ? ' selected' : ''}>randomly, every ${l}</option>`).join('')
+  + EVERY_LBL.map((l, i) => `<option value="E${i}">every ${l}</option>`).join('');
+$('len').innerHTML = LENS.map((l, i) => `<option value="${i}"${i === 1 ? ' selected' : ''}>${l} minutes</option>`).join('');
+let soundOn = true;
+
+$('stars').innerHTML = Array.from({ length: 80 }, () =>
+  `<i class="star" style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s;transform:scale(${.5+Math.random()*1.2})"></i>`).join('');
+
+function hash(str) { let h = 1779033703; for (const c of str) { h = Math.imul(h ^ c.charCodeAt(0), 3432918353); h = h << 13 | h >>> 19; } return h >>> 0; }
+function rng(seed) { let a = hash(seed); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ===================== SOUND (pre-rendered clips, no glitching) =====================
+let actx = null, bufs = {}, current = null;
+const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+function synth(a) {
+  const comp = a.createDynamicsCompressor();
+  comp.threshold.value = -18; comp.ratio.value = 3; comp.attack.value = .02; comp.release.value = .4;
+  const master = a.createGain(); master.gain.value = 1.5; master.connect(comp); comp.connect(a.destination);
+  const verb = a.createConvolver(), len = Math.floor(a.sampleRate * 3.2), ir = a.createBuffer(2, len, a.sampleRate);
+  const nr = rng('room');
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (nr() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+  verb.buffer = ir;
+  const tone = a.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 4200;
+  const wet = a.createGain(); wet.gain.value = .55; verb.connect(tone); tone.connect(wet); wet.connect(master);
+  const echo = a.createDelay(1); echo.delayTime.value = .38;
+  const fb = a.createGain(); fb.gain.value = .32;
+  const eTone = a.createBiquadFilter(); eTone.type = 'lowpass'; eTone.frequency.value = 2500;
+  const eOut = a.createGain(); eOut.gain.value = .35;
+  echo.connect(eTone); eTone.connect(fb); fb.connect(echo); eTone.connect(eOut); eOut.connect(master); eOut.connect(verb);
+  function out(node, dry, rv, ec) {
+    const g = a.createGain(); g.gain.value = dry; node.connect(g); g.connect(master);
+    if (rv) { const r = a.createGain(); r.gain.value = rv; node.connect(r); r.connect(verb); }
+    if (ec) { const e = a.createGain(); e.gain.value = ec; node.connect(e); e.connect(echo); }
+  }
+  return {
+    pad(notes, at, dur, vol) {
+      const f = a.createBiquadFilter(), g = a.createGain(); f.type = 'lowpass'; f.Q.value = .5;
+      f.frequency.setValueAtTime(400, at); f.frequency.linearRampToValueAtTime(1400, at + dur * .5); f.frequency.linearRampToValueAtTime(600, at + dur);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + Math.min(1.8, dur / 3));
+      g.gain.setValueAtTime(vol, at + dur * .7); g.gain.linearRampToValueAtTime(0, at + dur);
+      f.connect(g); out(g, .8, .8);
+      notes.forEach(n => [-6, 6].forEach(c => {
+        const o = a.createOscillator(), og = a.createGain(); o.type = 'sawtooth';
+        o.frequency.value = hz(n); o.detune.value = c; og.gain.value = .12 / notes.length;
+        o.connect(og); og.connect(f); o.start(at); o.stop(at + dur + .1);
+      }));
+    },
+    pluck(n, at, vol) {
+      const g = a.createGain(), f = hz(n);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .008);
+      g.gain.exponentialRampToValueAtTime(vol * .25, at + .4); g.gain.exponentialRampToValueAtTime(.0001, at + 3.2);
+      out(g, .7, .9, .6);
+      [[1, 1], [2, .28], [3.01, .08], [4.2, .04]].forEach(([m, v]) => {
+        const o = a.createOscillator(), og = a.createGain(); o.type = 'sine'; o.frequency.value = f * m; og.gain.value = v;
+        if (m > 1) { og.gain.setValueAtTime(v, at); og.gain.exponentialRampToValueAtTime(.0001, at + 1.2 / m); }
+        o.connect(og); og.connect(g); o.start(at); o.stop(at + 3.3);
+      });
+    },
+    thump(at, vol) {
+      const o = a.createOscillator(), g = a.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(90, at); o.frequency.exponentialRampToValueAtTime(42, at + .18);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + .35);
+      o.connect(g); out(g, 1, .15); o.start(at); o.stop(at + .4);
+    },
+    shimmer(at, count, r) {
+      const scale = [84, 86, 88, 91, 93, 96, 98];
+      for (let i = 0; i < count; i++) {
+        const t = at + r() * 3, o = a.createOscillator(), g = a.createGain();
+        o.type = 'sine'; o.frequency.value = hz(scale[Math.floor(r() * scale.length)]);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.025, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 2);
+        o.connect(g); out(g, .3, 1.2); o.start(t); o.stop(t + 2.1);
+      }
+    }
+  };
+}
+const cues = {
+  ring: [12, (S, t) => {
+    const r = rng('ring');
+    S.thump(t, .35); S.thump(t + .28, .22); S.thump(t + 1.1, .3); S.thump(t + 1.38, .18);
+    S.pad([53, 57, 60, 64, 67], t + .2, 9, .5);
+    [72, 76, 79, 84, 83, 79, 76, 81].forEach((n, i) => S.pluck(n, t + 1.6 + i * .42, .24));
+    S.pad([50, 53, 57, 60, 64], t + 5.2, 5.5, .32);
+    [74, 77, 81, 76, 72].forEach((n, i) => S.pluck(n, t + 5.4 + i * .55, .17));
+    S.shimmer(t + 2, 10, r); S.shimmer(t + 6, 6, r);
+  }],
+  check: [3.5, (S, t) => { S.pluck(84, t, .2); S.pluck(91, t + .07, .1); }],
+  begin: [7, (S, t) => {
+    S.pad([48, 55, 60, 64, 67, 71], t, 6, .45);
+    [67, 72, 76, 79, 84].forEach((n, i) => S.pluck(n, t + .3 + i * .22, .2));
+    S.shimmer(t + 1.2, 6, rng('begin'));
+  }],
+  spark: [4, (S, t) => { [79, 84, 88, 91].forEach((n, i) => S.pluck(n, t + i * .09, .18)); S.shimmer(t + .2, 4, rng('spark')); }],
+  end: [8, (S, t) => {
+    S.pad([53, 57, 60, 64], t, 3.2, .4); S.pad([48, 52, 55, 60, 64], t + 2.8, 4.5, .42);
+    [76, 74, 72, 79, 84].forEach((n, i) => S.pluck(n, t + .2 + i * .5, .2));
+    S.shimmer(t + 2.8, 8, rng('end'));
+  }]
+};
+function renderClip(secs, draw) {
+  return new Promise(res => {
+    const c = new OAC(2, Math.ceil(44100 * secs), 44100);
+    draw(synth(c), .05);
+    c.oncomplete = e => res(e.renderedBuffer);
+    const p = c.startRendering(); if (p && p.then) p.then(res);
+  });
+}
+(async () => { if (!OAC) return; for (const [n, [secs, draw]] of Object.entries(cues)) { try { bufs[n] = await renderClip(secs, draw); } catch (e) {} } })();
+function audio() {
+  if (!actx) {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      const s = actx.createBufferSource(); s.buffer = actx.createBuffer(1, 1, 22050); s.connect(actx.destination); s.start(0);
+    } catch (e) { actx = null; }
+  }
+  if (actx && actx.state !== 'running') actx.resume().catch(() => {});
+  return actx;
+}
+function play(name, vol = 1) {
+  if (!soundOn || !audio() || !bufs[name]) return null;
+  const s = actx.createBufferSource(), g = actx.createGain();
+  s.buffer = bufs[name]; g.gain.value = vol; s.connect(g); g.connect(actx.destination); s.start();
+  return { s, g };
+}
+function playMain(name) { fade(); current = play(name); }
+function fade() {
+  if (!current || !actx) return;
+  const { s, g } = current, t = actx.currentTime;
+  g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .8);
+  try { s.stop(t + .9); } catch (e) {}
+  current = null;
+}
+document.addEventListener('pointerdown', audio, { once: true });
+
+// ===================== LOVE CODES =====================
+// Format: ALEX-S12-K7QX  →  who set it, (S)urprise/(E)very + option + session length, seed
+const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const cleanName = n => (String(n || '').normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 12)) || 'LOVE';
+function makeCode(name, mode, opt, len) {
+  let s = ''; for (let i = 0; i < 4; i++) s += ALPHA[Math.floor(Math.random() * ALPHA.length)];
+  return `${cleanName(name)}-${mode}${opt}${len}-${s}`;
+}
+function parseCode(raw) {
+  const m = String(raw || '').toUpperCase().replace(/\s+/g, '').match(/^([A-Z]{1,12})-([SE])(\d)(\d)-([A-Z0-9]{4})$/);
+  if (!m) return null;
+  const [, who, mode, opt, len, seed] = m;
+  if (+opt >= (mode === 'S' ? RANGES : EVERY).length || +len >= LENS.length) return null;
+  return { code: `${who}-${mode}${opt}${len}-${seed}`, setter: who[0] + who.slice(1).toLowerCase(), mode, opt: +opt, len: LENS[+len], seed };
+}
+function nextTime(c, after = Date.now()) {
+  const d = new Date(after); d.setHours(0, 0, 0, 0);
+  const midnight = d.getTime();
+  if (c.mode === 'E') { const step = EVERY[c.opt] * 60000; return midnight + (Math.floor((after - midnight) / step) + 1) * step; }
+  const [a, b] = RANGES[c.opt], r = rng(c.code + '|' + d.toDateString());
+  let t = midnight;
+  while (t <= after + 1000) t += (a + r() * (b - a)) * 60000;
+  return Math.round(t / 1000) * 1000;
+}
+const fmt = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+// what this phone holds: a code it received (it gets rung) and a code it sent (it gets a heads-up)
+let got = parseCode(store.get('got')), sent = parseCode(store.get('sent'));
+let gotDue = 0, gotFrom = 0, sentDue = 0, heartbeat = null;
+function plan() {
+  const now = Date.now();
+  if (got) { const last = +store.get('gotLast', 0); gotFrom = Math.max(last, now - 30 * 60000); gotDue = nextTime(got, gotFrom); }
+  if (sent) sentDue = nextTime(sent, now);
+  renderStatus(); clearInterval(heartbeat); heartbeat = setInterval(tick, 1000); tick();
+}
+function tick() {
+  const now = Date.now(), inSession = $('over').classList.contains('show');
+  if (got) {
+    const left = (gotDue - now) / 1000;
+    $('time').textContent = got.mode === 'S' ? '??:??' : fmt(left);
+    $('state').textContent = got.mode === 'S' ? `${got.setter} could ring you any moment…` : `until ${got.setter} rings you`;
+    const span = got.mode === 'E' ? EVERY[got.opt] * 60 : 1;
+    $('prog').style.strokeDashoffset = got.mode === 'S' ? 0 : 552.9 * (left / span);
+    if (left <= 0 && !inSession) { store.set('gotLast', gotDue); ring(got); }
+  } else if (sent) {
+    const left = (sentDue - now) / 1000;
+    $('time').textContent = fmt(left);
+    $('state').textContent = 'until your partner gets rung 😏';
+    $('prog').style.strokeDashoffset = 0;
+  } else { $('time').textContent = '--:--'; $('state').textContent = 'nothing set yet'; $('prog').style.strokeDashoffset = 552.9; }
+  if (sent && now >= sentDue) {
+    toast(`💗 Your partner is being rung right now. Keep your phone close: for the next ${sent.len} minutes, you have all of their attention.`);
+    play('spark'); notify('Your partner is being rung now 💗', 'Keep your phone close. They\'re all yours.');
+    sentDue = nextTime(sent, now + 1000); renderStatus();
+  }
+}
+function renderStatus() {
+  const rows = [];
+  if (got) rows.push(`<div><span>📥 ${got.setter} set one on you. ${got.mode === 'S' ? "You won't know when." : 'Every ' + EVERY_LBL[got.opt] + '.'}</span><button data-x="got">Remove</button></div>`);
+  if (sent) rows.push(`<div><span>📤 You set one on your partner. Next ring at <b>${clock(sentDue)}</b> (they don't know 🤫)</span><button data-x="sent">Cancel</button></div>`);
+  $('status').innerHTML = rows.join('');
+  $('status').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.x === 'got') { got = null; store.set('got', null); } else { sent = null; store.set('sent', null); }
+    plan();
+  }));
+}
+let toastT = null;
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 9000);
+}
+
+// screen awake + notifications
+let lock = null;
+async function wake() { try { if (navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (got || sent) wake(); tick(); } });
+function askNotify() { try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch (e) {} }
+function notify(title, body) {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted' || !document.hidden) return;
+    const o = { body, icon: 'icon-192.png', tag: 'sdl', renotify: true };
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification(title, o));
+    else new Notification(title, o);
+  } catch (e) {}
+}
+
+// ===================== THE SESSION =====================
+let active = null, ringLoop = null, sess = null, declines = 0;
+function show(id) { ['scIncoming', 'scSession', 'scDone'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
+function petals(n) {
+  const bits = ['🌸','💗','🌹','✨','💕','🤍'];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('div'); p.className = 'petal'; p.textContent = bits[Math.floor(Math.random() * bits.length)];
+    p.style.left = Math.random() * 100 + 'vw'; p.style.fontSize = 14 + Math.random() * 18 + 'px';
+    p.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+    p.style.animationDuration = 6 + Math.random() * 5 + 's'; p.style.animationDelay = Math.random() * 3 + 's';
+    $('over').appendChild(p); setTimeout(() => p.remove(), 14000);
+  }
+}
+function ring(c) {
+  active = { from: c.setter, len: c.len, seed: c.code + '|' + gotDue };
+  declines = 0; $('declineLbl').textContent = 'Decline'; $('decline').hidden = false;
+  $('caller').textContent = active.from + ' 💗';
+  show('scIncoming'); petals(18); document.title = '💗 ' + active.from + ' is calling…';
+  playMain('ring'); clearInterval(ringLoop); let n = 0;
+  ringLoop = setInterval(() => { if (++n >= 3) clearInterval(ringLoop); playMain('ring'); }, 13000);
+  try { navigator.vibrate && navigator.vibrate([300, 150, 300, 600, 300, 150, 300]); } catch (e) {}
+  notify(`${active.from} needs you 💗`, 'Stop, drop & love. Hang up, wrap it up, and answer.');
+}
+const declineLines = ['Nice try 😌', 'Not an option', 'Declining is illegal', 'Answer it 💗'];
+$('decline').addEventListener('click', () => {
+  const b = $('decline'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  $('declineLbl').textContent = declineLines[Math.min(declines, 3)];
+  if (++declines > 3) b.hidden = true;
+});
+$('answer').addEventListener('click', () => {
+  audio(); clearInterval(ringLoop); fade(); playMain('begin'); document.title = 'Stop, Drop & Love';
+  $('dropLine').textContent = `Hang up. Wrap up. Put everything down. For the next ${active.len} minutes, it's only ${active.from}.`;
+  const r = rng(active.seed), order = missions.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  sess = { order, idx: -1, len: active.len * 60, start: Date.now(), end: Date.now() + active.len * 60000, done: 0, m: null, mStart: 0, timer: null };
+  show('scSession'); nextMission(); sess.timer = setInterval(sessTick, 1000); sessTick();
+});
+function nextMission() {
+  sess.idx++; sess.m = missions[sess.order[sess.idx % sess.order.length]]; sess.mStart = Date.now();
+  const m = sess.m, c = $('mcard');
+  c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
+  $('mwhat').textContent = m.x;
+  $('write').hidden = m.t !== 'write'; $('timed').hidden = m.t !== 'do';
+  $('wtext').value = ''; $('mbar').style.width = '0%';
+  updateMission();
+}
+function words() { return ($('wtext').value.trim().match(/\S+/g) || []).length; }
+function ready() { return sess.m.t === 'write' ? words() >= sess.m.w : (Date.now() - sess.mStart) / 1000 >= sess.m.s; }
+function updateMission() {
+  const m = sess.m, last = Date.now() >= sess.end;
+  $('mnum').textContent = last ? 'Final mission · finish it properly' : `Mission ${sess.idx + 1} · stay with it`;
+  if (m.t === 'write') {
+    const w = words(); $('wcount').textContent = `${w} / ${m.w} words`;
+    $('next').textContent = w >= m.w ? 'Sent it 💞' : `${m.w - w} more word${m.w - w === 1 ? '' : 's'}`;
+  } else {
+    const el = (Date.now() - sess.mStart) / 1000, left = m.s - el;
+    $('mbar').style.width = Math.min(100, el / m.s * 100) + '%';
+    $('mtime').textContent = left > 0 ? `Give it your all: ${fmt(left)} before you can tick it off` : 'You can tick it off now 💞';
+    $('next').textContent = left > 0 ? 'Still going…' : 'Done 💞';
+  }
+  $('next').disabled = !ready();
+}
+function sessTick() {
+  const left = (sess.end - Date.now()) / 1000;
+  $('stime').textContent = left > 0 ? fmt(left) : '0:00';
+  $('sstate').textContent = left > 0 ? 'of us time left' : 'last one!';
+  $('sprog').style.strokeDashoffset = 552.9 * (1 - Math.max(0, left) / sess.len);
+  const was = $('next').disabled; updateMission();
+  if (was && !$('next').disabled && sess.m.t === 'do') play('check', .7);
+}
+$('wtext').addEventListener('input', () => { const was = $('next').disabled; updateMission(); if (was && !$('next').disabled) play('check', .7); });
+$('copyW').addEventListener('click', () => {
+  const t = $('wtext').value.trim(); if (!t) return;
+  navigator.clipboard.writeText(t).then(() => $('copyW').textContent = 'Copied 💗 now send it', () => $('copyW').textContent = 'Select it and copy');
+  setTimeout(() => $('copyW').textContent = 'Copy to send', 3000);
+});
+$('next').addEventListener('click', () => {
+  if (!ready()) return;
+  sess.done++; play('spark', .8);
+  if (Date.now() >= sess.end) finish(); else nextMission();
+});
+let endArmed = 0;
+$('endEarly').addEventListener('click', () => {
+  if (Date.now() - endArmed < 3000) return finish();
+  endArmed = Date.now(); $('endEarly').textContent = 'Tap again to end. Are you sure? 🥺';
+  setTimeout(() => $('endEarly').textContent = 'End session early', 3000);
+});
+function finish() {
+  clearInterval(sess.timer);
+  const mins = Math.max(1, Math.round((Date.now() - sess.start) / 60000));
+  $('statMin').textContent = mins; $('statMis').textContent = sess.done;
+  $('doneMsg').textContent = `${mins} minute${mins > 1 ? 's' : ''} where nothing mattered except ${active.from}. Tell them it's done.`;
+  show('scDone'); petals(30); playMain('end');
+  const k = 'tally-' + new Date().toLocaleDateString(), t = +store.get(k, 0) + 1; store.set(k, t); $('tally').textContent = t;
+}
+$('back').addEventListener('click', () => { fade(); $('over').classList.remove('show'); sess = null; plan(); });
+
+// ===================== CONTROLS =====================
+$('tally').textContent = store.get('tally-' + new Date().toLocaleDateString(), 0);
+$('myName').value = store.get('name', '');
+$('myName').addEventListener('change', () => store.set('name', $('myName').value.trim()));
+$('create').addEventListener('click', () => {
+  audio(); askNotify(); wake();
+  const name = $('myName').value.trim();
+  if (!name) { $('myName').focus(); $('myName').placeholder = 'Add your name first 💗'; return; }
+  store.set('name', name);
+  const t = $('timing').value;
+  sent = parseCode(makeCode(name, t[0], t[1], $('len').value)); store.set('sent', sent.code);
+  $('codeOut').textContent = sent.code; $('codebox').hidden = false; play('check');
+  const msg = `I just set a Stop, Drop & Love on you 😌💗 When it rings, you drop everything for me. Open ${location.href.split('#')[0]} and enter my code: ${sent.code}`;
+  try {
+    navigator.clipboard.writeText(msg).then(() => $('copyNote').textContent = 'Invite copied 💌 Paste it to your partner. Only their phone will ring.',
+      () => $('copyNote').textContent = 'Send your partner this code and the link to this page. Only their phone will ring.');
+  } catch (e) { $('copyNote').textContent = 'Send your partner this code and the link to this page. Only their phone will ring.'; }
+  plan();
+});
+$('arm').addEventListener('click', () => {
+  audio(); askNotify(); wake();
+  const c = parseCode($('codeIn').value);
+  if (!c) { $('armNote').textContent = "That code doesn't look right. It should look like ALEX-S12-K7QX."; return; }
+  got = c; store.set('got', c.code); store.set('gotLast', Date.now());
+  $('armNote').textContent = `Armed 💗 ${c.setter} set this on you. Keep this open, and when it rings, you answer.`;
+  $('codeIn').value = ''; play('check'); plan();
+});
+$('mute').addEventListener('click', () => { soundOn = !soundOn; $('mute').textContent = soundOn ? '🔔 On' : '🔕 Off'; if (soundOn) audio(); else fade(); });
+
+// testing only: add #test to the address to get a test ring button
+if (location.hash === '#test') {
+  $('testRow').hidden = false;
+  $('now').addEventListener('click', () => { audio(); gotDue = Date.now(); ring(got || parseCode('LOVE-S11-TEST')); });
+}
+
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (!standalone) $('installTip').textContent = /iphone|ipad|ipod/i.test(navigator.userAgent)
+  ? 'Tip: tap Share, then "Add to Home Screen" to keep it as an app.' : 'Tip: use your browser menu, then "Add to Home Screen" or "Install app".';
+try { if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+plan();
+}
+</script>
+</body>
+</html>

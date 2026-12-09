@@ -1,0 +1,16 @@
+{
+  "name": "Stop, Drop & Love",
+  "short_name": "Drop & Love",
+  "description": "A love alarm: when it rings, drop everything and give your partner your whole heart.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1d1030",
+  "theme_color": "#1d1030",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
