@@ -663,31 +663,48 @@ export class Store extends DurableObject {
   async unlock(k) { this.locks && this.locks.delete(k); }
   async listAdd(k, v) { const a = (await this.ctx.storage.get(k)) || '[]', l = JSON.parse(a); if (!l.includes(v)) { l.push(v); await this.ctx.storage.put(k, JSON.stringify(l)); } }
   async listDel(k, v) { const a = (await this.ctx.storage.get(k)) || '[]'; await this.ctx.storage.put(k, JSON.stringify(JSON.parse(a).filter(x => x !== v))); }
+  // Everything runs in here, so each app request or cron tick costs one Durable Object request, not one per read/write.
+  local() {
+    if (this.envL) return this.envL;
+    const st = this.ctx.storage, mem = this.mem = this.mem || new Map(), saved = this.saved = this.saved || new Map();
+    const KV = {
+      get: async k => { if (k.startsWith('seen:') && mem.has(k)) return mem.get(k); const v = await st.get(k); return v === undefined ? null : v; },
+      put: async (k, v) => {   // "last seen" changes on every refresh: keep it in memory, write it down at most every 5 minutes
+        if (k.startsWith('seen:')) { mem.set(k, v); if (Date.now() - (saved.get(k) || 0) < 300000) return; saved.set(k, Date.now()); }
+        await st.put(k, v);
+      },
+      delete: async k => { mem.delete(k); await st.delete(k); },
+      lock: k => this.lock('L' + k), unlock: k => this.unlock('L' + k),
+      listAdd: (k, v) => this.listAdd(k, v), listDel: (k, v) => this.listDel(k, v), clearSub: (id, s, e) => this.clearSub(id, s, e),
+    };
+    return this.envL = { ...this.env, KV, ctx: this.ctx };
+  }
+  async fetch(req) {
+    const url = new URL(req.url), env = this.local();
+    if (url.pathname === '/spotify/cb') return radioCallback(env, url, async (id, fn) => {
+      await env.KV.lock(id);
+      try { const p = await getJ(env, 'pair:' + id); if (!p) return false; const r = fn(p); if (r) await putJ(env, 'pair:' + id, p); return r; }
+      finally { await env.KV.unlock(id); }
+    });
+    try { return await api(req, env, url); }
+    catch (e) { console.error('api', url.pathname, e && e.stack); return json({ error: 'server' }, 500); }
+  }
+  async runCron(t) { await cron(this.local(), t); }
   async clearSub(id, side, endpoint) {
     const v = await this.ctx.storage.get('pair:' + id); if (!v) return;
     const p = JSON.parse(v); if (p[side] && p[side].sub && p[side].sub.endpoint === endpoint) { p[side].sub = null; await this.ctx.storage.put('pair:' + id, JSON.stringify(p)); }
   }
 }
-function withStore(env) {
-  const db = env.STORE.get(env.STORE.idFromName('main'));
-  return { ...env, KV: { get: k => db.kget(k), put: (k, v) => db.kput(k, v), delete: k => db.kdel(k), lock: k => db.lock('L' + k), unlock: k => db.unlock('L' + k),
-    listAdd: (k, v) => db.listAdd(k, v), listDel: (k, v) => db.listDel(k, v), clearSub: (id, s, e) => db.clearSub(id, s, e) } };
-}
 
 // ---------- entry ----------
 export default {
   async fetch(req, env, ctx) {
-    env = withStore(env); env.ctx = ctx;
     const url = new URL(req.url);
-    if (url.pathname.startsWith('/api/')) {
-      try { return await api(req, env, url); }
-      catch (e) { console.error('api', url.pathname, e && e.stack); return json({ error: 'server' }, 500); }
+    // the API (and Spotify's sign-in return) is handled inside the store: one Durable Object request each
+    if (url.pathname.startsWith('/api/') || url.pathname === '/spotify/cb') {
+      try { return await env.STORE.get(env.STORE.idFromName('main')).fetch(req); }
+      catch (e) { console.error('store', url.pathname, e && e.stack); return json({ error: 'server' }, 500); }
     }
-    if (url.pathname === '/spotify/cb') return radioCallback(env, url, async (id, fn) => {   // Spotify sends you back here after signing in
-      await env.KV.lock(id);
-      try { const p = await getJ(env, 'pair:' + id); if (!p) return false; const r = fn(p); if (r) await putJ(env, 'pair:' + id, p); return r; }
-      finally { await env.KV.unlock(id); }
-    });
     const jm = url.pathname.match(/^\/join\/([a-z0-9]{8})$/);
     if (jm) {   // bake the invite into the install manifest, so the installed app opens on the join screen
       const html = new TextDecoder().decode(bin['/index.html'].body).replace('href="/manifest.webmanifest"', `href="/manifest.webmanifest?start=/join/${jm[1]}"`);
@@ -706,6 +723,6 @@ export default {
     }
     return serve(url.pathname);   // unknown paths like /join/xxxx get the app
   },
-  async scheduled(event, env, ctx) { const e = withStore(env); e.ctx = ctx; await cron(e, event.scheduledTime); }
+  async scheduled(event, env, ctx) { await env.STORE.get(env.STORE.idFromName('main')).runCron(event.scheduledTime); }
 };
 export { nextTime };
