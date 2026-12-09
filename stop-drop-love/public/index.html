@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Stop, Drop &amp; Love</title>
+<meta name="claude:search" content="A love alarm app for couples. Pair once with a one-time invite link, then set a random or regular ring on your partner or hit Drop now; their phone rings like an incoming call and starts a do-not-disturb session of heartfelt online missions. Liquid-glass cards over a real starfield. Like a couples game or attention timer.">
+<meta name="theme-color" content="#0b0614">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Drop &amp; Love">
+<link rel="manifest" id="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: tender, late-night, a little cheeky; never alarming
+IDEA: a love letter written on glass, floating in a real night sky
+PICTURE: canvas starfield with a rose nebula; liquid-glass cards catching light as you move
+COLOUR and TYPE: deep space #0b0614, rose #ff8fb8, candle gold #ffd9a8; Cormorant Garamond + Inter
+LAYOUT: one column of glass cards, nothing floats over words; alarm takes the screen in three steps
+*/
+:root {
+  --space: #0b0614; --rose: #ff8fb8; --rose-deep: #e85d94; --gold: #ffd9a8; --ink: #fff7fb; --muted: rgba(255,247,251,.68);
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --mx: 30%; --my: 0%;
+}
+* { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
+html { background: var(--space); color-scheme: dark; }
+body {
+  font: 16px/1.55 'Inter', -apple-system, 'SF Pro Text', system-ui, sans-serif; color: var(--ink);
+  min-height: 100vh; min-height: 100dvh; overflow-x: clip; -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] { display: none !important; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+
+/* ---------- Liquid glass ---------- */
+.glass {
+  position: relative; isolation: isolate; border-radius: 30px; padding: 22px 20px;
+  background:
+    radial-gradient(120% 80% at var(--mx) var(--my), rgba(255,255,255,.16), rgba(255,255,255,0) 55%),
+    linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,170,210,.035) 60%, rgba(255,255,255,.06));
+  backdrop-filter: blur(34px) saturate(190%) brightness(1.08);
+  -webkit-backdrop-filter: blur(34px) saturate(190%) brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(255,255,255,.08),
+    inset 0 0 24px rgba(255,160,205,.07), 0 24px 60px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.25);
+}
+.glass::after {   /* bright rim, strongest where light hits */
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none; z-index: -1;
+  background: linear-gradient(140deg, rgba(255,255,255,.7), rgba(255,255,255,.08) 35%, rgba(255,255,255,.02) 60%, rgba(255,170,210,.45));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.glass + .glass { margin-top: 14px; }
+
+/* ---------- Type ---------- */
+.serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+h1 { font: italic 600 clamp(34px, 9vw, 46px)/1.02 'Cormorant Garamond', Georgia, serif; letter-spacing: -.01em; }
+h1 em { color: var(--rose); font-style: italic; }
+h2 { font: 600 clamp(30px, 8vw, 40px)/1.05 'Cormorant Garamond', Georgia, serif; text-wrap: balance; }
+h3 { font: 600 24px/1.15 'Cormorant Garamond', Georgia, serif; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+p + p { margin-top: 8px; }
+
+/* ---------- Layout ---------- */
+.app { position: relative; z-index: 1; width: min(100%, 480px); margin: 0 auto; padding: calc(14px + var(--safe-t)) 16px calc(28px + var(--safe-b)); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.top .brand { font: italic 600 22px/1 'Cormorant Garamond', serif; }
+.top .brand em { color: var(--rose); }
+.center { text-align: center; }
+.stack > * + * { margin-top: 12px; }
+
+/* ---------- Controls ---------- */
+.btn {
+  appearance: none; border: 0; cursor: pointer; font: 600 16px 'Inter', sans-serif; color: #3b0d22; letter-spacing: -.005em;
+  min-height: 52px; padding: 0 26px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(180deg, #ffd3e3, #ff8fb8 55%, #f2709f);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -2px 6px rgba(160,30,80,.25), 0 10px 30px rgba(255,120,170,.4);
+  transition: transform .35s cubic-bezier(.3,1.6,.5,1), box-shadow .3s, opacity .2s;
+}
+.btn:active { transform: scale(.95); }
+.btn.wide { width: 100%; }
+.btn.ghost {
+  color: var(--ink); background: rgba(255,255,255,.08); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.14);
+}
+.btn.small { min-height: 40px; padding: 0 16px; font-size: 14px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.drop {
+  width: 100%; min-height: 72px; font-size: 20px; border-radius: 26px;
+  background: radial-gradient(120% 140% at 50% 0%, #ffe3ec, #ff8fb8 45%, #d94c86);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), inset 0 -3px 10px rgba(120,10,60,.35), 0 14px 44px rgba(255,100,160,.5);
+  animation: glowpulse 3s ease-in-out infinite;
+}
+@keyframes glowpulse { 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.8), inset 0 -3px 10px rgba(120,10,60,.35), 0 14px 60px rgba(255,100,160,.75); } }
+.link { background: none; border: 0; color: var(--muted); font: 500 14px 'Inter', sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 44px; padding: 0 6px; }
+.field, select {
+  width: 100%; min-height: 50px; padding: 0 16px; border-radius: 16px; font: 500 16px 'Inter', sans-serif; color: var(--ink);
+  background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.16); box-shadow: inset 0 1px 3px rgba(0,0,0,.3);
+}
+.field::placeholder { color: rgba(255,247,251,.4); }
+select { appearance: none; -webkit-appearance: none; padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23fff' stroke-width='1.6' fill='none' opacity='.7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center; }
+select option { color: #111; }
+label.lbl { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px 4px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; }
+button:focus-visible, select:focus-visible, .field:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- Hero: the two of you ---------- */
+.couple { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.av { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font: 600 22px 'Cormorant Garamond', serif;
+  background: linear-gradient(160deg, rgba(255,255,255,.25), rgba(255,255,255,.05)); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.2); }
+.couple .heart { font-size: 22px; animation: hb 1.4s ease-in-out infinite; }
+@keyframes hb { 0%,40%,100% { transform: scale(1); } 15% { transform: scale(1.22); } 28% { transform: scale(1.06); } }
+.names { margin-top: 10px; font: italic 600 26px/1.1 'Cormorant Garamond', serif; }
+.ringwrap { position: relative; width: min(64vw, 230px); aspect-ratio: 1; margin: 18px auto 4px; }
+.ringwrap svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.track { stroke: rgba(255,255,255,.09); }
+.prog { stroke: url(#rg); stroke-linecap: round; transition: stroke-dashoffset 1s linear; filter: drop-shadow(0 0 8px rgba(255,143,184,.7)); }
+.ringin { position: absolute; inset: 12%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.big { font: 200 clamp(40px, 12vw, 52px)/1 'Inter', sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ringin .muted { font-size: 13px; margin-top: 6px; line-height: 1.35; }
+
+.status { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 18px; background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.1); font-size: 14px; text-align: left; }
+.status b { color: var(--gold); font-weight: 600; }
+.status .grow { flex: 1; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 13px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 10px var(--rose); animation: blink 1.6s infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+.invite { font: 500 15px 'Inter', sans-serif; padding: 12px 14px; border-radius: 14px; background: rgba(0,0,0,.25); border: 1px dashed rgba(255,217,168,.5); color: var(--gold); overflow-wrap: anywhere; user-select: all; }
+.steps { counter-reset: s; text-align: left; display: grid; gap: 10px; margin-top: 14px; }
+.steps li { list-style: none; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; background: rgba(0,0,0,.18); }
+.steps li::before { counter-increment: s; content: counter(s); flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 14px; color: #3b0d22; background: linear-gradient(180deg, #ffd3e3, #ff8fb8); }
+.steps svg { vertical-align: -4px; }
+
+.toast { position: fixed; left: 50%; top: calc(10px + var(--safe-t)); transform: translateX(-50%); z-index: 50; width: min(92vw, 440px); padding: 14px 18px; border-radius: 22px; text-align: center; font-size: 15px;
+  background: rgba(40,20,55,.55); animation: down .55s cubic-bezier(.3,1.4,.5,1); }
+@keyframes down { from { opacity: 0; transform: translate(-50%, -24px) scale(.96); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------- Takeover ---------- */
+#over { position: fixed; inset: 0; z-index: 20; display: none; overflow: hidden auto; background: rgba(9,5,18,.74);
+  backdrop-filter: blur(40px) saturate(160%); -webkit-backdrop-filter: blur(40px) saturate(160%);
+  padding: calc(18px + var(--safe-t)) 16px calc(18px + var(--safe-b)); }
+#over.show { display: block; }
+#over::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 45% at 50% 38%, rgba(255,110,170,.38), transparent 70%); animation: breathe 4s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .55; } }
+.screen { position: relative; z-index: 2; width: min(100%, 460px); min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 14px; text-align: center; animation: rise .6s cubic-bezier(.3,1.3,.5,1); }
+.screen > .glass + .glass { margin-top: 0; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+.petal { position: fixed; top: -30px; z-index: 1; pointer-events: none; animation: drift linear forwards; filter: blur(.3px); opacity: .85; }
+@keyframes drift { to { transform: translate(var(--dx), 110vh) rotate(540deg); } }
+
+/* incoming call */
+.avatar { position: relative; width: 120px; height: 120px; margin: 40px auto 34px; }
+.avatar .face { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font: 600 54px 'Cormorant Garamond', serif; color: #3b0d22;
+  background: radial-gradient(circle at 35% 30%, #fff0f5, #ff9cc0 55%, #e2558f); box-shadow: 0 0 60px rgba(255,120,170,.65), inset 0 2px 0 rgba(255,255,255,.7); animation: hb 1.4s ease-in-out infinite; }
+.ripple { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(255,200,222,.6); animation: ripple 3.6s ease-out infinite; }
+.ripple:nth-child(2) { animation-delay: 1.2s; } .ripple:nth-child(3) { animation-delay: 2.4s; }
+@keyframes ripple { from { transform: scale(1); opacity: .8; } to { transform: scale(1.55); opacity: 0; } }
+.callname { font: 600 clamp(38px, 11vw, 50px)/1 'Cormorant Garamond', serif; }
+.motto { font: italic 600 26px/1.1 'Cormorant Garamond', serif; margin-top: 14px; }
+.motto em { color: var(--gold); }
+.callbtns { display: flex; justify-content: space-around; margin-top: 4px; }
+.cb { display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; color: var(--ink); font: 500 14px 'Inter', sans-serif; cursor: pointer; min-width: 110px; }
+.cb .o { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+.cb:active .o { transform: scale(.9); }
+.cb.no .o { background: rgba(255,255,255,.12); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,255,255,.18); }
+.cb.yes .o { background: radial-gradient(circle at 40% 30%, #fff0f5, #ff8fb8 60%, #e2558f); box-shadow: 0 0 34px rgba(255,120,170,.8), inset 0 2px 0 rgba(255,255,255,.7); animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(-6px); } }
+.shake { animation: shake .45s; }
+@keyframes shake { 20%,60% { transform: translateX(-9px); } 40%,80% { transform: translateX(9px); } }
+
+/* session */
+.mwhat { font: 600 clamp(24px, 6.5vw, 30px)/1.2 'Cormorant Garamond', serif; margin: 6px 0 14px; text-wrap: balance; }
+.bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--gold), var(--rose)); box-shadow: 0 0 12px rgba(255,143,184,.6); transition: width 1s linear; }
+textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize: vertical; }
+.wc { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.mission.swap { animation: rise .5s ease; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.stats div { padding: 14px 8px; border-radius: 18px; background: rgba(0,0,0,.18); font-size: 13px; color: var(--muted); }
+.stats b { display: block; font: 200 40px/1.1 'Inter', sans-serif; color: var(--gold); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">Stop, Drop <em>&amp;</em> Love</div>
+    <button class="btn ghost small" id="mute" aria-label="Sound on or off">🔔 Sound</button>
+  </header>
+
+  <!-- INSTALL (iPhone, not yet on Home Screen) -->
+  <section id="vInstall" hidden>
+    <div class="glass center">
+      <h2>Add it to your Home Screen</h2>
+      <p class="muted" style="margin-top:8px">So it can ring you like a real app, even when it's closed.</p>
+      <ol class="steps">
+        <li><span>Tap <b>Share</b> <svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="#ffd9a8" stroke-width="1.8"><path d="M9 13V1M4.5 5.5L9 1l4.5 4.5M3 9H1.5v9.5h15V9H15"/></svg> at the bottom of Safari</span></li>
+        <li><span>Scroll down, tap <b>Add to Home Screen</b> <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#ffd9a8" stroke-width="1.8"><rect x="1" y="1" width="16" height="16" rx="4"/><path d="M9 5v8M5 9h8"/></svg></span></li>
+        <li><span>Open <b>Drop &amp; Love</b> from your Home Screen</span></li>
+      </ol>
+      <button class="link" id="skipInstall" style="margin-top:10px">Continue in the browser instead</button>
+    </div>
+  </section>
+
+  <!-- START (no partner yet) -->
+  <section id="vStart" hidden>
+    <div class="glass center">
+      <h1>When it rings,<br>you're <em>all mine.</em></h1>
+      <p class="muted" style="margin-top:12px">Pair up with your partner once. Then either of you can ring the other, and they drop everything.</p>
+    </div>
+    <div class="glass stack" id="startForm">
+      <div><label class="lbl" for="nameA">Your first name</label><input class="field" id="nameA" maxlength="20" autocomplete="given-name" placeholder="e.g. Alex"></div>
+      <button class="btn wide" id="startBtn">Invite my partner 💌</button>
+    </div>
+    <div class="glass stack center" id="waiting" hidden>
+      <span class="chip"><i class="dot"></i>Waiting for your partner to join</span>
+      <p class="muted small">Send them this link. It only works once.</p>
+      <div class="invite" id="inviteLink"></div>
+      <button class="btn wide" id="shareBtn">Send the link 💌</button>
+    </div>
+  </section>
+
+  <!-- JOIN (opened an invite link) -->
+  <section id="vJoin" hidden>
+    <div class="glass center">
+      <div class="couple"><div class="av" id="joinAv">A</div><span class="heart">💗</span><div class="av">?</div></div>
+      <h2 style="margin-top:14px" id="joinTitle">You've been invited</h2>
+      <p class="muted" style="margin-top:8px">Join to become their Stop, Drop &amp; Love partner. When either of you rings, the other drops everything.</p>
+    </div>
+    <div class="glass stack">
+      <div><label class="lbl" for="nameB">Your first name</label><input class="field" id="nameB" maxlength="20" autocomplete="given-name" placeholder="e.g. Sam"></div>
+      <button class="btn wide" id="joinBtn">Join 💞</button>
+      <p class="muted small center" id="joinErr"></p>
+    </div>
+  </section>
+
+  <!-- HOME (paired) -->
+  <section id="vHome" hidden>
+    <div class="glass center">
+      <div class="couple"><div class="av" id="avMe">Y</div><span class="heart">💗</span><div class="av" id="avThem">P</div></div>
+      <div class="names" id="names">You &amp; them</div>
+      <div class="ringwrap">
+        <svg viewBox="0 0 200 200"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ff8fb8"/></linearGradient></defs>
+          <circle class="track" cx="100" cy="100" r="90" fill="none" stroke-width="6"/>
+          <circle class="prog" id="prog" cx="100" cy="100" r="90" fill="none" stroke-width="6" stroke-dasharray="565.5" stroke-dashoffset="565.5"/></svg>
+        <div class="ringin"><div class="big" id="bigTime">—</div><div class="muted" id="bigState">No ring set on you yet</div></div>
+      </div>
+    </div>
+
+    <div class="glass stack" style="margin-top:14px">
+      <h3 id="ringTitle">Ring them</h3>
+      <div class="status" id="ruleStatus" hidden><span>⏰</span><span class="grow" id="ruleText"></span><button class="link" id="ruleOff" style="min-height:0;padding:0">Turn off</button></div>
+      <div class="grid2">
+        <div><label class="lbl" for="timing">When</label><select id="timing"></select></div>
+        <div><label class="lbl" for="len">Session</label><select id="len"></select></div>
+      </div>
+      <button class="btn wide ghost" id="setBtn">Set it 😏</button>
+    </div>
+
+    <div style="margin-top:14px"><button class="btn drop" id="dropBtn">Drop now 💥</button></div>
+    <p class="center" style="margin-top:4px"><button class="link" id="previewBtn">Preview the ring on my phone</button></p>
+
+    <div class="glass stack" id="notifyCard" style="margin-top:8px">
+      <div class="status" style="background:none;border:0;padding:0"><span>🔔</span><span class="grow" id="notifyText">Turn on notifications so it rings you even when the app is closed.</span></div>
+      <button class="btn wide ghost" id="notifyBtn">Turn on notifications</button>
+    </div>
+
+    <p class="center muted small" style="margin-top:18px">Sessions completed today: <b style="color:var(--gold)" id="tally">0</b></p>
+    <p class="center"><button class="link" id="leaveBtn">Unpair</button></p>
+  </section>
+</div>
+
+<div id="over" role="dialog" aria-modal="true" aria-live="assertive">
+  <section class="screen" id="scIncoming" hidden>
+    <div class="glass">
+      <div class="muted small">Stop, Drop &amp; Love</div>
+      <div class="avatar"><div class="ripple"></div><div class="ripple"></div><div class="ripple"></div><div class="face" id="callAv">A</div></div>
+      <div class="callname" id="caller">Alex</div>
+      <div class="muted" style="margin-top:6px">is requesting your undivided attention</div>
+      <div class="motto">Stop. Drop. <em>&amp; Love.</em></div>
+    </div>
+    <div class="callbtns">
+      <button class="cb no" id="decline"><span class="o">✕</span><span id="declineLbl">Decline</span></button>
+      <button class="cb yes" id="answer"><span class="o">💗</span><span>Answer</span></button>
+    </div>
+  </section>
+
+  <section class="screen" id="scSession" hidden>
+    <div class="glass">
+      <span class="chip"><i class="dot"></i>Do not disturb</span>
+      <p class="muted small" id="dropLine" style="margin-top:10px"></p>
+      <div class="ringwrap" style="width:min(48vw,170px);margin-top:12px">
+        <svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="90" fill="none" stroke-width="7"/>
+          <circle class="prog" id="sprog" cx="100" cy="100" r="90" fill="none" stroke-width="7" stroke-dasharray="565.5" stroke-dashoffset="0"/></svg>
+        <div class="ringin"><div class="big" id="stime" style="font-size:36px">15:00</div><div class="muted" id="sstate">left together</div></div>
+      </div>
+    </div>
+    <div class="glass mission" id="mcard">
+      <div class="muted small" id="mnum">Mission 1</div>
+      <div class="mwhat" id="mwhat"></div>
+      <div id="write" hidden>
+        <textarea class="field" id="wtext" placeholder="Write it here first…"></textarea>
+        <div class="wc"><span id="wcount">0 words</span><button class="link" id="copyW" style="min-height:0;padding:0">Copy to send</button></div>
+      </div>
+      <div id="timed"><div class="bar"><i id="mbar"></i></div><p class="muted small" id="mtime" style="margin-top:8px"></p></div>
+      <button class="btn wide" id="next" style="margin-top:16px" disabled>Done 💞</button>
+    </div>
+    <button class="link" id="endEarly">End session early</button>
+  </section>
+
+  <section class="screen" id="scDone" hidden>
+    <div class="glass">
+      <div style="font-size:64px;animation:hb 1.4s ease-in-out infinite">💞</div>
+      <h2 style="margin-top:6px">Session complete</h2>
+      <p class="muted" id="doneMsg" style="margin-top:8px"></p>
+      <div class="stats"><div><b id="statMin">0</b>minutes, all theirs</div><div><b id="statMis">0</b>missions of love</div></div>
+    </div>
+    <button class="btn wide" id="back">Back home</button>
+  </section>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { const v = localStorage.getItem('sdl-' + k); return v == null ? d : v; } catch (e) { return d; } },
+                set(k, v) { try { v == null ? localStorage.removeItem('sdl-' + k) : localStorage.setItem('sdl-' + k, v); } catch (e) {} } };
+
+// ======================= STARFIELD =======================
+{
+  const c = $('sky'), g = c.getContext('2d'); let W, H, D, stars = [], shooting = null, nextShoot = performance.now() + 4000;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tints = ['255,255,255', '255,244,232', '220,230,255', '255,226,238', '255,236,210'];
+  function resize() {
+    D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    c.width = W * D; c.height = H * D; g.setTransform(D, 0, 0, D, 0, 0);
+    const n = Math.round(W * H / 1700); stars = [];
+    for (let i = 0; i < n; i++) {
+      // more stars along a soft diagonal "milky way" band
+      let x = Math.random() * W, y = Math.random() * H;
+      if (Math.random() < .45) { const t = Math.random(); x = t * W + (Math.random() - .5) * W * .25; y = H * .15 + t * H * .55 + (Math.random() - .5) * H * .18; }
+      const big = Math.random() < .03;
+      stars.push({ x, y, r: big ? 1.2 + Math.random() * 1 : .25 + Math.random() ** 2 * 1.1, a: .25 + Math.random() * .75, tw: Math.random() * 6.28, sp: .4 + Math.random() * 1.8, c: tints[Math.floor(Math.random() * tints.length)], big });
+    }
+  }
+  function sky() {
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#05030b'); bg.addColorStop(.55, '#0d0719'); bg.addColorStop(1, '#1b0b25');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const neb = (x, y, r, col) => { const n = g.createRadialGradient(x, y, 0, x, y, r); n.addColorStop(0, col); n.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = n; g.fillRect(0, 0, W, H); };
+    neb(W * .2, H * .3, Math.max(W, H) * .55, 'rgba(130,60,190,.24)');
+    neb(W * .85, H * .62, Math.max(W, H) * .5, 'rgba(255,90,150,.2)');
+    neb(W * .5, H * .45, Math.max(W, H) * .35, 'rgba(255,190,220,.05)');
+    neb(W * .5, H * 1.05, Math.max(W, H) * .5, 'rgba(255,120,170,.18)');
+  }
+  function frame(t) {
+    sky();
+    for (const s of stars) {
+      const a = still ? s.a : s.a * (.55 + .45 * Math.sin(t / 1000 * s.sp + s.tw));
+      g.fillStyle = `rgba(${s.c},${a})`; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.283); g.fill();
+      if (s.big) {
+        const gl = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 7); gl.addColorStop(0, `rgba(${s.c},${a * .35})`); gl.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gl; g.fillRect(s.x - s.r * 7, s.y - s.r * 7, s.r * 14, s.r * 14);
+        g.strokeStyle = `rgba(${s.c},${a * .35})`; g.lineWidth = .6; g.beginPath();
+        g.moveTo(s.x - s.r * 5, s.y); g.lineTo(s.x + s.r * 5, s.y); g.moveTo(s.x, s.y - s.r * 5); g.lineTo(s.x, s.y + s.r * 5); g.stroke();
+      }
+    }
+    if (!still) {
+      if (!shooting && t > nextShoot) shooting = { x: Math.random() * W * .7 + W * .2, y: Math.random() * H * .35, vx: -(5 + Math.random() * 4), vy: 2 + Math.random() * 2, life: 0 };
+      if (shooting) {
+        const s = shooting; s.x += s.vx; s.y += s.vy; s.life++;
+        const tr = g.createLinearGradient(s.x, s.y, s.x - s.vx * 14, s.y - s.vy * 14);
+        tr.addColorStop(0, `rgba(255,240,248,${Math.max(0, 1 - s.life / 60)})`); tr.addColorStop(1, 'rgba(255,240,248,0)');
+        g.strokeStyle = tr; g.lineWidth = 1.4; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * 14, s.y - s.vy * 14); g.stroke();
+        if (s.life > 60) { shooting = null; nextShoot = t + 7000 + Math.random() * 9000; }
+      }
+      requestAnimationFrame(frame);
+    }
+  }
+  addEventListener('resize', () => { resize(); if (still) frame(0); });
+  resize(); requestAnimationFrame(frame);
+}
+// light follows your finger / tilt across the glass
+{
+  const set = (x, y) => { document.documentElement.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); document.documentElement.style.setProperty('--my', (y * 100).toFixed(1) + '%'); };
+  addEventListener('pointermove', e => set(e.clientX / innerWidth, e.clientY / innerHeight), { passive: true });
+  addEventListener('deviceorientation', e => { if (e.gamma != null) set(.5 + e.gamma / 90, Math.max(0, (e.beta - 20) / 90)); }, { passive: true });
+}
+
+// ======================= SHARED SCHEDULE MATHS =======================
+const RANGES = [[5, 15], [15, 45], [30, 90], [60, 180], [120, 360]];
+const RANGE_LBL = ['5–15 min', '15–45 min', '30–90 min', '1–3 hours', '2–6 hours'];
+const EVERY = [30, 60, 120, 180, 240];
+const EVERY_LBL = ['30 min', 'hour', '2 hours', '3 hours', '4 hours'];
+const LENS = [10, 15, 20, 30], DAY = 86400000;
+function hash(str) { let h = 1779033703; for (const c of str) { h = Math.imul(h ^ c.charCodeAt(0), 3432918353); h = h << 13 | h >>> 19; } return h >>> 0; }
+function rng(seed) { let a = hash(seed); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function nextTime(rule, after) {
+  if (rule.mode === 'E') { const step = EVERY[rule.opt] * 60000; return rule.setAt + (Math.floor(Math.max(0, after - rule.setAt) / step) + 1) * step; }
+  const [a, b] = RANGES[rule.opt];
+  for (let k = Math.max(0, Math.floor((after - rule.setAt) / DAY)); ; k++) {
+    const start = rule.setAt + k * DAY, r = rng(rule.seed + '|' + k);
+    for (let t = start + (a + r() * (b - a)) * 60000; t < start + DAY; t += (a + r() * (b - a)) * 60000) {
+      const rt = Math.round(t / 1000) * 1000; if (rt > after) return rt;
+    }
+  }
+}
+const ruleLabel = r => r.mode === 'S' ? `randomly, every ${RANGE_LBL[r.opt]}` : `every ${EVERY_LBL[r.opt]}`;
+const fmt = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+$('timing').innerHTML = RANGE_LBL.map((l, i) => `<option value="S${i}"${i === 1 ? ' selected' : ''}>Randomly, ${l}</option>`).join('')
+  + EVERY_LBL.map((l, i) => `<option value="E${i}">Every ${l}</option>`).join('');
+$('len').innerHTML = LENS.map((l, i) => `<option value="${i}"${i === 1 ? ' selected' : ''}>${l} min</option>`).join('');
+
+// ======================= MISSIONS =======================
+const missions = [
+  { t: 'do', s: 120, x: "Record a voice note of at least one minute telling them exactly why you love them. No script. Send it." },
+  { t: 'write', w: 40, x: "Write them a love letter. At least 40 words, then copy it and send it." },
+  { t: 'do', s: 120, x: "Three voice notes saying \"I love you\": your silliest voice, your most serious voice, then your most dramatic movie voice." },
+  { t: 'do', s: 120, x: "Change their contact name to something new and cute. Screenshot it, then send a voice note explaining why you picked it." },
+  { t: 'do', s: 300, x: "Video call. Nothing in your other hand, no other screens. Five minutes, and you're not allowed to talk about your day." },
+  { t: 'write', w: 30, x: "Describe your perfect day together, from waking up to falling asleep. At least 30 words." },
+  { t: 'do', s: 180, x: "Go through your camera roll and send your 3 favourite photos of them, or of you two. Explain each one." },
+  { t: 'do', s: 240, x: "Make them a 5-song playlist right now. Every song has to mean something. Send it with one line about each song." },
+  { t: 'write', w: 30, x: "List 10 tiny things they do that you love. The smaller and more specific, the better." },
+  { t: 'do', s: 120, x: "Voice note: hype them up like a sports commentator for a full minute. Full energy, no breaks." },
+  { t: 'do', s: 240, x: "Plan your next date in detail: where, when, what you'll wear, what you'll eat. Send them the plan." },
+  { t: 'write', w: 25, x: "Write them a poem. At least four lines. Bad poems count double." },
+  { t: 'do', s: 180, x: "Find the oldest message between you two. Screenshot it and send a voice note about what you remember from back then." },
+  { t: 'write', w: 25, x: "Tell them something sweet you've never told them before. Write it out first, then send it." },
+  { t: 'do', s: 300, x: "Video call. For five minutes they talk and you only listen. No interrupting, no phone in your other hand." },
+  { t: 'write', w: 25, x: "Write 3 promises you'll keep to them, and mean every one." },
+  { t: 'do', s: 180, x: "Record a 30-second video saying goodnight (or good morning) to them like it's the last scene of a film." },
+  { t: 'do', s: 180, x: "Take a selfie making the face you make when you think about them. No retakes. Then voice note what you were thinking." }
+];
+
+// ======================= SOUND (pre-rendered, glitch-free) =======================
+let soundOn = store.get('sound', '1') === '1', actx = null, bufs = {}, current = null;
+const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+function synth(a) {
+  const comp = a.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; comp.attack.value = .02; comp.release.value = .4;
+  const master = a.createGain(); master.gain.value = 1.5; master.connect(comp); comp.connect(a.destination);
+  const verb = a.createConvolver(), len = Math.floor(a.sampleRate * 3.2), ir = a.createBuffer(2, len, a.sampleRate), nr = rng('room');
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (nr() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+  verb.buffer = ir;
+  const tone = a.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 4200;
+  const wet = a.createGain(); wet.gain.value = .55; verb.connect(tone); tone.connect(wet); wet.connect(master);
+  const echo = a.createDelay(1); echo.delayTime.value = .38;
+  const fb = a.createGain(); fb.gain.value = .32;
+  const eTone = a.createBiquadFilter(); eTone.type = 'lowpass'; eTone.frequency.value = 2500;
+  const eOut = a.createGain(); eOut.gain.value = .35;
+  echo.connect(eTone); eTone.connect(fb); fb.connect(echo); eTone.connect(eOut); eOut.connect(master); eOut.connect(verb);
+  const out = (node, dry, rv, ec) => {
+    const g = a.createGain(); g.gain.value = dry; node.connect(g); g.connect(master);
+    if (rv) { const r = a.createGain(); r.gain.value = rv; node.connect(r); r.connect(verb); }
+    if (ec) { const e = a.createGain(); e.gain.value = ec; node.connect(e); e.connect(echo); }
+  };
+  return {
+    pad(notes, at, dur, vol) {
+      const f = a.createBiquadFilter(), g = a.createGain(); f.type = 'lowpass'; f.Q.value = .5;
+      f.frequency.setValueAtTime(400, at); f.frequency.linearRampToValueAtTime(1400, at + dur * .5); f.frequency.linearRampToValueAtTime(600, at + dur);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + Math.min(1.8, dur / 3));
+      g.gain.setValueAtTime(vol, at + dur * .7); g.gain.linearRampToValueAtTime(0, at + dur);
+      f.connect(g); out(g, .8, .8);
+      notes.forEach(n => [-6, 6].forEach(c => { const o = a.createOscillator(), og = a.createGain(); o.type = 'sawtooth';
+        o.frequency.value = hz(n); o.detune.value = c; og.gain.value = .12 / notes.length; o.connect(og); og.connect(f); o.start(at); o.stop(at + dur + .1); }));
+    },
+    pluck(n, at, vol) {
+      const g = a.createGain(), f = hz(n);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .008);
+      g.gain.exponentialRampToValueAtTime(vol * .25, at + .4); g.gain.exponentialRampToValueAtTime(.0001, at + 3.2);
+      out(g, .7, .9, .6);
+      [[1, 1], [2, .28], [3.01, .08], [4.2, .04]].forEach(([m, v]) => { const o = a.createOscillator(), og = a.createGain(); o.type = 'sine'; o.frequency.value = f * m; og.gain.value = v;
+        if (m > 1) { og.gain.setValueAtTime(v, at); og.gain.exponentialRampToValueAtTime(.0001, at + 1.2 / m); } o.connect(og); og.connect(g); o.start(at); o.stop(at + 3.3); });
+    },
+    thump(at, vol) {
+      const o = a.createOscillator(), g = a.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(90, at); o.frequency.exponentialRampToValueAtTime(42, at + .18);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + .35);
+      o.connect(g); out(g, 1, .15); o.start(at); o.stop(at + .4);
+    },
+    shimmer(at, count, r) {
+      const scale = [84, 86, 88, 91, 93, 96, 98];
+      for (let i = 0; i < count; i++) { const t = at + r() * 3, o = a.createOscillator(), g = a.createGain();
+        o.type = 'sine'; o.frequency.value = hz(scale[Math.floor(r() * scale.length)]);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.025, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 2);
+        o.connect(g); out(g, .3, 1.2); o.start(t); o.stop(t + 2.1); }
+    }
+  };
+}
+const cues = {
+  ring: [12, (S, t) => { const r = rng('ring');
+    S.thump(t, .35); S.thump(t + .28, .22); S.thump(t + 1.1, .3); S.thump(t + 1.38, .18);
+    S.pad([53, 57, 60, 64, 67], t + .2, 9, .5); [72, 76, 79, 84, 83, 79, 76, 81].forEach((n, i) => S.pluck(n, t + 1.6 + i * .42, .24));
+    S.pad([50, 53, 57, 60, 64], t + 5.2, 5.5, .32); [74, 77, 81, 76, 72].forEach((n, i) => S.pluck(n, t + 5.4 + i * .55, .17));
+    S.shimmer(t + 2, 10, r); S.shimmer(t + 6, 6, r); }],
+  check: [3.5, (S, t) => { S.pluck(84, t, .2); S.pluck(91, t + .07, .1); }],
+  begin: [7, (S, t) => { S.pad([48, 55, 60, 64, 67, 71], t, 6, .45); [67, 72, 76, 79, 84].forEach((n, i) => S.pluck(n, t + .3 + i * .22, .2)); S.shimmer(t + 1.2, 6, rng('begin')); }],
+  spark: [4, (S, t) => { [79, 84, 88, 91].forEach((n, i) => S.pluck(n, t + i * .09, .18)); S.shimmer(t + .2, 4, rng('spark')); }],
+  end: [8, (S, t) => { S.pad([53, 57, 60, 64], t, 3.2, .4); S.pad([48, 52, 55, 60, 64], t + 2.8, 4.5, .42);
+    [76, 74, 72, 79, 84].forEach((n, i) => S.pluck(n, t + .2 + i * .5, .2)); S.shimmer(t + 2.8, 8, rng('end')); }]
+};
+const renderClip = (secs, draw) => new Promise(res => { const c = new OAC(2, Math.ceil(44100 * secs), 44100); draw(synth(c), .05);
+  c.oncomplete = e => res(e.renderedBuffer); const p = c.startRendering(); if (p && p.then) p.then(res); });
+(async () => { if (!OAC) return; for (const [n, [s, d]] of Object.entries(cues)) { try { bufs[n] = await renderClip(s, d); } catch (e) {} } })();
+function audio() {
+  if (!actx) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    const s = actx.createBufferSource(); s.buffer = actx.createBuffer(1, 1, 22050); s.connect(actx.destination); s.start(0); } catch (e) { actx = null; } }
+  if (actx && actx.state !== 'running') actx.resume().catch(() => {});
+  return actx;
+}
+function play(name, vol = 1) {
+  if (!soundOn || !audio() || !bufs[name]) return null;
+  const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = bufs[name]; g.gain.value = vol; s.connect(g); g.connect(actx.destination); s.start();
+  return { s, g };
+}
+function playMain(n) { fade(); current = play(n); }
+function fade() { if (!current || !actx) return; const { s, g } = current, t = actx.currentTime;
+  g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .8); try { s.stop(t + .9); } catch (e) {} current = null; }
+document.addEventListener('pointerdown', audio, { once: true });
+const muteLbl = () => $('mute').textContent = soundOn ? '🔔 Sound' : '🔕 Muted';
+muteLbl();
+$('mute').addEventListener('click', () => { soundOn = !soundOn; store.set('sound', soundOn ? '1' : '0'); muteLbl(); if (soundOn) audio(); else fade(); });
+
+// ======================= SERVER =======================
+let token = store.get('token', null), state = null;
+async function api(path, body) {
+  try {
+    const r = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-token': token || '' }, body: body ? JSON.stringify(body) : undefined });
+    const d = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, ...d };
+  } catch (e) { return { ok: false, status: 0, error: 'offline' }; }
+}
+let toastT;
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast glass'; t.textContent = msg; document.body.appendChild(t);
+  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 6000);
+}
+
+// ======================= VIEWS =======================
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const joinCode = (location.pathname.match(/^\/join\/([a-z0-9]{8})$/) || [])[1];
+function view(id) { ['vInstall', 'vStart', 'vJoin', 'vHome'].forEach(v => $(v).hidden = v !== id); scrollTo(0, 0); }
+const initial = n => (n || '?').trim()[0].toUpperCase();
+
+async function route() {
+  if (joinCode) document.getElementById('manifest').href = '/manifest.webmanifest?start=/join/' + joinCode;
+  if (ios && !standalone && store.get('skipInstall', '0') !== '1') return view('vInstall');
+  if (token) {
+    const s = await api('/state');
+    if (s.status === 401) { token = null; store.set('token', null); }
+    else if (s.ok) { if (joinCode) history.replaceState(null, '', '/'); return render(s); }
+    else if (state) return;   // offline: keep what we have
+  }
+  if (joinCode) {
+    view('vJoin');
+    const inv = await api('/invite/' + joinCode);
+    if (inv.ok) { $('joinTitle').textContent = `${inv.from} invited you 💞`; $('joinAv').textContent = initial(inv.from); }
+    else { $('joinTitle').textContent = 'This invite was already used'; $('joinBtn').disabled = true; $('joinErr').textContent = 'Ask your partner for a fresh link.'; }
+    return;
+  }
+  view('vStart');
+}
+$('skipInstall').addEventListener('click', () => { store.set('skipInstall', '1'); route(); });
+
+// start: invite partner
+$('startBtn').addEventListener('click', async () => {
+  const name = $('nameA').value.trim(); if (!name) return $('nameA').focus();
+  $('startBtn').disabled = true;
+  const r = await api('/start', { name }); $('startBtn').disabled = false;
+  if (!r.ok) return toast("Couldn't reach the server. Try again in a moment.");
+  token = r.token; store.set('token', token); play('check'); route();
+});
+function showInvite(code) {
+  $('startForm').hidden = true; $('waiting').hidden = false; view('vStart');
+  const link = location.origin + '/join/' + code; $('inviteLink').textContent = link;
+  $('shareBtn').onclick = async () => {
+    const text = 'Be my Stop, Drop & Love partner 💗 When it rings, you drop everything for me.';
+    try { if (navigator.share) return await navigator.share({ title: 'Stop, Drop & Love', text, url: link }); } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text + ' ' + link); toast('Link copied 💌 Paste it to your partner.'); } catch (e) { toast('Copy the link above and send it to your partner.'); }
+  };
+}
+// join
+$('joinBtn').addEventListener('click', async () => {
+  const name = $('nameB').value.trim(); if (!name) return $('nameB').focus();
+  $('joinBtn').disabled = true;
+  const r = await api('/join', { invite: joinCode, name });
+  if (!r.ok) { $('joinErr').textContent = r.status === 404 ? 'This invite was already used. Ask for a fresh link.' : "Couldn't reach the server. Try again."; $('joinBtn').disabled = false; return; }
+  token = r.token; store.set('token', token); history.replaceState(null, '', '/'); play('spark'); route();
+});
+
+// home
+function render(s) {
+  state = s;
+  if (!s.partner) return showInvite(s.invite);
+  view('vHome');
+  const them = s.partner.name;
+  $('avMe').textContent = initial(s.me.name); $('avThem').textContent = initial(them);
+  $('names').textContent = `${s.me.name} & ${them}`;
+  $('ringTitle').textContent = `Ring ${them}`; $('dropBtn').textContent = `Drop now on ${them} 💥`;
+  if (s.onPartner) {
+    $('ruleStatus').hidden = false;
+    $('ruleText').innerHTML = `Set: <b>${ruleLabel(s.onPartner)}</b>, ${s.onPartner.len} min sessions. Next ring at <b>${clock(nextTime(s.onPartner, Date.now()))}</b>. They don't know 🤫`;
+    $('setBtn').textContent = 'Update it';
+  } else { $('ruleStatus').hidden = true; $('setBtn').textContent = 'Set it 😏'; }
+  notifyUI(); tick();
+}
+function tick() {
+  if (!state || !state.partner) return;
+  const now = Date.now(), r = state.onMe, from = state.partner.name;
+  if (r) {
+    const last = +store.get('lastRung', 0), due = nextTime(r, Math.max(last, now - 30 * 60000, r.setAt));
+    if (r.mode === 'S') { $('bigTime').textContent = '??:??'; $('bigState').textContent = `${from} could ring you any moment…`; $('prog').style.strokeDashoffset = 0; }
+    else { const step = EVERY[r.opt] * 60, left = (due - now) / 1000; $('bigTime').textContent = fmt(left); $('bigState').textContent = `until ${from} rings you`; $('prog').style.strokeDashoffset = 565.5 * (left / step); }
+    if (due <= now && !$('over').classList.contains('show')) { store.set('lastRung', due); ring(from, r.len, r.seed + '|' + due); }
+  } else { $('bigTime').textContent = '—'; $('bigState').textContent = `${from} hasn't set a ring on you yet`; $('prog').style.strokeDashoffset = 565.5; }
+  const i = state.instant;
+  if (i && i.at > +store.get('lastRung', 0) && now - i.at < 30 * 60000 && !$('over').classList.contains('show')) { store.set('lastRung', i.at); ring(from, i.len, 'i|' + i.at); }
+}
+setInterval(tick, 1000);
+setInterval(() => { if (!document.hidden && token) route(); }, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && token) route(); });
+navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', () => token && route());
+
+$('setBtn').addEventListener('click', async () => {
+  audio(); const t = $('timing').value;
+  const r = await api('/rule', { mode: t[0], opt: +t[1], len: +$('len').value });
+  if (!r.ok) return toast("Couldn't save that. Check your connection.");
+  play('check'); toast(`Set 😏 ${state.partner.name} won't know when.`); route();
+});
+$('ruleOff').addEventListener('click', async () => { await api('/rule', { off: true }); toast('Turned off.'); route(); });
+$('dropBtn').addEventListener('click', async () => {
+  audio(); const b = $('dropBtn'); b.disabled = true;
+  const r = await api('/drop', {}); b.disabled = false;
+  if (!r.ok) return toast("Couldn't reach them. Check your connection.");
+  play('spark'); toast(`💗 ${state.partner.name} is being rung right now. Keep your phone close.`);
+});
+$('previewBtn').addEventListener('click', () => { audio(); ring(state ? state.partner.name : 'Your partner', 10, 'preview|' + Date.now(), true); });
+let leaveArm = 0;
+$('leaveBtn').addEventListener('click', async () => {
+  if (Date.now() - leaveArm > 3000) { leaveArm = Date.now(); $('leaveBtn').textContent = 'Tap again to unpair 🥺'; setTimeout(() => $('leaveBtn').textContent = 'Unpair', 3000); return; }
+  await api('/leave', {}); token = null; store.set('token', null); state = null; $('startForm').hidden = false; $('waiting').hidden = true; route();
+});
+
+// notifications
+async function vapidKey() { const r = await api('/vapid'); return r.key; }
+function notifyUI() {
+  const can = 'serviceWorker' in navigator && 'PushManager' in window;
+  if (state && state.me.notify && window.Notification && Notification.permission === 'granted') { $('notifyCard').hidden = true; return; }
+  $('notifyCard').hidden = false;
+  if (ios && !standalone) { $('notifyText').textContent = 'To get rung when the app is closed, add it to your Home Screen first (Share, then Add to Home Screen).'; $('notifyBtn').hidden = true; }
+  else if (!can) { $('notifyText').textContent = "This browser can't receive notifications. Keep the app open to get rung."; $('notifyBtn').hidden = true; }
+  else $('notifyBtn').hidden = false;
+}
+$('notifyBtn').addEventListener('click', async () => {
+  try {
+    const perm = await Notification.requestPermission(); if (perm !== 'granted') return toast('Notifications are off. You can turn them on in Settings.');
+    const reg = await navigator.serviceWorker.ready, key = await vapidKey();
+    const raw = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((key.length + 3) % 4)), c => c.charCodeAt(0));
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
+    await api('/sub', { sub: sub.toJSON() }); play('check'); toast("Notifications on 🔔 You'll be rung even when it's closed."); route();
+  } catch (e) { toast("Couldn't turn on notifications here."); }
+});
+let lock = null;
+async function wake() { try { if (navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch (e) {} }
+
+// ======================= THE SESSION =======================
+let active = null, ringLoop = null, sess = null, declines = 0;
+function show(id) { ['scIncoming', 'scSession', 'scDone'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
+function petals(n) {
+  const bits = ['🌸', '💗', '🌹', '✨', '💕', '🤍'];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('div'); p.className = 'petal'; p.textContent = bits[Math.floor(Math.random() * bits.length)];
+    p.style.left = Math.random() * 100 + 'vw'; p.style.fontSize = 14 + Math.random() * 16 + 'px';
+    p.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+    p.style.animationDuration = 7 + Math.random() * 5 + 's'; p.style.animationDelay = Math.random() * 3 + 's';
+    $('over').appendChild(p); setTimeout(() => p.remove(), 16000);
+  }
+}
+function ring(from, len, seed, preview) {
+  active = { from, len, seed, preview };
+  declines = 0; $('declineLbl').textContent = 'Decline'; $('decline').hidden = false;
+  $('caller').textContent = from; $('callAv').textContent = initial(from);
+  show('scIncoming'); petals(16); document.title = `💗 ${from} is calling…`;
+  playMain('ring'); clearInterval(ringLoop); let n = 0;
+  ringLoop = setInterval(() => { if (++n >= 3) clearInterval(ringLoop); playMain('ring'); }, 13000);
+  try { navigator.vibrate && navigator.vibrate([300, 150, 300, 600, 300, 150, 300]); } catch (e) {}
+}
+const declineLines = ['Nice try 😌', 'Not an option', 'Declining is illegal', 'Answer it 💗'];
+$('decline').addEventListener('click', () => {
+  const b = $('decline'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  $('declineLbl').textContent = declineLines[Math.min(declines, 3)]; if (++declines > 3) b.hidden = true;
+});
+$('answer').addEventListener('click', () => {
+  audio(); wake(); clearInterval(ringLoop); fade(); playMain('begin'); document.title = 'Stop, Drop & Love';
+  $('dropLine').textContent = `Hang up. Wrap up. Put everything down. For the next ${active.len} minutes, it's only ${active.from}.`;
+  const r = rng(active.seed), order = missions.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  sess = { order, idx: -1, len: active.len * 60, start: Date.now(), end: Date.now() + active.len * 60000, done: 0, m: null, mStart: 0, timer: null };
+  show('scSession'); nextMission(); sess.timer = setInterval(sessTick, 1000); sessTick();
+});
+function nextMission() {
+  sess.idx++; sess.m = missions[sess.order[sess.idx % sess.order.length]]; sess.mStart = Date.now();
+  const m = sess.m, c = $('mcard'); c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
+  $('mwhat').textContent = m.x; $('write').hidden = m.t !== 'write'; $('timed').hidden = m.t !== 'do';
+  $('wtext').value = ''; $('mbar').style.width = '0%'; updateMission();
+}
+const words = () => ($('wtext').value.trim().match(/\S+/g) || []).length;
+const ready = () => sess.m.t === 'write' ? words() >= sess.m.w : (Date.now() - sess.mStart) / 1000 >= sess.m.s;
+function updateMission() {
+  const m = sess.m, last = Date.now() >= sess.end;
+  $('mnum').textContent = last ? 'Final mission · finish it properly' : `Mission ${sess.idx + 1} · stay with it`;
+  if (m.t === 'write') { const w = words(); $('wcount').textContent = `${w} / ${m.w} words`; $('next').textContent = w >= m.w ? 'Sent it 💞' : `${m.w - w} more word${m.w - w === 1 ? '' : 's'}`; }
+  else { const el = (Date.now() - sess.mStart) / 1000, left = m.s - el; $('mbar').style.width = Math.min(100, el / m.s * 100) + '%';
+    $('mtime').textContent = left > 0 ? `Give it your all: ${fmt(left)} before you can tick it off` : 'You can tick it off now 💞';
+    $('next').textContent = left > 0 ? 'Still going…' : 'Done 💞'; }
+  $('next').disabled = !ready();
+}
+function sessTick() {
+  const left = (sess.end - Date.now()) / 1000;
+  $('stime').textContent = left > 0 ? fmt(left) : '0:00'; $('sstate').textContent = left > 0 ? 'left together' : 'last one!';
+  $('sprog').style.strokeDashoffset = 565.5 * (1 - Math.max(0, left) / sess.len);
+  const was = $('next').disabled; updateMission(); if (was && !$('next').disabled && sess.m.t === 'do') play('check', .7);
+}
+$('wtext').addEventListener('input', () => { const was = $('next').disabled; updateMission(); if (was && !$('next').disabled) play('check', .7); });
+$('copyW').addEventListener('click', () => { const t = $('wtext').value.trim(); if (!t) return;
+  navigator.clipboard.writeText(t).then(() => $('copyW').textContent = 'Copied 💗 now send it', () => $('copyW').textContent = 'Select it and copy');
+  setTimeout(() => $('copyW').textContent = 'Copy to send', 3000); });
+$('next').addEventListener('click', () => { if (!ready()) return; sess.done++; play('spark', .8); if (Date.now() >= sess.end) finish(); else nextMission(); });
+let endArmed = 0;
+$('endEarly').addEventListener('click', () => {
+  if (Date.now() - endArmed < 3000) return finish();
+  endArmed = Date.now(); $('endEarly').textContent = 'Tap again to end. Are you sure? 🥺'; setTimeout(() => $('endEarly').textContent = 'End session early', 3000);
+});
+function finish() {
+  clearInterval(sess.timer);
+  const mins = Math.max(1, Math.round((Date.now() - sess.start) / 60000));
+  $('statMin').textContent = mins; $('statMis').textContent = sess.done;
+  $('doneMsg').textContent = `${mins} minute${mins > 1 ? 's' : ''} where nothing mattered except ${active.from}.${active.preview ? '' : " They'll get a notification that you finished."}`;
+  show('scDone'); petals(26); playMain('end');
+  if (!active.preview) { api('/done', { missions: sess.done, mins }); const k = 'tally-' + new Date().toLocaleDateString(); store.set(k, +store.get(k, 0) + 1); }
+  $('tally').textContent = store.get('tally-' + new Date().toLocaleDateString(), 0);
+}
+$('back').addEventListener('click', () => { fade(); $('over').classList.remove('show'); sess = null; route(); });
+$('tally').textContent = store.get('tally-' + new Date().toLocaleDateString(), 0);
+
+try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {}); } catch (e) {}
+route();
+}
+</script>
+</body>
+</html>
