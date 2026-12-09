@@ -2,14 +2,9 @@ name = "stop-drop-love"
 main = "src/worker.js"
 compatibility_date = "2025-06-01"
 
-[assets]
-directory = "./public"
-binding = "ASSETS"
-run_worker_first = true
-
 [[kv_namespaces]]
 binding = "KV"
-id = "REPLACE_WITH_KV_ID"   # filled in at deploy time
+id = "dc50187ee29a42518aa143d9802bae85"
 
 [triggers]
 crons = ["* * * * *"]

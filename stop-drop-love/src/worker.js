@@ -2,6 +2,13 @@
 // Static files are served from /public; everything under /api is handled here.
 // A cron trigger runs every minute and pushes "ring" notifications when a schedule comes due.
 
+import FILES from './assets.js';
+const bin = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, { type: v.type, body: Uint8Array.from(atob(v.b64), c => c.charCodeAt(0)) }]));
+function serve(path) {
+  const f = bin[path === '/' ? '/index.html' : path] || bin['/index.html'];
+  return new Response(f.body, { headers: { 'content-type': f.type, 'cache-control': path.endsWith('.png') ? 'public, max-age=86400' : 'no-cache' } });
+}
+
 const RANGES = [[5, 15], [15, 45], [30, 90], [60, 180], [120, 360]];
 const EVERY = [30, 60, 120, 180, 240];
 const LENS = [10, 15, 20, 30];
@@ -217,9 +224,7 @@ export default {
                 { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }]
       }), { headers: { 'content-type': 'application/manifest+json' } });
     }
-    const res = await env.ASSETS.fetch(req);
-    if (res.status === 404) return env.ASSETS.fetch(new Request(new URL('/', url), req));   // /join/xxxx → the app
-    return res;
+    return serve(url.pathname);   // unknown paths like /join/xxxx get the app
   },
   async scheduled(event, env) { await cron(env, event.scheduledTime); }
 };
