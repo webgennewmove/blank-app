@@ -397,6 +397,7 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
     </div>
 
     <div style="margin-top:14px"><button class="btn drop" id="dropBtn">Drop now 💥</button></div>
+    <p class="center" id="outChip" hidden style="margin-top:10px"><button class="chip" id="outChipBtn" style="border:0;cursor:pointer"><i class="dot"></i><span id="outChipTxt">Ringing…</span></button></p>
 
     <div class="glass stack center" style="margin-top:8px">
       <div class="row2"><span>Your love points 💞</span><span class="streak" id="streakHome" hidden>🔥 0</span></div>
@@ -444,6 +445,17 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
       <button class="cb no" id="decline"><span class="o">✕</span><span id="declineLbl">Decline</span></button>
       <button class="cb yes" id="answer"><span class="o">💗</span><span>Answer</span></button>
     </div>
+  </section>
+
+  <section class="screen" id="scCalling" hidden>
+    <div class="glass">
+      <div class="muted small">Stop, Drop &amp; Love</div>
+      <div class="avatar"><div class="ripple"></div><div class="ripple"></div><div class="ripple"></div><div class="face" id="outAv">A</div></div>
+      <div class="callname" id="outName">Alex</div>
+      <div class="muted" style="margin-top:6px" id="outState">Calling…</div>
+      <div class="motto">Stop. Drop. <em>&amp; Love.</em></div>
+    </div>
+    <button class="link" id="outHide">Hide, I'll wait</button>
   </section>
 
   <section class="screen" id="scSession" hidden>
@@ -873,7 +885,7 @@ function render(s) {
     $('ruleText').innerHTML = `Set: <b>${ruleLabel(s.onPartner)}</b>, ${s.onPartner.len} min sessions. Next ring at <b>${clock(nextTime(s.onPartner, Date.now()))}</b>. They don't know 🤫`;
     $('setBtn').textContent = 'Update it';
   } else { $('ruleStatus').hidden = true; $('setBtn').textContent = 'Set it 😏'; }
-  drawPoints(s); notifyUI(); extrasUI(); tick(); drawGame();
+  drawPoints(s); notifyUI(); extrasUI(); tick(); drawGame(); callerSync(s);
 }
 function tick() {
   if (!state || !state.partner) return;
@@ -903,8 +915,7 @@ $('dropBtn').addEventListener('click', async () => {
   audio(); const b = $('dropBtn'); b.disabled = true;
   const r = await api('/drop', {}); b.disabled = false;
   if (!r.ok) return toast("Couldn't reach them. Check your connection.");
-  play('spark');
-  toast(`💗 ${state.partner.name} is being rung right now. Keep your phone close.`);
+  play('spark'); await route(); showCalling();
 });
 let leaveArm = 0;
 $('leaveBtn').addEventListener('click', async () => {
@@ -951,7 +962,7 @@ async function wake() { try { if (navigator.wakeLock && !lock) { lock = await na
 
 // ======================= THE SESSION =======================
 let active = null, ringLoop = null, sess = null, declines = 0;
-function show(id) { ['scIncoming', 'scSession', 'scGame', 'scWallet', 'scDone'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
+function show(id) { ['scIncoming', 'scCalling', 'scSession', 'scGame', 'scWallet', 'scDone'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
 function petals(n) {
   const bits = ['🌸', '💗', '🌹', '✨', '💕', '🤍'];
   for (let i = 0; i < n; i++) {
@@ -962,8 +973,8 @@ function petals(n) {
     $('over').appendChild(p); setTimeout(() => p.remove(), 16000);
   }
 }
-function ring(from, len, seed, preview) {
-  active = { from, len, seed, preview };
+function ring(from, len, seed) {
+  active = { from, len, seed };
   declines = 0; $('declineLbl').textContent = 'Decline'; $('decline').hidden = false;
   $('caller').textContent = from; $('callAv').textContent = initial(from);
   show('scIncoming'); petals(16); document.title = `💗 ${from} is calling…`;
@@ -980,9 +991,58 @@ $('answer').addEventListener('click', () => {
   audio(); wake(); clearInterval(ringLoop); fade(); playMain('begin'); document.title = 'Stop, Drop & Love';
   $('sessTitle').textContent = `Just you and ${active.from} now.`;
   $('dropLine').textContent = `Hang up, wrap up, put everything else down. For the next ${active.len} minutes, give ${active.from} all of you. Call them, talk, laugh.`;
-  sess = { len: active.len * 60, start: Date.now(), end: Date.now() + active.len * 60000, timer: null, chimed: false };
+  sess = { len: active.len * 60, start: Date.now(), end: Date.now() + active.len * 60000, timer: null, chimed: false, caller: false };
+  $('endEarly').textContent = 'End session';
   show('scSession'); sess.timer = setInterval(sessTick, 1000); sessTick();
+  api('/answer', { len: active.len }).then(() => route());
 });
+
+// ---------- the caller's side: see the call go out, and see them pick up ----------
+const RING_WAIT = 10 * 60000;
+function outgoingPending(s) {
+  const o = s && s.outgoing; if (!o || Date.now() - o.at > RING_WAIT) return false;
+  const L = s.theirLive; return !(L && L.at >= o.at - 5000);
+}
+function showCalling() {
+  const them = state.partner.name; $('outName').textContent = them; $('outAv').textContent = initial(them);
+  $('outState').textContent = 'Ringing… 📞'; show('scCalling'); petals(8);
+}
+$('outHide').addEventListener('click', () => { $('over').classList.remove('show'); route(); });
+$('outChipBtn').addEventListener('click', () => { audio(); showCalling(); });
+function callerSync(s) {
+  if (!s || !s.partner) return;
+  const them = s.partner.name, now = Date.now(), overlay = $('over').classList.contains('show');
+  // outgoing ring status
+  const pending = outgoingPending(s);
+  $('outChip').hidden = !pending; if (pending) $('outChipTxt').textContent = `Ringing ${them}…`;
+  if (!$('scCalling').hidden && overlay) {
+    const waited = now - s.outgoing.at;
+    if (pending) $('outState').textContent = waited > 120000 ? `No answer yet… ${them} will see it the moment they pick up their phone 💗` : 'Ringing… 📞';
+    else if (!s.theirLive) { $('over').classList.remove('show'); }
+  }
+  // they picked up: join the session from your side
+  const L = s.theirLive;
+  if (L && !L.done && now < L.end && +store.get('seenLive', 0) !== L.at) {
+    const busy = overlay && ['scIncoming', 'scSession'].some(id => !$(id).hidden);
+    if (!busy) {
+      store.set('seenLive', L.at);
+      active = { from: them, len: L.len };
+      $('sessTitle').textContent = `${them} answered 💗`;
+      $('dropLine').textContent = `${them} dropped everything for you. The next ${L.len} minutes are yours. Call ${them}, talk, laugh.`;
+      if (sess) clearInterval(sess.timer);
+      sess = { len: L.len * 60, start: L.at, end: L.end, timer: null, chimed: false, caller: true, liveAt: L.at };
+      $('endEarly').textContent = 'End session';
+      show('scSession'); sess.timer = setInterval(sessTick, 1000); sessTick();
+      audio(); wake(); fade(); playMain('begin'); confetti(60); haptic([40, 40, 120]);
+    }
+  }
+  // the other side ended it: finish together
+  if (sess && !$('scSession').hidden && overlay) {
+    const mine = sess.caller ? s.theirLive : s.myLive;
+    if (mine && mine.done && (sess.caller ? mine.at === sess.liveAt : mine.at >= sess.start - 60000)) finish(true, mine.mins);
+  }
+}
+setInterval(() => { if (!document.hidden && token && (sess || outgoingPending(state))) route(); }, 3000);
 function sessTick() {
   if (!sess) return;
   const left = (sess.end - Date.now()) / 1000;
@@ -995,13 +1055,15 @@ $('endEarly').addEventListener('click', () => {
   if (Date.now() - sess.start > 60000 || Date.now() - endArmed < 3000) return finish();
   endArmed = Date.now(); $('endEarly').textContent = 'Already? Tap again to end 🥺'; setTimeout(() => $('endEarly').textContent = 'End session', 3000);
 });
-function finish() {
+function finish(fromServer, serverMins) {
+  if (!sess) return;
   clearInterval(sess.timer);
-  const mins = Math.max(1, Math.round((Date.now() - sess.start) / 60000));
+  const mins = serverMins || Math.max(1, Math.round((Math.min(Date.now(), sess.end) - sess.start) / 60000));
   $('statMin').textContent = mins; $('statPts').textContent = state ? state.points.me : 0;
   $('doneMsg').textContent = `${mins} minute${mins > 1 ? 's' : ''} where nothing mattered except ${active.from}.`;
   show('scDone'); petals(26); playMain('end');
-  if (!active.preview) { api('/done', { mins }); const k = 'tally-' + new Date().toLocaleDateString(); store.set(k, +store.get(k, 0) + 1); }
+  if (!fromServer) api('/done', { mins, whose: sess.caller ? 'them' : 'me' });
+  const k = 'tally-' + new Date().toLocaleDateString(); store.set(k, +store.get(k, 0) + 1);
   $('tally').textContent = store.get('tally-' + new Date().toLocaleDateString(), 0); sess = null;
 }
 $('back').addEventListener('click', () => { fade(); $('over').classList.remove('show'); sess = null; route(); });

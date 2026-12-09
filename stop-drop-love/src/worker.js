@@ -153,6 +153,7 @@ async function api(req, env, url) {
       invite: pair.invite,
       onMe: pair.rules[side], onPartner: pair.rules[them],
       instant: pair.instant[side], now: Date.now(),
+      outgoing: pair.instant[them] || null, theirLive: (pair.live || {})[them] || null, myLive: (pair.live || {})[side] || null,
       points: { me: pair.points[side], them: pair.points[them] || 0 }, rewards: REWARDS,
       redeemed: pair.redeemed.slice(-40).reverse().map(x => ({ at: x.at, mine: x.by === side, text: REWARDS[x.i][1], cost: REWARDS[x.i][0], done: x.done, doneAt: x.doneAt || null,
         code: x.code || ('SDL-' + String(x.at).slice(-6)), to: pair[x.by] ? pair[x.by].name : '', from: pair[other(x.by)] ? pair[other(x.by)].name : '' })),
@@ -258,8 +259,19 @@ async function api(req, env, url) {
     }
     return json({ ok: true });
   }
-  if (path === '/done' && req.method === 'POST') {
-    await push(env, pair[them].sub, { title: `${pair[side].name} finished your session 💞`, body: `${+body.mins || 0} minutes of undivided attention.` }, pair, them);
+  if (path === '/answer' && req.method === 'POST') {   // tell the caller they picked up
+    const len = Math.min(60, Math.max(1, +body.len || 10)), now = Date.now();
+    pair.live = pair.live || {}; pair.live[side] = { at: now, len, end: now + len * 60000, done: false };
+    await putJ(env, 'pair:' + pair.id, pair);
+    await push(env, pair[them].sub, { title: `💗 ${pair[side].name} answered`, body: `They dropped everything for you. ${len} minutes, all yours. Call them now 📞` }, pair, them);
+    return json({ ok: true });
+  }
+  if (path === '/done' && req.method === 'POST') {   // either of you can end it; both screens finish
+    const whose = body.whose === 'them' ? them : side, L = (pair.live || {})[whose];
+    if (L && L.done) return json({ ok: true });
+    const mins = Math.max(1, +body.mins || (L ? Math.round((Date.now() - L.at) / 60000) : 1));
+    if (L) { L.done = true; L.mins = mins; L.doneAt = Date.now(); await putJ(env, 'pair:' + pair.id, pair); }
+    await push(env, pair[them].sub, { title: `Session complete 💞`, body: `${mins} minute${mins > 1 ? 's' : ''} of undivided attention.` }, pair, them);
     return json({ ok: true });
   }
   if (path === '/leave' && req.method === 'POST') {
