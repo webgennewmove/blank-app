@@ -356,7 +356,6 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
       <p class="muted small">Send them this link. It only works once.</p>
       <div class="invite" id="inviteLink"></div>
       <button class="btn wide" id="shareBtn">Send the link 💌</button>
-      <button class="link" id="demoBtn">Just testing on your own? Use a test partner</button>
     </div>
   </section>
 
@@ -398,7 +397,6 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
     </div>
 
     <div style="margin-top:14px"><button class="btn drop" id="dropBtn">Drop now 💥</button></div>
-    <p class="center" style="margin-top:4px"><button class="link" id="previewBtn">Preview the ring on my phone</button></p>
 
     <div class="glass stack center" style="margin-top:8px">
       <div class="row2"><span>Your love points 💞</span><span class="streak" id="streakHome" hidden>🔥 0</span></div>
@@ -414,6 +412,18 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
     <div class="glass stack" id="notifyCard">
       <div class="status" style="background:none;border:0;padding:0"><span>🔔</span><span class="grow" id="notifyText">Turn on notifications so it rings you even when the app is closed.</span></div>
       <button class="btn wide ghost" id="notifyBtn">Turn on notifications</button>
+    </div>
+
+    <div class="glass stack" id="installCard" hidden>
+      <div class="status" style="background:none;border:0;padding:0"><span>📲</span><span class="grow">Install it as an app, so it rings like a phone call.</span></div>
+      <button class="btn wide" id="installBtn">Install the app</button>
+    </div>
+
+    <div class="glass stack" id="alarmTip" hidden>
+      <h3>Make it ring like an alarm ⏰</h3>
+      <p class="muted small" style="line-height:1.55">When the next ring arrives, <b>press and hold the notification</b>, tap <b>⚙️ Settings</b>, then <b>Sound</b>, and pick a ringtone. Turn on <b>Pop up on screen</b> too. After that, every ring sounds like a call.</p>
+      <button class="btn wide ghost" id="testRing">Send me a test ring now</button>
+      <button class="link" id="alarmTipOk">Done ✓</button>
     </div>
 
     <p class="center muted small" style="margin-top:18px">Sessions completed today: <b style="color:var(--gold)" id="tally">0</b></p>
@@ -688,7 +698,77 @@ const cues = {
 };
 const renderClip = (secs, draw) => new Promise(res => { const c = new OAC(2, Math.ceil(44100 * secs), 44100); draw(synth(c), .05);
   c.oncomplete = e => res(e.renderedBuffer); const p = c.startRendering(); if (p && p.then) p.then(res); });
-(async () => { if (!OAC) return; for (const [n, [s, d]] of Object.entries(cues)) { try { bufs[n] = await renderClip(s, d); } catch (e) {} } })();
+(async () => { if (!OAC) return; for (const [n, [s, d]] of Object.entries(cues)) { try { bufs[n] = await renderClip(s, d); } catch (e) {} } renderAmbient(); })();
+
+// ---------- ambient soundtrack: a slow, warm loop that fills the quiet ----------
+let ambBuf = null, amb = null;
+const AMB_LEN = 48, AMB_VOL = .16;
+async function renderAmbient() {
+  try {
+    const SR = 32000, tail = 8, a = new OAC(2, SR * (AMB_LEN + tail), SR);
+    const bus = a.createGain(); bus.gain.value = 1; bus.connect(a.destination);
+    const verb = a.createConvolver(), vl = SR * 5, ir = a.createBuffer(2, vl, SR), nr = rng('amb-room');
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < vl; i++) d[i] = (nr() * 2 - 1) * Math.pow(1 - i / vl, 2.6); }
+    verb.buffer = ir; const wet = a.createGain(); wet.gain.value = .5; verb.connect(wet); wet.connect(bus);
+    const send = (node, dry, rv) => { const g = a.createGain(); g.gain.value = dry; node.connect(g); g.connect(bus); const w = a.createGain(); w.gain.value = rv; node.connect(w); w.connect(verb); };
+    // Fmaj9 → Dm9 → B♭maj7 → C6/9: soft, unresolved, never pulls focus
+    const chords = [[41, 53, 57, 60, 64, 67], [38, 50, 53, 57, 60, 64], [34, 46, 53, 57, 62, 65], [36, 48, 52, 55, 62, 64]];
+    const R = rng('amb-notes'), step = AMB_LEN / chords.length;
+    chords.forEach((ch, i) => {
+      const at = i * step, dur = step + 4;
+      const f = a.createBiquadFilter(), g = a.createGain(); f.type = 'lowpass'; f.Q.value = .3;
+      f.frequency.setValueAtTime(500, at); f.frequency.linearRampToValueAtTime(1100, at + dur * .5); f.frequency.linearRampToValueAtTime(600, at + dur);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.5, at + 4); g.gain.setValueAtTime(.5, at + dur - 4); g.gain.linearRampToValueAtTime(0, at + dur);
+      f.connect(g); send(g, .7, .9);
+      ch.forEach((n, k) => [-5, 5].forEach(c => {
+        const o = a.createOscillator(), og = a.createGain(); o.type = k === 0 ? 'sine' : 'triangle';
+        o.frequency.value = hz(n); o.detune.value = c; og.gain.value = (k === 0 ? .16 : .06) / 2;
+        const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = .07 + k * .013; lg.gain.value = 4; lfo.connect(lg); lg.connect(o.detune);
+        o.connect(og); og.connect(f); o.start(at); o.stop(at + dur + .1); lfo.start(at); lfo.stop(at + dur + .1);
+      }));
+      // a few music-box notes, sparse and soft
+      const scale = ch.slice(2).map(n => n + 12);
+      for (let j = 0; j < 3; j++) {
+        if (R() < .25) continue;
+        const t = at + 1.5 + R() * (step - 3), n = scale[Math.floor(R() * scale.length)], v = .05 + R() * .03;
+        const pg = a.createGain(); pg.gain.setValueAtTime(0, t); pg.gain.linearRampToValueAtTime(v, t + .01); pg.gain.exponentialRampToValueAtTime(.0001, t + 4);
+        send(pg, .5, 1.1);
+        [[1, 1], [2, .2], [3, .05]].forEach(([m, mv]) => { const o = a.createOscillator(), og = a.createGain(); o.type = 'sine'; o.frequency.value = hz(n) * m; og.gain.value = mv; o.connect(og); og.connect(pg); o.start(t); o.stop(t + 4.1); });
+      }
+    });
+    const out = await new Promise(res => { a.oncomplete = e => res(e.renderedBuffer); const p = a.startRendering(); if (p && p.then) p.then(res); });
+    // fold the tail back onto the start so the loop is seamless, then normalise
+    const N = SR * AMB_LEN, buf = a.createBuffer(2, N, SR); let peak = 0;
+    for (let ch = 0; ch < 2; ch++) {
+      const src = out.getChannelData(ch), d = buf.getChannelData(ch);
+      for (let i = 0; i < N; i++) { d[i] = src[i] + (i + N < src.length ? src[i + N] : 0); peak = Math.max(peak, Math.abs(d[i])); }
+    }
+    if (peak > 0) for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < N; i++) d[i] *= .7 / peak; }
+    ambBuf = buf; window.__ambient = buf;
+  } catch (e) { ambBuf = null; }
+}
+function ambWanted() {
+  if (!soundOn || document.hidden || !ambBuf || !actx || actx.state !== 'running') return false;
+  const busy = ['scIncoming', 'scSession'].some(id => !$(id).hidden) && $('over').classList.contains('show');
+  return !busy;
+}
+function ambUpdate() {
+  const want = ambWanted();
+  if (want && !amb) {
+    const s = actx.createBufferSource(), g = actx.createGain(), duck = actx.createGain(); s.buffer = ambBuf; s.loop = true;
+    g.gain.setValueAtTime(0, actx.currentTime); g.gain.linearRampToValueAtTime(AMB_VOL, actx.currentTime + 4);
+    s.connect(duck); duck.connect(g); g.connect(actx.destination); s.start(0, Math.random() * AMB_LEN); amb = { s, g, duck };
+  } else if (!want && amb) {
+    const { s, g } = amb, t = actx ? actx.currentTime : 0; amb = null;
+    try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1.2); s.stop(t + 1.3); } catch (e) {}
+  }
+}
+function ambDuck(sec) {   // step back while a sound effect plays
+  if (!amb || !actx) return; const d = amb.duck.gain, t = actx.currentTime;
+  d.cancelScheduledValues(t); d.setValueAtTime(d.value, t); d.linearRampToValueAtTime(.3, t + .15); d.setValueAtTime(.3, t + sec); d.linearRampToValueAtTime(1, t + sec + 1.5);
+}
+setInterval(ambUpdate, 700); window.__ambOn = () => !!amb;
+document.addEventListener('visibilitychange', ambUpdate);
 function audio() {
   if (!actx) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback';
     actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -699,6 +779,7 @@ function audio() {
 function play(name, vol = 1) {
   if (!soundOn || !audio() || !bufs[name]) return null;
   const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = bufs[name]; g.gain.value = vol; s.connect(g); g.connect(actx.destination); s.start();
+  if (name !== 'tap') ambDuck(Math.min(bufs[name].duration, 4));
   return { s, g };
 }
 function playMain(n) { fade(); current = play(n); }
@@ -707,7 +788,7 @@ function fade() { if (!current || !actx) return; const { s, g } = current, t = a
 document.addEventListener('pointerdown', audio, { once: true });
 const muteLbl = () => $('mute').textContent = soundOn ? '🔔' : '🔕';
 muteLbl();
-$('mute').addEventListener('click', () => { soundOn = !soundOn; store.set('sound', soundOn ? '1' : '0'); muteLbl(); if (soundOn) audio(); else fade(); });
+$('mute').addEventListener('click', () => { soundOn = !soundOn; store.set('sound', soundOn ? '1' : '0'); muteLbl(); if (soundOn) audio(); else fade(); ambUpdate(); });
 
 // ======================= SERVER =======================
 let token = store.get('token', null), state = null;
@@ -768,10 +849,6 @@ function showInvite(code) {
     try { await navigator.clipboard.writeText(text + ' ' + link); toast('Link copied 💌 Paste it to your partner.'); } catch (e) { toast('Copy the link above and send it to your partner.'); }
   };
 }
-$('demoBtn').addEventListener('click', async () => {
-  const r = await api('/demo', {}); if (!r.ok) return toast("Couldn't set up the test partner. Try again.");
-  play('check'); toast('Test mode 🧪 Anything you set or drop will ring you.'); route();
-});
 // join
 $('joinBtn').addEventListener('click', async () => {
   const name = $('nameB').value.trim(); if (!name) return $('nameB').focus();
@@ -789,20 +866,14 @@ function render(s) {
   const them = s.partner.name;
   $('avMe').textContent = initial(s.me.name); $('avThem').textContent = initial(them);
   $('names').textContent = `${s.me.name} & ${them}`;
-  const demo = s.partner.demo;
-  $('ringTitle').textContent = demo ? 'Ring yourself (test mode 🧪)' : `Ring ${them}`;
-  $('dropBtn').textContent = demo ? 'Drop now on me 💥' : `Drop now on ${them} 💥`;
-  $('leaveBtn').textContent = demo ? 'Done testing? Unpair and invite your partner' : 'Unpair';
+  $('ringTitle').textContent = `Ring ${them}`;
+  $('dropBtn').textContent = `Drop now on ${them} 💥`;
   if (s.onPartner) {
     $('ruleStatus').hidden = false;
     $('ruleText').innerHTML = `Set: <b>${ruleLabel(s.onPartner)}</b>, ${s.onPartner.len} min sessions. Next ring at <b>${clock(nextTime(s.onPartner, Date.now()))}</b>. They don't know 🤫`;
     $('setBtn').textContent = 'Update it';
-  } else if (demo && s.onMe) {
-    $('ruleStatus').hidden = false;
-    $('ruleText').innerHTML = `Test ring set on you: <b>${ruleLabel(s.onMe)}</b>, ${s.onMe.len} min sessions.`;
-    $('setBtn').textContent = 'Update it';
   } else { $('ruleStatus').hidden = true; $('setBtn').textContent = 'Set it 😏'; }
-  drawPoints(s); notifyUI(); tick(); drawGame();
+  drawPoints(s); notifyUI(); extrasUI(); tick(); drawGame();
 }
 function tick() {
   if (!state || !state.partner) return;
@@ -825,7 +896,7 @@ $('setBtn').addEventListener('click', async () => {
   audio(); const t = $('timing').value;
   const r = await api('/rule', { mode: t[0], opt: +t[1], len: +$('len').value });
   if (!r.ok) return toast("Couldn't save that. Check your connection.");
-  play('check'); toast(state.partner.demo ? "Set 🧪 You'll be rung at a random moment." : `Set 😏 ${state.partner.name} won't know when.`); route();
+  play('check'); toast(`Set 😏 ${state.partner.name} won't know when.`); route();
 });
 $('ruleOff').addEventListener('click', async () => { await api('/rule', { off: true }); toast('Turned off.'); route(); });
 $('dropBtn').addEventListener('click', async () => {
@@ -833,10 +904,8 @@ $('dropBtn').addEventListener('click', async () => {
   const r = await api('/drop', {}); b.disabled = false;
   if (!r.ok) return toast("Couldn't reach them. Check your connection.");
   play('spark');
-  if (state.partner.demo) { toast('Ringing you now 💗'); return route(); }
   toast(`💗 ${state.partner.name} is being rung right now. Keep your phone close.`);
 });
-$('previewBtn').addEventListener('click', () => { audio(); ring(state ? state.partner.name : 'Your partner', 10, 'preview|' + Date.now(), true); });
 let leaveArm = 0;
 $('leaveBtn').addEventListener('click', async () => {
   if (Date.now() - leaveArm > 3000) { leaveArm = Date.now(); $('leaveBtn').textContent = 'Tap again to unpair 🥺'; setTimeout(() => $('leaveBtn').textContent = 'Unpair', 3000); return; }
@@ -853,6 +922,21 @@ function notifyUI() {
   else if (!can) { $('notifyText').textContent = "This browser can't receive notifications. Keep the app open to get rung."; $('notifyBtn').hidden = true; }
   else $('notifyBtn').hidden = false;
 }
+const android = /android/i.test(navigator.userAgent);
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (state && state.partner) extrasUI(); });
+addEventListener('appinstalled', () => { installEvt = null; $('installCard').hidden = true; toast('Installed 💗 Open it from your home screen.'); });
+function extrasUI() {
+  $('installCard').hidden = !(installEvt && !standalone);
+  const pushOn = state && state.me.notify && window.Notification && Notification.permission === 'granted';
+  $('alarmTip').hidden = !(android && pushOn && store.get('alarmTip', '0') !== '1');
+}
+$('installBtn').addEventListener('click', async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; extrasUI(); });
+$('alarmTipOk').addEventListener('click', () => { store.set('alarmTip', '1'); play('check'); extrasUI(); });
+$('testRing').addEventListener('click', async () => {
+  const r = await api('/testring', {}); if (!r.ok) return toast("Couldn't send it. Check your connection.");
+  toast('Sent 📞 Lock your phone or leave the app to see it ring.');
+}); 
 $('notifyBtn').addEventListener('click', async () => {
   try {
     const perm = await Notification.requestPermission(); if (perm !== 'granted') return toast('Notifications are off. You can turn them on in Settings.');
@@ -1066,7 +1150,7 @@ function drawPoints(s) {
   $('streakHome').hidden = !(s.streak && s.streak.me > 1); if (s.streak) $('streakHome').textContent = `🔥 ${s.streak.me} in a row`;
   const open = s.redeemed.filter(x => !x.done);
   $('owed').innerHTML = open.length ? '<div class="muted small" style="background:none;padding:0 4px">Redeemed, not yet paid</div>' + open.map(x =>
-    `<div><span>${x.mine ? 'You redeemed' : esc(s.partner.name) + ' redeemed'}: ${esc(x.text)}</span>${!x.mine || s.partner.demo ? `<button class="link" data-at="${x.at}" style="min-height:0;padding:0">Honour 💌</button>` : `<button class="link" data-at="${x.at}" style="min-height:0;padding:0">Coupon 💌</button>`}</div>`).join('') : '';
+    `<div><span>${x.mine ? 'You redeemed' : esc(s.partner.name) + ' redeemed'}: ${esc(x.text)}</span>${!x.mine ? `<button class="link" data-at="${x.at}" style="min-height:0;padding:0">Honour 💌</button>` : `<button class="link" data-at="${x.at}" style="min-height:0;padding:0">Coupon 💌</button>`}</div>`).join('') : '';
   $('owed').querySelectorAll('[data-at]').forEach(b => b.onclick = () => { const v = s.redeemed.find(x => x.at === +b.dataset.at); if (v) { play('tap'); openVoucher(v); } });
 }
 // ---------- love coupons ----------
@@ -1084,7 +1168,7 @@ function openVoucher(v, issued) {
   vchCur = v;
   $('vchHead').textContent = issued ? 'Coupon issued 💌' : v.done ? 'Honoured 💞' : v.mine ? 'Your coupon 💌' : `${v.to}'s coupon 💌`;
   $('vchTicket').innerHTML = ticketHTML(v, false, issued);
-  $('vchAct').hidden = !(!v.done && (!v.mine || (state && state.partner && state.partner.demo)));
+  $('vchAct').hidden = v.done || v.mine;
   $('vch').classList.add('show');
   if (issued) setTimeout(() => { play('lock', .7); haptic([20, 30, 80]); }, 650);
 }
@@ -1152,7 +1236,7 @@ function drawWallet(first) {
     play('redeem'); confetti(80); haptic([30, 40, 30, 40, 150]); floater('🎁', b);
     await route(); drawWallet();
     const v = state.redeemed.find(x => x.mine); if (v) openVoucher(v, true);
-    if (!state.partner.demo) toast(`${state.partner.name} has been told to pay up 😌`);
+    toast(`${state.partner.name} has been told to pay up 😌`);
   });
   drawVouchers(s);
   $('ledger').innerHTML = s.ledger.length ? s.ledger.map(x => `<div><span>${esc(x.why)}</span><b class="${x.n > 0 ? 'plus' : 'minus'}">${x.n > 0 ? '+' : ''}${x.n}</b></div>`).join('')

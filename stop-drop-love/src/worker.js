@@ -160,12 +160,9 @@ async function api(req, env, url) {
       ledger: pair.ledger.filter(x => x.s === side).slice(-30).reverse().map(x => ({ n: x.n, why: x.why, at: x.at }))
     });
   }
-  if (path === '/demo' && req.method === 'POST') {   // solo testing: pair with a pretend partner
-    if (pair[them]) return json({ error: 'paired' }, 409);
-    pair[them] = { name: 'Test partner', token: rand(), sub: null, demo: true };
-    if (pair.invite) await env.KV.delete('invite:' + pair.invite);
-    pair.invite = null;
-    await putJ(env, 'pair:' + pair.id, pair); await addToIndex(env, pair.id);
+  if (path === '/testring' && req.method === 'POST') {   // lets you hear (and set) the ring sound on your own phone
+    if (!pair[side].sub) return json({ error: 'nosub' }, 409);
+    await push(env, pair[side].sub, { title: '📞 Test ring', body: 'This is how a ring arrives 💗 Hold this to change its sound.', ring: true }, pair, side);
     return json({ ok: true });
   }
   if (path === '/sub' && req.method === 'POST') {
@@ -284,7 +281,7 @@ function roundView(R, side, them) {
 }
 async function ringPush(env, pair, side) {
   const from = pair[other(side)].name;
-  await push(env, pair[side].sub, { title: `${from} needs you 💗`, body: 'Stop, drop & love. Hang up, wrap up, and open the app.', ring: true }, pair, side);
+  await push(env, pair[side].sub, { title: `📞 ${from} is calling…`, body: 'Stop, drop & love 💗 Hang up, wrap up and tap to answer.', ring: true, from }, pair, side);
   await push(env, pair[other(side)].sub, { title: `${pair[side].name} is being rung 💗`, body: 'Keep your phone close. They\'re all yours.' }, pair, other(side));
 }
 
@@ -338,7 +335,7 @@ async function push(env, sub, msg, pair, side) {
     const origin = (await env.KV.get('origin')) || 'https://example.com';
     const res = await fetch(sub.endpoint, {
       method: 'POST',
-      headers: { Authorization: await vapidAuth(sub.endpoint, env, origin), TTL: '3600', Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream' },
+      headers: { Authorization: await vapidAuth(sub.endpoint, env, origin), TTL: msg.ring ? '900' : '3600', Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream' },
       body: await encrypt(JSON.stringify(msg), sub.keys.p256dh, sub.keys.auth)
     });
     if ((res.status === 404 || res.status === 410) && pair) { pair[side].sub = null; await putJ(env, 'pair:' + pair.id, pair); }
