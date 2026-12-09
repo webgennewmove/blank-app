@@ -16,37 +16,148 @@ export const ARCADE = {
 const LIMITS = { darts: [0, 250], draw: [250, 15000], hoops: [0, 40] };   // plausible scores
 const STAKES = [5, 10, 20];
 
+// Forfeit decks: { name, e, list }. Sweet = tender acts of service, Flirty = teasing and kisses,
+// Spicy = sensual, slow and consent-forward (either of you can pause or swap, always).
 export const FORFEITS = {
   sweet: { name: 'Sweet', e: '🌸', list: [
-    'Send a voice note telling me three things you love about me.', 'Make me a playlist of 10 songs that remind you of us.',
-    'Breakfast in bed next time we wake up together.', 'Write me a proper handwritten love letter.', 'Give me a 10-minute back massage, no complaining.',
-    'Plan our next date, start to finish. I just show up.', 'Send me a photo of you right now, no retakes.', 'Let me pick the next three films we watch.',
-    'Tell me the moment you knew you liked me, in detail.', 'Do the washing up next time we eat together.', 'Make me a cup of tea every time I ask, all day.',
-    'Recreate our first date photo.', 'Cook me my favourite meal.', 'Send me a "why I love you" text every morning for 3 days.', 'Carry my bags all next date.'] },
+    'Make me a cup of tea or coffee exactly how I like it, delivered with a kiss on the forehead.',
+    'Warm my side of the bed before I get in tonight.',
+    'Send me a voice note listing three tiny things I do that you secretly love.',
+    'Run me a bath: bubbles, candles, your phone on the other side of the room.',
+    'Ten-minute shoulder rub while I tell you about my day. No fixing, just listening.',
+    'Breakfast in bed next time we wake up together. Toast soldiers are acceptable.',
+    'Write me a proper handwritten note and hide it somewhere I\'ll find it this week.',
+    'Make me a playlist called "us": 10 songs, one line on why each made it in.',
+    'Take one chore off my list this week, my choice, no sighing.',
+    'Plan our next date start to finish. I just turn up looking cute.',
+    'Brush my hair, slowly, for one whole song.',
+    'Cook my comfort food next time I\'ve had a long day.',
+    'Tell me, in detail, the exact moment you knew you liked me.',
+    'Send me a "good morning, gorgeous" text before 8am for the next three days.',
+    'Foot rub during the next episode we watch. Socks off, no tickling.',
+    'Pack me a snack or a little treat for tomorrow, with a note on it.',
+    'Let me pick the next three films. No vetoes, no tutting.',
+    'Recreate a photo from early in our relationship, pose and all.',
+    'Read to me before sleep: any book, your best narrator voice.',
+    'Carry my bags and hold every door on our next day out.',
+    'Text my best friend one lovely thing about me. Screenshot as proof.',
+    'Fresh sheets on our bed tonight, hotel corners and all.',
+    'Charge my phone, fill my water bottle and lay out my things for tomorrow.',
+    'Draw a tiny portrait of us. Talent optional, effort not.',
+    'Hold me for five whole minutes. No phones, no talking unless I start it.',
+    'Play me a song that reminds you of me, with a one-line explanation.',
+    'Write three things you\'re looking forward to doing with me this year.',
+  ] },
   flirty: { name: 'Flirty', e: '😏', list: [
-    'Send me your best flirty selfie. I get to request a retake.', 'Whisper something cheeky in a voice note.', 'Give me 20 kisses, wherever I point.',
-    'Wear what I pick on our next date.', 'Text me the most flirty line you can think of, and mean it.', 'Slow dance with me to a song I choose.',
-    'Describe our perfect night in, in a voice note, slowly.', 'Let me give you a new pet name and you answer to it for a week.',
-    'Send me a photo of your lips.', 'Kiss me for a full minute next time we meet.', 'Tell me your favourite thing about how I look.',
-    'Sit on my lap for the whole next film.', 'Send me a voice note in your most seductive voice reading the last text I sent.'] },
+    'Send me your best flirty selfie. I\'m allowed one retake request.',
+    'Twenty kisses, placed wherever I point. I\'m counting.',
+    'Voice note: whisper the cheekiest compliment you can think of.',
+    'Wear the outfit I pick for our next date, top to toe.',
+    'Slow dance with me in the kitchen to a song I choose. Lights low.',
+    'Text me your best pick-up line, then deliver it in person with a straight face.',
+    'I pick a new pet name for you, and you answer to it for a week.',
+    'Kiss me for a full sixty seconds next time we see each other. I\'ll time it.',
+    'Tell me your favourite thing about how I look. Specifics only, vague answers get sent back.',
+    'Sit on my lap for the whole opening scene of the next film.',
+    'Read my last text back in your most seductive voice, as a voice note.',
+    'Wink at me across a room when I least expect it, and don\'t break.',
+    'Send me a photo of your lips captioned "saved for you".',
+    'Describe the first time you found me attractive, like a romance novel narrator.',
+    'Leave a kiss mark somewhere I\'ll find it.',
+    'Flirt with me like we\'ve just met: ten texts minimum, stay in character.',
+    'Forehead, nose, chin, then lips. Kisses in that order, slowly.',
+    'Tell me three things you\'d do on a date if nobody we knew could see us.',
+    'Hold my hand under the table all through our next meal out.',
+    'Write me a cheeky two-line poem and send it as a voice note.',
+    'I choose your phone wallpaper for a week. It will be me.',
+    'Change my contact name in your phone to whatever I pick, and show me.',
+    'Voice note finishing this sentence: "The thing I can\'t stop thinking about is…"',
+    'Greet me next time with a kiss that makes me forget what I was saying.',
+    'Mirror selfie in the outfit you\'d wear to seduce me. Keep it classy.',
+    'Rate my best features out of ten, in writing. Anything under ten needs a reason.',
+    'Call me "my love" every single time you speak to me for a whole evening.',
+  ] },
   spicy: { name: 'Spicy', e: '🌶️', list: [
-    'I choose what you wear to bed next time.', 'Give me a massage, and I choose where.', 'Tell me a fantasy you\'ve never said out loud.',
-    'Send me a photo that makes me blush.', 'Tonight, I\'m in charge. You do what I say (within our limits).', 'Describe in a voice note what you\'d do if I was there right now.',
-    'Kiss my neck until I say stop.', 'Strip one item of clothing every time I say your name on our next call.', 'Let me plan the bedroom part of our next date.',
-    'Send me a text describing exactly how you\'ll greet me next time.', 'Blindfold game next time we\'re together. You\'re blindfolded.'] },
+    'I choose what you wear to bed next time. You can swap one item if it\'s not your vibe.',
+    'Fifteen-minute warm-oil massage. I choose where, you go slow, and I can stop it whenever.',
+    'Tell me one fantasy you\'ve never said out loud. Just tell it, no pressure to do it.',
+    'Kiss my neck, slowly, until I say stop.',
+    'Tonight I set the pace and you follow my lead. Either of us can pause, any time.',
+    'Lights-off voice note: describe exactly how you\'d greet me if I walked in right now.',
+    'Blindfold game next time we\'re together: you wear it, I give the instructions, you can lift it whenever.',
+    'Plan the "after" part of our next date night: music, lighting, the lot. Run it by me first.',
+    'Send me a photo that makes me blush. Your call how much. Just for us.',
+    'Undress me one item at a time, with a kiss for each. Slowly.',
+    'Tell me where you most love being kissed, then let me test the theory.',
+    'Text me our perfect night in, starting from the moment we close the front door.',
+    'Run your fingertips along my back for a full song without saying a word.',
+    'Choose tonight\'s playlist and dim the lights. I\'ll bring the rest.',
+    'Shower together, and you wash my hair.',
+    'Whisper three things you want tonight. I pick one we both say yes to.',
+    'Kiss me somewhere you never have before. Ask first.',
+    'I trace a word on your skin with one finger. Guess it; wrong guesses cost a kiss.',
+    'Wear something under your clothes on our next date that you know drives me wild. Tell me which.',
+    'Ice cube or warm breath: I choose, you lie still for one minute.',
+    'Voice note: your favourite memory of us in bed, in delicious detail.',
+    'A slow undress for me to a song of your choice. Lights however you like.',
+    'Massage my hands, then my feet, then wherever I ask for next. Check in as you go.',
+    'Ten minutes of kissing only. Nothing else allowed, which is the whole point.',
+    'Tell me one thing you\'d love me to do more often. I\'ll tell you one I can\'t wait to do.',
+    'Next time we\'re out, whisper what you\'re planning for later. Then make it true.',
+    'Text me at 3pm tomorrow with one line about tonight. Make my afternoon hard to focus on.',
+  ] },
 };
+
+// ----- Arcade meta: rivalry, streaks, trophies. Updated only inside finish() and /a/paid: no timers, no extra requests. -----
+export const TROPHIES = {
+  first: { name: 'First Win', e: '🥇', d: 'Win your first match' },
+  hat: { name: 'Hat-trick', e: '🎩', d: 'Win 3 in a row' },
+  fire: { name: 'On Fire', e: '🔥', d: 'Win 5 in a row' },
+  breaker: { name: 'Streak Breaker', e: '💥', d: 'End a 3+ win streak' },
+  sweep: { name: 'Clean Sweep', e: '🧹', d: 'Win Cup Pong without losing a cup' },
+  clutch: { name: 'Last Cup Standing', e: '🥤', d: 'Win Cup Pong with one cup left' },
+  allround: { name: 'All-Rounder', e: '🎪', d: 'Win at every game' },
+  high: { name: 'High Roller', e: '💎', d: 'Win 3 matches played for 20' },
+  spicy: { name: 'Hot Stakes', e: '🌶️', d: 'Win with a Spicy forfeit on the line' },
+  royal: { name: 'Arcade Royalty', e: '👑', d: 'Win 10 matches' },
+  prompt: { name: 'Good for It', e: '🤝', d: 'Pay a forfeit within 24 hours' },
+  bond: { name: 'Word Is Bond', e: '💌', d: 'Pay 5 forfeits' },
+  sport: { name: 'Good Sport', e: '🫶', d: 'Lose 5 matches and keep smiling' },
+};
+const meta = A => {
+  const X = A.meta = A.meta || {};
+  X.streak = X.streak || { who: null, n: 0 }; X.best = X.best || { a: 0, b: 0 }; X.lost = X.lost || { a: 0, b: 0 };
+  X.high = X.high || { a: 0, b: 0 }; X.paid = X.paid || { a: 0, b: 0 }; X.tro = X.tro || { a: {}, b: {} }; X.last = X.last || {}; X.ties = X.ties || 0;
+  return X;
+};
+const award1 = (X, s, k) => { if (!X.tro[s][k]) X.tro[s][k] = Date.now(); };
 
 async function finish(pair, A, M, ctx, winner) {   // points, forfeit, record
   const { bonus, played, notify } = ctx, x2 = gameOfDay(pair, M.game) ? 2 : 1, award = (w, n, why) => ctx.award(w, n * x2, x2 > 1 ? `${why} · game of the day ×2` : why);
   M.state = 'done'; M.winner = winner; M.at = Date.now();
   A.record = A.record || { a: 0, b: 0 }; A.byGame = A.byGame || {};
   const G = A.byGame[M.game] = A.byGame[M.game] || { a: 0, b: 0 };
-  if (winner === 'tie') { award('a', 2, `${ARCADE[M.game].name} tie 🤝`); award('b', 2, `${ARCADE[M.game].name} tie 🤝`); }
+  const X = meta(A); X.last[M.game] = { w: winner, at: M.at };
+  if (winner === 'tie') { X.ties++; award('a', 2, `${ARCADE[M.game].name} tie 🤝`); award('b', 2, `${ARCADE[M.game].name} tie 🤝`); }
   else {
     const loser = other(winner); A.record[winner]++; G[winner]++;
+    // meta: streaks and trophies
+    if (X.streak.who === loser && X.streak.n >= 3) award1(X, winner, 'breaker');
+    X.streak = X.streak.who === winner ? { who: winner, n: X.streak.n + 1 } : { who: winner, n: 1 };
+    X.best[winner] = Math.max(X.best[winner], X.streak.n); X.lost[loser]++;
+    if (M.stake === 20) X.high[winner]++;
+    award1(X, winner, 'first');
+    if (X.streak.n >= 3) award1(X, winner, 'hat');
+    if (X.streak.n >= 5) award1(X, winner, 'fire');
+    if (M.pong) { const left = M.pong.cups[winner].filter(Boolean).length; if (left === 6) award1(X, winner, 'sweep'); if (left === 1) award1(X, winner, 'clutch'); }
+    if (Object.keys(ARCADE).every(k => ((A.byGame[k] || {})[winner] || 0) > 0)) award1(X, winner, 'allround');
+    if (X.high[winner] >= 3) award1(X, winner, 'high');
+    if (M.heat === 'spicy' && M.forfeit) award1(X, winner, 'spicy');
+    if (A.record[winner] >= 10) award1(X, winner, 'royal');
+    if (X.lost[loser] >= 5) award1(X, loser, 'sport');
     award(winner, M.stake, `Won ${ARCADE[M.game].name} ${ARCADE[M.game].e}`);
     bonus(loser, -Math.ceil(M.stake / 2), `Lost ${ARCADE[M.game].name} 😤`);
-    if (M.forfeit) { A.forfeits = A.forfeits || []; A.forfeits.unshift({ id: rid(), from: loser, to: winner, text: M.forfeit, game: M.game, at: Date.now(), paid: null }); A.forfeits = A.forfeits.slice(0, 40); }
+    if (M.forfeit) { A.forfeits = A.forfeits || []; A.forfeits.unshift({ id: rid(), from: loser, to: winner, text: M.forfeit, game: M.game, heat: M.heat, at: Date.now(), paid: null }); A.forfeits = A.forfeits.slice(0, 40); }
     await notify(loser, `${pair[winner].name} won ${ARCADE[M.game].name} ${ARCADE[M.game].e}`, M.forfeit ? `You owe them a forfeit: ${M.forfeit}` : 'Rematch?');
     await notify(winner, `You won ${ARCADE[M.game].name} 🏆`, M.forfeit ? `${pair[loser].name} owes you: ${M.forfeit}` : `+${M.stake} points`);
   }
@@ -109,11 +220,15 @@ export async function arcadeApi(path, body, ctx) {
   }
   if (path === '/a/paid') {   // the winner says the forfeit's been done
     const F = (A.forfeits || []).find(x => x.id === body.id && x.to === side && !x.paid); if (!F) return { error: 'none' };
-    F.paid = Date.now(); await notify(them, 'Forfeit paid ✅', `${nm} says you're square.`); return ok();
+    F.paid = Date.now(); const X = meta(A); X.paid[F.from]++;
+    if (F.paid - F.at < 86400000) award1(X, F.from, 'prompt');
+    if (X.paid[F.from] >= 5) award1(X, F.from, 'bond');
+    await notify(them, 'Forfeit paid ✅', `${nm} says you're square.`); return ok();
   }
-  if (path === '/a/remind') {
+  if (path === '/a/remind') {   // one nudge an hour per forfeit
     const F = (A.forfeits || []).find(x => x.id === body.id && x.to === side && !x.paid); if (!F) return { error: 'none' };
-    await ctx.push(them, 'Pay up 😏', `You still owe ${nm}: ${F.text}`); return { ok: true };
+    if (F.rem && Date.now() - F.rem < 3600000) return { error: 'soon' };
+    F.rem = Date.now(); await ctx.push(them, 'Pay up 😏', `You still owe ${nm}: ${F.text}`); return ok();
   }
   return null;
 }
@@ -129,11 +244,14 @@ export function arcadeView(pair, side) {
       log: M.pong.log.map(x => ({ by: rel(x.by), cup: x.cup, at: x.at })) };
     if (M.pens) Object.assign(match, pensView(M, side));
   }
-  const R = A.record || { a: 0, b: 0 };
+  const R = A.record || { a: 0, b: 0 }, X = A.meta || {}, T = X.tro || { a: {}, b: {} }, L = X.last || {};
   return {
-    games: Object.entries(ARCADE).map(([k, g]) => ({ k, name: g.name, e: g.e, d: g.d, low: !!g.low, wins: { me: ((A.byGame || {})[k] || {})[side] || 0, them: ((A.byGame || {})[k] || {})[them] || 0 } })),
-    heats: Object.entries(FORFEITS).map(([k, f]) => ({ k, name: f.name, e: f.e })), stakes: STAKES,
-    match, record: { me: R[side] || 0, them: R[them] || 0 },
-    forfeits: (A.forfeits || []).filter(f => !f.paid || Date.now() - f.paid < 3 * 86400000).map(f => ({ id: f.id, owes: rel(f.from), text: f.text, game: f.game, at: f.at, paid: f.paid })),
+    games: Object.entries(ARCADE).map(([k, g]) => ({ k, name: g.name, e: g.e, d: g.d, low: !!g.low, wins: { me: ((A.byGame || {})[k] || {})[side] || 0, them: ((A.byGame || {})[k] || {})[them] || 0 },
+      last: L[k] ? { w: rel(L[k].w), at: L[k].at } : null })),
+    heats: Object.entries(FORFEITS).map(([k, f]) => ({ k, name: f.name, e: f.e, n: f.list.length })), stakes: STAKES,
+    match, record: { me: R[side] || 0, them: R[them] || 0, ties: X.ties || 0 },
+    forfeits: (A.forfeits || []).filter(f => !f.paid || Date.now() - f.paid < 3 * 86400000).map(f => ({ id: f.id, owes: rel(f.from), text: f.text, game: f.game, heat: f.heat || null, at: f.at, paid: f.paid, rem: f.rem || null })),
+    meta: { streak: X.streak && X.streak.who ? { who: rel(X.streak.who), n: X.streak.n } : null, best: { me: (X.best || {})[side] || 0, them: (X.best || {})[them] || 0 },
+      trophies: Object.entries(TROPHIES).map(([k, t]) => ({ k, ...t, me: T[side][k] || null, them: T[them][k] || null })) },
   };
 }
