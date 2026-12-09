@@ -2,9 +2,13 @@ name = "stop-drop-love"
 main = "src/worker.js"
 compatibility_date = "2025-06-01"
 
-[[kv_namespaces]]
-binding = "KV"
-id = "dc50187ee29a42518aa143d9802bae85"
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "Store"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Store"]
 
 [triggers]
 crons = ["* * * * *"]

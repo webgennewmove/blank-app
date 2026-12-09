@@ -229,6 +229,7 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
       <p class="muted small">Send them this link. It only works once.</p>
       <div class="invite" id="inviteLink"></div>
       <button class="btn wide" id="shareBtn">Send the link 💌</button>
+      <button class="link" id="demoBtn">Just testing on your own? Use a test partner</button>
     </div>
   </section>
 
@@ -594,6 +595,10 @@ function showInvite(code) {
     try { await navigator.clipboard.writeText(text + ' ' + link); toast('Link copied 💌 Paste it to your partner.'); } catch (e) { toast('Copy the link above and send it to your partner.'); }
   };
 }
+$('demoBtn').addEventListener('click', async () => {
+  const r = await api('/demo', {}); if (!r.ok) return toast("Couldn't set up the test partner. Try again.");
+  play('check'); toast('Test mode 🧪 Anything you set or drop will ring you.'); route();
+});
 // join
 $('joinBtn').addEventListener('click', async () => {
   const name = $('nameB').value.trim(); if (!name) return $('nameB').focus();
@@ -611,10 +616,17 @@ function render(s) {
   const them = s.partner.name;
   $('avMe').textContent = initial(s.me.name); $('avThem').textContent = initial(them);
   $('names').textContent = `${s.me.name} & ${them}`;
-  $('ringTitle').textContent = `Ring ${them}`; $('dropBtn').textContent = `Drop now on ${them} 💥`;
+  const demo = s.partner.demo;
+  $('ringTitle').textContent = demo ? 'Ring yourself (test mode 🧪)' : `Ring ${them}`;
+  $('dropBtn').textContent = demo ? 'Drop now on me 💥' : `Drop now on ${them} 💥`;
+  $('leaveBtn').textContent = demo ? 'Done testing? Unpair and invite your partner' : 'Unpair';
   if (s.onPartner) {
     $('ruleStatus').hidden = false;
     $('ruleText').innerHTML = `Set: <b>${ruleLabel(s.onPartner)}</b>, ${s.onPartner.len} min sessions. Next ring at <b>${clock(nextTime(s.onPartner, Date.now()))}</b>. They don't know 🤫`;
+    $('setBtn').textContent = 'Update it';
+  } else if (demo && s.onMe) {
+    $('ruleStatus').hidden = false;
+    $('ruleText').innerHTML = `Test ring set on you: <b>${ruleLabel(s.onMe)}</b>, ${s.onMe.len} min sessions.`;
     $('setBtn').textContent = 'Update it';
   } else { $('ruleStatus').hidden = true; $('setBtn').textContent = 'Set it 😏'; }
   notifyUI(); tick();
@@ -640,14 +652,16 @@ $('setBtn').addEventListener('click', async () => {
   audio(); const t = $('timing').value;
   const r = await api('/rule', { mode: t[0], opt: +t[1], len: +$('len').value });
   if (!r.ok) return toast("Couldn't save that. Check your connection.");
-  play('check'); toast(`Set 😏 ${state.partner.name} won't know when.`); route();
+  play('check'); toast(state.partner.demo ? "Set 🧪 You'll be rung at a random moment." : `Set 😏 ${state.partner.name} won't know when.`); route();
 });
 $('ruleOff').addEventListener('click', async () => { await api('/rule', { off: true }); toast('Turned off.'); route(); });
 $('dropBtn').addEventListener('click', async () => {
   audio(); const b = $('dropBtn'); b.disabled = true;
   const r = await api('/drop', {}); b.disabled = false;
   if (!r.ok) return toast("Couldn't reach them. Check your connection.");
-  play('spark'); toast(`💗 ${state.partner.name} is being rung right now. Keep your phone close.`);
+  play('spark');
+  if (state.partner.demo) { toast('Ringing you now 💗'); return route(); }
+  toast(`💗 ${state.partner.name} is being rung right now. Keep your phone close.`);
 });
 $('previewBtn').addEventListener('click', () => { audio(); ring(state ? state.partner.name : 'Your partner', 10, 'preview|' + Date.now(), true); });
 let leaveArm = 0;

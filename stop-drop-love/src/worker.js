@@ -2,6 +2,7 @@
 // Static files are served from /public; everything under /api is handled here.
 // A cron trigger runs every minute and pushes "ring" notifications when a schedule comes due.
 
+import { DurableObject } from 'cloudflare:workers';
 import FILES from './assets.js';
 const bin = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, { type: v.type, body: Uint8Array.from(atob(v.b64), c => c.charCodeAt(0)) }]));
 function serve(path) {
@@ -103,34 +104,43 @@ async function api(req, env, url) {
   if (path === '/state') {
     return json({
       me: { name: pair[side].name, side, notify: !!pair[side].sub },
-      partner: pair[them] ? { name: pair[them].name } : null,
+      partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo } : null,
       invite: pair.invite,
       onMe: pair.rules[side], onPartner: pair.rules[them],
       instant: pair.instant[side], now: Date.now()
     });
+  }
+  if (path === '/demo' && req.method === 'POST') {   // solo testing: pair with a pretend partner
+    if (pair[them]) return json({ error: 'paired' }, 409);
+    pair[them] = { name: 'Test partner', token: rand(), sub: null, demo: true };
+    if (pair.invite) await env.KV.delete('invite:' + pair.invite);
+    pair.invite = null;
+    await putJ(env, 'pair:' + pair.id, pair); await addToIndex(env, pair.id);
+    return json({ ok: true });
   }
   if (path === '/sub' && req.method === 'POST') {
     pair[side].sub = body.sub || null; await putJ(env, 'pair:' + pair.id, pair);
     return json({ ok: true });
   }
   if (!pair[them]) return json({ error: 'nopartner' }, 409);
+  const target = pair[them].demo ? side : them;   // test partner: everything rings you
 
   if (path === '/rule' && req.method === 'POST') {
-    if (body.off) pair.rules[them] = null;
+    if (body.off) pair.rules[target] = null;
     else {
       const mode = body.mode === 'E' ? 'E' : 'S', opt = +body.opt, len = +body.len;
       if (!(opt >= 0 && opt < (mode === 'S' ? RANGES : EVERY).length) || !(len >= 0 && len < LENS.length)) return json({ error: 'bad' }, 400);
-      pair.rules[them] = { mode, opt, len: LENS[len], seed: rand(6), setAt: Date.now() };
+      pair.rules[target] = { mode, opt, len: LENS[len], seed: rand(6), setAt: Date.now() };
     }
     await putJ(env, 'pair:' + pair.id, pair);
-    if (!body.off) await push(env, pair[them].sub, { title: `${pair[side].name} set a Stop, Drop & Love on you 😏`, body: "You won't know when. Keep notifications on." }, pair, them);
-    return json({ ok: true, rule: pair.rules[them] });
+    if (!body.off && target === them) await push(env, pair[them].sub, { title: `${pair[side].name} set a Stop, Drop & Love on you 😏`, body: "You won't know when. Keep notifications on." }, pair, them);
+    return json({ ok: true, rule: pair.rules[target] });
   }
   if (path === '/drop' && req.method === 'POST') {
-    const len = pair.rules[them] ? pair.rules[them].len : 10;
-    pair.instant[them] = { at: Date.now(), len };
+    const len = pair.rules[target] ? pair.rules[target].len : 10;
+    pair.instant[target] = { at: Date.now(), len };
     await putJ(env, 'pair:' + pair.id, pair);
-    await ringPush(env, pair, them);
+    await ringPush(env, pair, target);
     return json({ ok: true });
   }
   if (path === '/done' && req.method === 'POST') {
@@ -208,9 +218,21 @@ async function push(env, sub, msg, pair, side) {
   } catch (e) { /* a failed push never breaks the app */ }
 }
 
+// ---------- storage: one Durable Object, always consistent ----------
+export class Store extends DurableObject {
+  async kget(k) { const v = await this.ctx.storage.get(k); return v === undefined ? null : v; }
+  async kput(k, v) { await this.ctx.storage.put(k, v); }
+  async kdel(k) { await this.ctx.storage.delete(k); }
+}
+function withStore(env) {
+  const db = env.STORE.get(env.STORE.idFromName('main'));
+  return { ...env, KV: { get: k => db.kget(k), put: (k, v) => db.kput(k, v), delete: k => db.kdel(k) } };
+}
+
 // ---------- entry ----------
 export default {
   async fetch(req, env) {
+    env = withStore(env);
     const url = new URL(req.url);
     if (url.pathname.startsWith('/api/')) return api(req, env, url);
     if (url.pathname === '/manifest.webmanifest') {
@@ -226,6 +248,6 @@ export default {
     }
     return serve(url.pathname);   // unknown paths like /join/xxxx get the app
   },
-  async scheduled(event, env) { await cron(env, event.scheduledTime); }
+  async scheduled(event, env) { await cron(withStore(env), event.scheduledTime); }
 };
 export { nextTime };
