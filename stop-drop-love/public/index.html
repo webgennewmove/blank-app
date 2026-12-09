@@ -357,6 +357,11 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
       <div class="invite" id="inviteLink"></div>
       <button class="btn wide" id="shareBtn">Send the link 💌</button>
     </div>
+    <div class="glass stack" id="pasteCard">
+      <p class="muted small" id="pasteLead">Already got a link from your partner? Paste it here to join them.</p>
+      <input class="field" id="pasteLink" autocomplete="off" inputmode="url" placeholder="Paste their link">
+      <button class="btn wide ghost" id="pasteBtn">Join my partner 💞</button>
+    </div>
   </section>
 
   <!-- JOIN (opened an invite link) -->
@@ -830,7 +835,7 @@ async function route() {
   if (token) {
     const s = await api('/state');
     if (s.status === 401) { token = null; store.set('token', null); }
-    else if (s.ok) { if (joinCode) history.replaceState(null, '', '/'); return render(s); }
+    else if (s.ok && !(joinCode && !s.partner)) { if (joinCode) history.replaceState(null, '', '/'); return render(s); }
     else if (state) return;   // offline: keep what we have
   }
   if (joinCode) {
@@ -861,6 +866,18 @@ function showInvite(code) {
     try { await navigator.clipboard.writeText(text + ' ' + link); toast('Link copied 💌 Paste it to your partner.'); } catch (e) { toast('Copy the link above and send it to your partner.'); }
   };
 }
+// joining from a pasted link (backup if the link opened in the wrong place)
+$('pasteBtn').addEventListener('click', async () => {
+  const m = ($('pasteLink').value || '').match(/join\/([a-z0-9]{8})/i);
+  if (!m) { toast("That doesn't look like a Stop, Drop & Love link."); return $('pasteLink').focus(); }
+  const code = m[1].toLowerCase(), inv = await api('/invite/' + code);
+  if (!inv.ok) return toast('That link was already used. Ask your partner for a fresh one.');
+  const name = (state && state.me && state.me.name) || $('nameA').value.trim();
+  if (!name) { toast('Type your first name above first.'); return $('nameA').focus(); }
+  const r = await api('/join', { invite: code, name });
+  if (!r.ok) return toast("Couldn't join. Check your connection.");
+  token = r.token; store.set('token', token); play('spark'); $('startForm').hidden = false; $('waiting').hidden = true; route();
+});
 // join
 $('joinBtn').addEventListener('click', async () => {
   const name = $('nameB').value.trim(); if (!name) return $('nameB').focus();

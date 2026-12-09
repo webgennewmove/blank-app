@@ -130,6 +130,11 @@ async function api(req, env, url) {
     const id = await env.KV.get('invite:' + body.invite);
     const pair = id && await getJ(env, 'pair:' + id);
     if (!pair || pair.b) return json({ error: 'used' }, 404);
+    const old = req.headers.get('x-token'), mine = old && await getJ(env, 'user:' + old);
+    if (mine && mine.pair !== id) {   // you'd started your own invite too: drop it, you're joining theirs
+      const op = await getJ(env, 'pair:' + mine.pair);
+      if (op && !op.b) { if (op.invite) await env.KV.delete('invite:' + op.invite); await env.KV.delete('pair:' + op.id); await dropFromIndex(env, op.id); await env.KV.delete('user:' + old); }
+    }
     const token = rand();
     pair.b = { name, token, sub: null }; pair.invite = null;
     await putJ(env, 'pair:' + id, pair);
@@ -371,6 +376,11 @@ export default {
     env = withStore(env);
     const url = new URL(req.url);
     if (url.pathname.startsWith('/api/')) return api(req, env, url);
+    const jm = url.pathname.match(/^\/join\/([a-z0-9]{8})$/);
+    if (jm) {   // bake the invite into the install manifest, so the installed app opens on the join screen
+      const html = new TextDecoder().decode(bin['/index.html'].body).replace('href="/manifest.webmanifest"', `href="/manifest.webmanifest?start=/join/${jm[1]}"`);
+      return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
+    }
     if (url.pathname === '/manifest.webmanifest') {
       const start = url.searchParams.get('start');
       return new Response(JSON.stringify({
