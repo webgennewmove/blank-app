@@ -1505,9 +1505,19 @@ function audio() {
   if (actx && actx.state !== 'running') actx.resume().catch(() => {});
   return actx;
 }
+let soft = null;
+function softBus() {   // app sounds go through a warm lowpass and a little room, so dings land round and soft
+  if (soft && soft.context === actx) return soft;
+  const a = actx, inp = a.createGain(), warm = a.createBiquadFilter(), room = a.createConvolver(), wet = a.createGain(), len = (a.sampleRate * 1.8) | 0, ir = a.createBuffer(2, len, a.sampleRate);
+  warm.type = 'lowpass'; warm.frequency.value = 2600; warm.Q.value = .35;
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+  room.buffer = ir; wet.gain.value = .3;
+  inp.connect(warm); warm.connect(a.destination); warm.connect(room); room.connect(wet); wet.connect(a.destination);
+  soft = inp; return soft;
+}
 function play(name, vol = 1) {
   if (!soundOn || !audio() || !bufs[name]) return null;
-  const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = bufs[name]; g.gain.value = vol; s.connect(g); g.connect(actx.destination); s.start();
+  const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = bufs[name]; g.gain.value = vol * .85; s.connect(g); g.connect(softBus()); s.start();
   if (bufs[name].duration > 1.2) ambDuck(Math.min(bufs[name].duration, 4));   // only longer sounds step the music back, smoothly
   return { s, g };
 }

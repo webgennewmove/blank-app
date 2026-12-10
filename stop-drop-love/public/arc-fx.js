@@ -153,16 +153,22 @@ const FX = (() => {
     A = ctx; const comp = ctx.createDynamicsCompressor(), lim = ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .18;
     lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .08;
-    bus = ctx.createGain(); bus.gain.value = .9; bus.connect(comp); comp.connect(lim); lim.connect(ctx.destination);
+    bus = ctx.createGain(); bus.gain.value = .8;
+    const warm = ctx.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 2400; warm.Q.value = .35;   // rounds off every edge
+    const room = ctx.createConvolver(), rl = (ctx.sampleRate * 1.6) | 0, ir = ctx.createBuffer(2, rl, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < rl; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / rl, 3); }
+    room.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .28;
+    bus.connect(warm); warm.connect(comp); warm.connect(room); room.connect(wet); wet.connect(comp); comp.connect(lim); lim.connect(ctx.destination);
     const len = ctx.sampleRate | 0; noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate); const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = rnd() * 2 - 1;
     return bus;
   }
   // a pitched voice with ADSR: f0 -> f1 glide over `glide` (default the whole note)
   function tone(ctx, out, at, o) {
-    const osc = ctx.createOscillator(), g = ctx.createGain(), dur = o.d, a = o.a || .005, r = o.r || dur * .6, pk = o.v, sus = o.s == null ? .5 : o.s;
-    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(o.f0, at);
-    if (o.f1 && o.f1 !== o.f0) osc.frequency.exponentialRampToValueAtTime(Math.max(30, o.f1), at + (o.glide || dur));
+    const fold = o.f0 > 1400 ? .5 : 1, f0 = o.f0 * fold, f1 = o.f1 && o.f1 * fold;   // very high pings sound sharp: drop them an octave
+    const osc = ctx.createOscillator(), g = ctx.createGain(), dur = o.d, a = Math.max(o.a || 0, .014), r = Math.max(o.r || dur * .6, .12) * 1.6, pk = o.v * .85, sus = o.s == null ? .5 : o.s;
+    osc.type = o.type === 'square' || o.type === 'sawtooth' ? 'triangle' : f0 > 700 ? 'sine' : (o.type || 'sine'); osc.frequency.setValueAtTime(f0, at);
+    if (f1 && f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(30, f1), at + (o.glide || dur));
     if (o.det) osc.detune.value = o.det;
     g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(pk, at + a);
     g.gain.setTargetAtTime(pk * sus, at + a, Math.max(.005, (dur - a) / 3));
@@ -172,7 +178,8 @@ const FX = (() => {
   }
   // filtered noise with an envelope: filter frequency ff0 -> ff1
   function noise(ctx, out, at, o) {
-    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), dur = o.d, a = o.a || .003;
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), dur = o.d, a = Math.max(o.a || 0, .008);
+    if (o.ft === 'highpass') o = { ...o, v: o.v * .35 };   // clicks and sizzles were the harshest part
     s.buffer = noiseBuf; f.type = o.ft || 'bandpass'; f.Q.value = o.q || 1; f.frequency.setValueAtTime(o.ff0, at);
     if (o.ff1) f.frequency.exponentialRampToValueAtTime(o.ff1, at + dur);
     g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(o.v, at + a); g.gain.setTargetAtTime(0, at + a, Math.max(.004, (dur - a) / (o.tail || 3)));
