@@ -1508,7 +1508,8 @@ $('setBtn').addEventListener('click', async () => {
 $('ruleOff').addEventListener('click', async () => { const r = await api('/rule', { off: true }); if (!r.ok) return toast("Couldn't turn it off. Check your connection."); toast('Turned off.'); route(); });
 $('dropBtn').addEventListener('click', async () => {
   audio(); const b = $('dropBtn'); b.disabled = true;
-  let r = await api('/drop', {});
+  const g = window.skyGuard ? await skyGuard() : 1; if (!g) { b.disabled = false; return; }   // late for them? ask first (2 = already asked)
+  let r = await api('/drop', g === 2 ? { force: true } : {});
   if (r.error === 'quiet') {
     const go = await ask(`${state.partner.name} is in quiet hours 🌙`, `They asked not to be rung until ${esc(r.until)}. Ring anyway? If they miss it, it won't cost them points.`, 'Ring anyway', 'Leave them be');
     if (!go) { b.disabled = false; return; }
@@ -2611,5 +2612,6 @@ route();
 <script src="/arc-stack.js"></script>
 <script src="/arc-pens.js"></script>
 <script src="/daily.js"></script>
+<script src="/sky.js"></script>
 </body>
 </html>
