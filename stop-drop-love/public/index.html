@@ -707,9 +707,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-event
   background: hsl(var(--hue) 80% 60% / .2); box-shadow: inset 0 0 0 1px hsl(var(--hue) 90% 75% / .3); }
 .door:not(.feat) .dn { font: 600 14.5px/1.2 'Inter', sans-serif; letter-spacing: -.01em; }
 .door:not(.feat) .ds { font-size: 11px; color: rgba(255,235,245,.72); }
-.door:not(.feat)::after { content: ''; display: block; width: 100%; height: 5px; margin-top: auto; border-radius: 5px;
-  background: linear-gradient(90deg, hsl(var(--hue) 85% 65%) 0 var(--fill, 38%), rgba(255,255,255,.1) 0); transition: background .4s; }
-.door.lit:not(.feat) { --fill: 100%; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1.5px hsl(var(--hue) 90% 70% / .55), 0 0 26px hsl(var(--hue) 90% 60% / .3), 0 12px 26px rgba(0,0,0,.36); }
+.door.lit:not(.feat) { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1.5px hsl(var(--hue) 90% 70% / .55), 0 0 26px hsl(var(--hue) 90% 60% / .3), 0 12px 26px rgba(0,0,0,.36); }
 .door:not(.feat):active { transform: scale(.97); }
 .rooms .door:not(.feat) .dotn { top: 10px; right: 10px; }
 /* the Arcade: a glowing "card" */
