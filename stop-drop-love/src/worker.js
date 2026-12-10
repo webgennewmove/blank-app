@@ -238,6 +238,7 @@ async function authed(req, env, url, body, path, pair, side) {
       letters: (pair.letters || []).slice(-120).reverse().map(x => ({ id: x.id, mine: x.by === side, when: x.when, at: x.at, unlockAt: x.unlockAt || null, openedAt: x.openedAt || null,
         text: x.by === side || x.openedAt ? x.text : null })),
       lastSess: pair.lastSess || null, thinkFrom: th ? th.at : null,
+      next: pair.next ? { at: pair.next.at, place: pair.next.place || '', mine: pair.next.by === side, since: pair.next.since || null, set: pair.next.set || null } : null, met: (pair.met || []).slice(-60),
       recovery: pair[side].token,
       games: gamesView(pair, side, url.searchParams.get('day')), arcade: arcadeView(pair, side), loops: loopsView(pair, side, url.searchParams.get('day')),
       daily: dailyView(pair, side, url.searchParams.get('day')), rooms: roomsView(pair, side, url.searchParams.get('day')),
@@ -312,6 +313,22 @@ async function authed(req, env, url, body, path, pair, side) {
     const lines = ['Just a little heartbeat from them 💓', 'No need to reply. They just love you.', 'You crossed their mind. Again. 💭', 'Sending you a soft squeeze 🤍'];
     await push(env, pair[them].sub, { title: `💗 ${pair[side].name} is thinking of you`, body: lines[Math.floor(Math.random() * lines.length)], think: true }, pair, them);
     return json({ ok: true });
+  }
+  // ----- "Next time together": either of you sets the date; both phones count down locally (no polling) -----
+  if (path === '/us/next' && req.method === 'POST') {
+    const now = Date.now(), prev = pair.next;
+    if (prev && prev.at < now) { pair.met = (pair.met || []).concat({ at: prev.at, place: prev.place || '' }).slice(-60); }   // that one happened: keep it for the story
+    if (body.clear) { pair.next = null; await save(); return json({ ok: true, next: null }); }
+    const at = Math.round(Number(body.at)), place = String(body.place || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!Number.isFinite(at) || at < now - 86400000 || at > now + 800 * 86400000) return json({ error: 'date' }, 400);
+    let since = Number(body.since) || (prev ? (prev.at < now ? prev.at : prev.since) : null) || now;
+    if (!(since <= now && since > now - 3 * 365 * 86400000)) since = now;
+    const moved = prev && prev.at >= now;
+    pair.next = { at, place, by: side, since, set: now }; await save();
+    const d = new Date(at - (pair[them].tz || 0) * 60000).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    await push(env, pair[them].sub, { title: moved ? `🗓️ ${pair[side].name} moved your next time together` : `💞 ${pair[side].name} set your next time together`,
+      body: `${d}${place ? ' · ' + place : ''}. The countdown is on 🥂` }, pair, them);
+    return json({ ok: true, next: pair.next });
   }
   // ----- "Open when…" letters: written now, opened when the moment comes (or sealed until a date) -----
   if (path === '/letters/write' && req.method === 'POST') {

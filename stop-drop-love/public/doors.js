@@ -75,8 +75,8 @@
   }
 
   function us(s) {
-    const n = (s.memories || []).length;
-    return [n ? plural(n, 'memory', 'memories') : null, false, 0];
+    const n = (s.memories || []).length, nx = typeof usDoorText === 'function' ? usDoorText(s) : null;   // next-time countdown wins
+    return [nx || (n ? plural(n, 'memory', 'memories') : null), false, 0];
   }
 
   function arcade(s) {

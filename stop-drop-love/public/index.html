@@ -433,6 +433,45 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .mem .md { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
 .mem .mq { font: 600 18px/1.25 'Cormorant Garamond', serif; margin: 4px 0 6px; }
 .mem .ma { font-size: 14px; line-height: 1.45; } .mem .ma + .ma { margin-top: 4px; } .mem .ma b { color: var(--muted); font-weight: 500; }
+/* ---------- Us: the couple's story ---------- */
+.us-otd { text-align: left; background: linear-gradient(135deg, rgba(255,217,168,.16), rgba(255,143,184,.14)); box-shadow: inset 0 0 0 1px rgba(255,217,168,.35) !important; animation: rise .6s both; }
+.us-otd .ok { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.us-otd .oq { font: 600 21px/1.25 'Cormorant Garamond', serif; margin: 6px 0 8px; }
+.us-otd .oa { font-size: 14px; line-height: 1.45; } .us-otd .oa b { color: var(--muted); font-weight: 500; }
+.us-tog { text-align: center; position: relative; overflow: hidden; }
+.us-tog h3 { font: italic 600 24px/1.1 'Cormorant Garamond', serif; }
+.us-tog .where { color: var(--gold); font-size: 14px; margin-top: 4px; }
+.us-cd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 4px; }
+.us-cd div { padding: 10px 2px 8px; border-radius: 16px; background: rgba(0,0,0,.2); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.us-cd b { display: block; font: 200 30px/1.1 'Inter', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.02em; background: linear-gradient(180deg, #fff, #ffd9a8 60%, #ff8fb8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.us-pb { position: relative; height: 12px; border-radius: 99px; background: rgba(0,0,0,.25); margin: 22px 34px 10px 12px; }
+.us-pb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #c77dff, #ff8fb8, #ffd9a8); box-shadow: 0 0 14px rgba(255,143,184,.55); transition: width .8s cubic-bezier(.3,1.2,.5,1); }
+.us-pb span { position: absolute; top: 50%; transform: translate(-50%, -55%); font-size: 20px; transition: left .8s cubic-bezier(.3,1.2,.5,1); filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+.us-pb span.end { left: 100%; transform: translate(4px, -55%); animation: hb 1.4s ease-in-out infinite; }
+.us-pl { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin: 0 34px 12px 8px; }
+.us-tog.today { box-shadow: inset 0 0 0 1.5px rgba(255,217,168,.7), 0 0 40px rgba(255,180,200,.35) !important; }
+.us-tog .big { font: italic 600 34px/1.15 'Cormorant Garamond', serif; background: linear-gradient(90deg, #ffd9a8, #ff8fb8, #c77dff, #ffd9a8); background-size: 300% 100%; animation: foil 5s linear infinite; -webkit-background-clip: text; background-clip: text; color: transparent; margin: 10px 0; }
+.us-form { display: grid; gap: 10px; text-align: left; margin-top: 12px; }
+.us-form .two { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
+.us-form .field { min-height: 48px; width: 100%; }
+.us-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 4px; } .us-btns .btn { flex: 1; min-height: 48px; }
+.us-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.us-nums div { padding: 9px 2px 8px; border-radius: 14px; background: rgba(0,0,0,.18); font-size: 10.5px; line-height: 1.25; color: var(--muted); text-align: center; animation: rise .5s both; animation-delay: calc(var(--i) * 40ms); }
+.us-nums i { display: block; font-style: normal; font-size: 15px; }
+.us-nums b { display: block; font: 300 21px/1.2 'Inter', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+.us-tl { position: relative; padding-left: 28px; margin-top: 6px; }
+.us-tl::before { content: ''; position: absolute; left: 10px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: linear-gradient(180deg, #ffd9a8, #ff8fb8 40%, #c77dff 80%, rgba(199,125,255,.1)); }
+.us-tl .mo { margin: 18px 0 8px; font: italic 600 17px 'Cormorant Garamond', serif; color: var(--gold); }
+.us-tl .mo:first-child { margin-top: 0; }
+.us-ev { position: relative; padding: 10px 12px; border-radius: 16px; background: rgba(0,0,0,.16); animation: rise .5s both; }
+.us-ev + .us-ev { margin-top: 8px; }
+.us-ev::before { content: attr(data-e); position: absolute; left: -30px; top: 9px; width: 24px; height: 24px; display: grid; place-items: center; font-size: 12px; border-radius: 50%; background: #2a1236; box-shadow: 0 0 0 2px rgba(255,217,168,.6), 0 0 12px rgba(255,143,184,.5); }
+.us-ev.soon { background: rgba(255,217,168,.06); box-shadow: inset 0 0 0 1.5px rgba(255,217,168,.45); }
+.us-ev.soon::before { box-shadow: 0 0 0 2px var(--gold), 0 0 18px var(--gold); }
+.us-ev .md { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-2); }
+.us-ev .mt { font: 600 17px/1.25 'Cormorant Garamond', serif; margin-top: 2px; }
+.us-ev .ms { font-size: 13.5px; line-height: 1.45; color: var(--muted); margin-top: 3px; } .us-ev .ms b { font-weight: 500; color: var(--ink); }
+.us-more { margin-top: 10px; width: 100%; }
 .onb .oe { font-size: 66px; line-height: 1.1; display: inline-block; animation: hb 1.8s ease-in-out infinite; filter: drop-shadow(0 8px 20px rgba(255,120,170,.5)); }
 .onb { animation: rise .5s cubic-bezier(.3,1.3,.5,1); }
 .dots { display: flex; gap: 8px; justify-content: center; } .dots i { width: 8px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.25); transition: width .35s, background .35s; } .dots i.on { width: 26px; background: var(--gold); }
@@ -1096,16 +1135,18 @@ body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-event
     <button class="link" id="letClose">Close</button>
   </section>
   <section class="screen" id="scUs" hidden>
+    <div class="glass us-otd" id="usOtd" hidden></div>
     <div class="glass center">
       <div class="couple"><div class="av" id="usMe">Y</div><span class="heart">💗</span><div class="av" id="usThem">P</div></div>
       <div class="count" id="usDays">0</div><p class="muted small" id="usDaysLbl">days together</p>
       <p class="small" id="usNext" style="margin-top:8px"></p>
     </div>
-    <div class="glass"><div class="bigstats" id="usStats"></div></div>
+    <div class="glass us-tog" id="usTog"></div>
+    <div class="glass stack" style="text-align:left"><h3>Our numbers 🔢</h3><div class="us-nums" id="usStats"></div></div>
+    <div class="glass stack" style="text-align:left"><h3>Our story 📖</h3><p class="muted small">Everything you two have made, newest first.</p><div class="us-tl" id="usMem"></div></div>
     <div class="glass stack" style="text-align:left"><div class="row2"><h3>This month's quest 🏆</h3><span id="usQDone"></span></div><p class="muted small">A shared goal. Hit all three together and you both get +100.</p><div id="usQuest"></div></div>
-    <div class="glass stack"><h3 style="text-align:left">Milestones ✨</h3><div class="badges" id="usBadges"></div></div>
     <div class="glass stack" style="text-align:left"><h3>Seasons 🗓️</h3><p class="muted small">A new two-week season every fortnight. Answer 10 of its 14 sparks together to complete it (+50 each).</p><div id="usSeasons"></div></div>
-    <div class="glass stack" style="text-align:left"><h3>Our sparks 📖</h3><p class="muted small">Every daily spark you both answered, kept forever.</p><div id="usMem"></div></div>
+    <div class="glass stack"><h3 style="text-align:left">Milestones ✨</h3><div class="badges" id="usBadges"></div></div>
     <button class="link" id="usClose">Close</button>
   </section>
 
@@ -1641,7 +1682,7 @@ function render(s) {
   if (window.drawDaily) drawDaily(s);
   if (window.drawDoors) drawDoors(s);
   for (const R of Object.values(ROOMS)) { try { if (R.home) R.home(s); if (R.isOpen && R.draw) R.draw(s); } catch (e) { console.error('room', R.key, e); } }
-  if (misOpen) drawMissions(); if (mapOpen) drawMap();
+  if (misOpen) drawMissions(); if (mapOpen) drawMap(); if (usOpen) drawUs();
   setT($('tally'), (s.stats && s.stats.sessions) || 0);
   if (s.thinkFrom && s.thinkFrom > +store.get('thinkSeen', 0)) {
     store.set('thinkSeen', s.thinkFrom);
@@ -2539,7 +2580,7 @@ const BADGES = [
   ['⏳', '10 hours together', S => S.minutes >= 600], ['✨', '7 sparks', S => S.sparks >= 7], ['📖', '50 sparks', S => S.sparks >= 50],
   ['🔥', '7-day streak', (S, K) => K.best >= 7], ['🌕', '30-day streak', (S, K) => K.best >= 30], ['💌', 'First coupon honoured', S => S.honoured >= 1],
   ['💭', '25 heartbeats sent', S => S.thinks >= 25], ['🏆', 'Monthly quest', S => S.quests >= 1], ['🗓️', '100 days in the app', (S, K, d) => d >= 100]];
-function openUs() { audio(); usOpen = true; show('scUs'); drawUs(); route().then(() => usOpen && drawUs()); }
+function openUs() { audio(); usOpen = true; usEdit = false; usTlN = 30; usTlKey = ''; show('scUs'); drawUs(); route().then(() => usOpen && drawUs()); }
 // ======================= LIVE UPDATES =======================
 // A live connection tells this phone the moment something changes, so it only asks the server when there's news.
 // If the connection drops, it falls back to polling, paced by the server so the day's free allowance never runs out.
@@ -2739,10 +2780,18 @@ document.querySelectorAll('.ltabs button').forEach(b => b.addEventListener('clic
 $('letBtn').addEventListener('click', () => openLetters());
 $('letClose').addEventListener('click', () => { letOpen = false; letReading = null; $('over').classList.remove('show'); route(); });
 
+const US_DAY = 86400000;
+let usEdit = false, usTimer = null, usTlKey = '', usTlN = 30;
+const usDate = (t, o) => new Date(t).toLocaleDateString(undefined, o || { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const usYmd = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function usDoorText(s) {   // the door's subtitle doubles as a tiny countdown (used by doors.js)
+  const N = s.next, now = Date.now(); if (!N) return null;
+  return usYmd(N.at) === usYmd(now) ? 'Together today 🥂' : N.at > now ? `${Math.ceil((new Date(usYmd(N.at) + 'T00:00:00') - new Date(usYmd(now) + 'T00:00:00')) / US_DAY)}d till you meet` : null;
+}
 function drawUs() {
-  const s = state; if (!s) return; const S = s.stats || {}, K = (s.games && s.games.streak) || {}, set = s.settings || {};
+  const s = state; if (!s || !s.partner) return; const S = s.stats || {}, K = (s.games && s.games.streak) || {}, set = s.settings || {};
   $('usMe').textContent = initial(s.me.name); $('usThem').textContent = initial(s.partner.name);
-  const DAY = 86400000, start = set.anniv ? new Date(set.anniv + 'T00:00:00').getTime() : set.created || Date.now();
+  const DAY = US_DAY, start = set.anniv ? new Date(set.anniv + 'T00:00:00').getTime() : set.created || Date.now();
   const days = Math.max(0, Math.floor((Date.now() - start) / DAY)), appDays = set.created ? Math.floor((Date.now() - set.created) / DAY) : 0;
   $('usDays').textContent = days; $('usDaysLbl').textContent = set.anniv ? 'days together 💍' : 'days on Stop, Drop & Love';
   if (set.anniv) {
@@ -2751,8 +2800,13 @@ function drawUs() {
     $('usNext').innerHTML = left === 0 ? `<b style="color:var(--gold)">Happy ${yrs}-year anniversary 🥂</b>` : `${left} day${left > 1 ? 's' : ''} until your ${yrs}-year anniversary 🥂`;
   } else $('usNext').innerHTML = '<button class="link" id="usAnniv" style="min-height:0">Add your anniversary in Settings 💍</button>';
   if ($('usAnniv')) $('usAnniv').onclick = openSettings;
-  $('usStats').innerHTML = [[S.sessions || 0, 'sessions'], [Math.round((S.minutes || 0) / 6) / 10, 'hours together'], [S.sparks || 0, 'sparks shared'],
-    [K.best || 0, 'best streak'], [S.honoured || 0, 'coupons honoured'], [S.thinks || 0, 'heartbeats sent']].map(([v, l], i) => `<div style="--i:${i}"><b>${v}</b>${l}</div>`).join('');
+  drawUsNext(s);
+  // our numbers: compact, one glance
+  const A = s.arcade || {}, R = A.record || {}, fl = (s.loops && s.loops.garden && s.loops.garden.flowers) || [], letO = (s.letters || []).filter(x => x.openedAt).length;
+  $('usStats').innerHTML = [['💞', S.sessions || 0, 'sessions'], ['⏳', Math.round((S.minutes || 0) / 6) / 10, 'hours'], ['✨', S.sparks || 0, 'sparks'], ['🔥', K.best || 0, 'best streak'],
+    ['💌', letO, 'letters opened'], ['🌷', fl.length, 'blooms'], ...((s.met || []).length ? [['🥂', s.met.length, 'times met']] : []),
+    ...(R.me || R.them || R.ties ? [['🕹️', `${R.me || 0}–${R.them || 0}`, 'arcade you–them']] : []), ['💭', S.thinks || 0, 'heartbeats'], ['🎟️', S.honoured || 0, 'coupons']]
+    .slice(0, 8).map(([e, v, l], i) => `<div style="--i:${i}"><i>${e}</i><b>${v}</b>${l}</div>`).join('');
   const Q = s.quest || { goal: {} }, lbl = { sessions: '💞 Sessions together', sparks: '✨ Sparks answered', games: '🎮 Game rounds' };
   $('usQDone').textContent = Q.done ? 'Complete! 🎉' : '';
   $('usQuest').innerHTML = ['sessions', 'sparks', 'games'].map(k => `<div class="qbar"><div class="row2"><span>${lbl[k]}</span><span>${Math.min(Q[k] || 0, Q.goal[k])}/${Q.goal[k]}</span></div><div class="prog2"><i style="width:${Math.min(100, (Q[k] || 0) / Q.goal[k] * 100)}%"></i></div></div>`).join('');
@@ -2760,13 +2814,119 @@ function drawUs() {
   const SN = s.games && s.games.season, past = (SN && SN.past) || [];
   $('usSeasons').innerHTML = (SN ? `<div class="season"><span class="se">${SN.e}</span><span style="flex:1"><b>Now: ${esc(SN.name)}</b><small>Day ${SN.dayIn} of 14 · ${Math.min(SN.n, SN.goal)}/${SN.goal} answered together${SN.done ? ' · complete 🏆' : ''}</small><div class="sbar"><i style="width:${Math.min(100, SN.n / SN.goal * 100)}%"></i></div></span></div>` : '')
     + (past.length ? `<div class="badges" style="margin-top:10px">${past.map(p => `<div class="bdg on"><i>${p.e}</i>${esc(p.name)}</div>`).join('')}</div>` : '<p class="muted small" style="margin-top:8px">Completed seasons collect here 🏆</p>');
+  drawUsStory(s);
+}
+function usEvents(s) {   // everything with a date, as one story
   const SE = { firsts: '🌱', unspoken: '🤫', senses: '🌹', future: '🌙', tease: '🔥', roots: '🌳', gratitude: '🕯️' };
-  const M = s.memories || [], them = esc(s.partner.name);
-  $('usMem').innerHTML = M.length ? M.slice(0, 60).map((m, i) => `<div class="mem" style="animation-delay:${Math.min(i, 8) * 50}ms"><div class="md">${new Date(m.day + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</div><div class="mq">${m.sk && SE[m.sk] ? SE[m.sk] + ' ' : ''}${esc(m.q)}</div><div class="ma"><b>You:</b> ${esc(m.me || '')}</div><div class="ma"><b>${them}:</b> ${esc(m.them || '')}</div></div>`).join('')
-    : '<p class="muted small">Answer today\'s spark together and your first memory lands here ✨</p>';
+  const them = esc(s.partner.name), set = s.settings || {}, E = [], now = Date.now();
+  if (set.anniv) E.push({ t: new Date(set.anniv + 'T12:00:00').getTime(), e: '💍', title: 'Where it all began', sub: `Day one of ${esc(s.me.name)} & ${them}` });
+  if (set.created) E.push({ t: set.created, e: '📱', title: 'You found Stop, Drop & Love', sub: 'The first door opened 🚪' });
+  for (const m of s.met || []) E.push({ t: m.at, e: '🥂', title: m.place ? `Together in ${esc(m.place)}` : 'Together again', sub: 'The countdown hit zero 💞' });
+  if (s.next && s.next.at <= now && usYmd(s.next.at) !== usYmd(now)) E.push({ t: s.next.at, e: '🥂', title: s.next.place ? `Together in ${esc(s.next.place)}` : 'Together again', sub: 'The countdown hit zero 💞' });
+  for (const m of s.memories || []) E.push({ t: new Date(m.day + 'T12:00:00').getTime(), e: (m.sk && SE[m.sk]) || '✨', title: esc(m.q), sub: `<b>You:</b> ${esc(m.me || '')}<br><b>${them}:</b> ${esc(m.them || '')}`, mem: m });
+  for (const L of s.letters || []) if (L.openedAt) E.push({ t: L.openedAt, e: '💌', title: L.mine ? `${them} opened your letter` : 'You opened their letter', sub: L.when ? `“Open when ${esc(L.when)}”` : 'The sealed one 🔐' });
+  for (const f of (s.loops && s.loops.garden && s.loops.garden.flowers) || []) if (f.at) E.push({ t: f.at, e: f.e || '🌷', title: `“${esc(f.name)}” bloomed`, sub: f.mine ? 'You named it' : `${them} named it` });
+  for (const T of (s.arcade && s.arcade.meta && s.arcade.meta.trophies) || []) for (const w of ['me', 'them']) if (T[w]) E.push({ t: T[w], e: T.e, title: `${w === 'me' ? 'You' : them} won ${esc(T.name)}`, sub: esc(T.d) });
+  if (s.lastSess && s.lastSess.n) E.push({ t: s.lastSess.at, e: '💞', title: `Session #${s.lastSess.n}`, sub: 'Dropped everything for each other' });
+  return E.filter(x => x.t && x.t <= now + 60000).sort((a, b) => b.t - a.t);
+}
+function drawUsStory(s) {
+  const E = usEvents(s), now = new Date(), td = now.getDate(), N = s.next;
+  // on this day: same date, a month or a year (or more) ago. Memories first.
+  let otd = null;
+  for (const x of E) {
+    const d = new Date(x.t); if (d.getDate() !== td || usYmd(x.t) === usYmd(now)) continue;
+    const mo = (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth(); if (mo < 1) continue;
+    const score = (x.mem ? 1000 : 0) + (mo % 12 === 0 ? 500 : 0) + mo;
+    if (!otd || score > otd.score) otd = { x, mo, score };
+  }
+  $('usOtd').hidden = !otd;
+  if (otd) {
+    const { x, mo } = otd, lbl = mo % 12 === 0 ? `${mo / 12 === 1 ? 'One year' : mo / 12 + ' years'} ago today` : `${mo === 1 ? 'One month' : mo + ' months'} ago today`;
+    setH($('usOtd'), `<div class="ok">🕰️ On this day · ${lbl}</div><div class="oq">${x.e} ${x.title}</div>${x.mem ? `<div class="oa">${x.sub}</div>` : `<div class="oa muted">${x.sub}</div>`}`);
+  }
+  const key = E.length + ':' + (E[0] ? E[0].t : 0) + ':' + usTlN + ':' + (N ? N.at + N.place : '');
+  if (key === usTlKey && $('usMem').innerHTML) return; usTlKey = key;
+  let html = '', lastMo = '';
+  if (N && N.at > Date.now()) html += `<div class="mo">Coming up</div><div class="us-ev soon" data-e="🗓️"><div class="md">${usDate(N.at)}</div><div class="mt">Next time together${N.place ? ` · ${esc(N.place)}` : ''}</div><div class="ms">The next chapter. Counting every second ⏳</div></div>`;
+  E.slice(0, usTlN).forEach((x, i) => {
+    const mo = new Date(x.t).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    if (mo !== lastMo) { html += `<div class="mo">${mo}</div>`; lastMo = mo; }
+    html += `<div class="us-ev" data-e="${x.e}" style="animation-delay:${Math.min(i, 8) * 45}ms"><div class="md">${usDate(x.t, { weekday: 'short', day: 'numeric', month: 'short' })}</div><div class="mt">${x.title}</div>${x.sub ? `<div class="ms">${x.sub}</div>` : ''}</div>`;
+  });
+  if (!E.length) html += '<p class="muted small">Your story starts here. Answer today\'s spark together and the first page writes itself ✨</p>';
+  setH($('usMem'), html + (E.length > usTlN ? `<button class="btn ghost us-more" id="usMore">Show older memories (${E.length - usTlN})</button>` : ''));
+  if ($('usMore')) $('usMore').onclick = () => { play('tap'); usTlN += 40; drawUsStory(state); };
+}
+function drawUsNext(s) {
+  if (usEdit) return;   // don't wipe the form under their thumbs
+  const N = s.next, el = $('usTog'), them = esc(s.partner.name), now = Date.now();
+  el.classList.remove('today');
+  if (!N || (N.at < now && usYmd(N.at) !== usYmd(now))) {
+    setH(el, `<h3>Next time together 💞</h3><p class="muted small" style="margin:6px 0 12px">${N ? 'That one happened 🥹 When\'s the next?' : `Pick the day you'll next be in the same room. ${them} gets told, and you both watch it tick down.`}</p><button class="btn wide" id="usSetN">🗓️ Set the date</button>`);
+    $('usSetN').onclick = () => usForm(s); usTick(false); return;
+  }
+  const by = N.mine ? 'You' : them;
+  if (usYmd(N.at) === usYmd(now)) {
+    el.classList.add('today');
+    setH(el, `<div class="big">It's today 🥂</div><p>${N.place ? `See you in <b>${esc(N.place)}</b>. ` : ''}${N.at > now ? `<span id="usLeftT"></span>` : 'Go hold each other. The app can wait 💞'}</p><div class="us-btns" style="margin-top:12px"><button class="btn ghost" id="usSetN">Plan the next one</button></div>`);
+    $('usSetN').onclick = () => usForm(s);
+    const k = 'usCeleb' + usYmd(N.at);
+    if (!store.get(k, '')) { store.set(k, '1'); setTimeout(() => { if (!usOpen) return; confetti(110); play('win'); haptic([40, 60, 40, 60, 120]); }, 350); }
+    usTick(N.at > now); return;
+  }
+  setH(el, `<h3>Next time together</h3><div class="where">${usDate(N.at, { weekday: 'long', day: 'numeric', month: 'long' })}${N.place ? ` · 📍 ${esc(N.place)}` : ''}</div>
+    <div class="us-cd" aria-live="off"><div><b id="usCdD">0</b>days</div><div><b id="usCdH">0</b>hours</div><div><b id="usCdM">0</b>mins</div><div><b id="usCdS">0</b>secs</div></div>
+    <div class="us-pb" role="progressbar" aria-label="Time apart, done"><i id="usPbI"></i><span id="usPbS">💗</span><span class="end">🫂</span></div>
+    <div class="us-pl"><span>${N.since ? 'Last together ' + usDate(N.since, { day: 'numeric', month: 'short' }) : 'Apart'}</span><span id="usPbP"></span></div>
+    <p class="muted small">Set by ${by}${N.set ? ' · ' + ago(N.set) : ''}</p>
+    <div class="us-btns"><button class="btn ghost" id="usSetN">Change it</button></div>`);
+  $('usSetN').onclick = () => usForm(s); usTick(true);
+}
+function usTick(on) {
+  clearInterval(usTimer); usTimer = null; if (!on) return;
+  const step = () => {
+    const s = state, N = s && s.next;
+    if (!usOpen || $('scUs').hidden || !N) { clearInterval(usTimer); usTimer = null; return; }
+    const now = Date.now(), left = Math.max(0, N.at - now);
+    if (left === 0 || (usYmd(N.at) === usYmd(now) && !$('usTog').classList.contains('today'))) { clearInterval(usTimer); usTimer = null; drawUsNext(s); return; }
+    if ($('usLeftT')) { const h = Math.floor(left / 3600000), m = Math.floor(left / 60000) % 60; setT($('usLeftT'), `${h ? h + 'h ' : ''}${m}m to go ⏳`); return; }
+    if (!$('usCdD')) return;
+    const p2 = n => String(n).padStart(2, '0');
+    setT($('usCdD'), Math.floor(left / US_DAY)); setT($('usCdH'), p2(Math.floor(left / 3600000) % 24)); setT($('usCdM'), p2(Math.floor(left / 60000) % 60)); setT($('usCdS'), p2(Math.floor(left / 1000) % 60));
+    const from = N.since || N.set || now, pct = Math.max(2, Math.min(100, (now - from) / Math.max(1, N.at - from) * 100));
+    $('usPbI').style.width = pct + '%'; $('usPbS').style.left = pct + '%'; setT($('usPbP'), `${Math.floor(pct)}% of the wait done`);
+    $('usPbI').parentNode.setAttribute('aria-valuenow', Math.floor(pct));
+  };
+  step(); usTimer = setInterval(step, 1000);
+}
+function usForm(s) {
+  audio(); play('tap'); usEdit = true; usTick(false);
+  const N = s.next && s.next.at > Date.now() ? s.next : null, tm = new Date(Date.now() + US_DAY);
+  const d0 = N ? usYmd(N.at) : usYmd(tm), t0 = N && (new Date(N.at).getHours() || new Date(N.at).getMinutes()) ? new Date(N.at).toTimeString().slice(0, 5) : '';
+  const last = s.next ? (s.next.at < Date.now() ? s.next.at : s.next.since) : null;
+  setH($('usTog'), `<h3>Next time together 💞</h3><div class="us-form">
+    <div class="two"><div><label class="lbl" for="usFD">The day</label><input class="field" type="date" id="usFD" min="${usYmd(Date.now())}" value="${d0}"></div>
+    <div><label class="lbl" for="usFT">Time (optional)</label><input class="field" type="time" id="usFT" value="${t0}"></div></div>
+    <div><label class="lbl" for="usFP">Where (optional)</label><input class="field" id="usFP" maxlength="60" placeholder="Paris, the airport, your place…" value="${esc(N ? N.place : '')}"></div>
+    <div><label class="lbl" for="usFL">Last time you were together (for the progress bar)</label><input class="field" type="date" id="usFL" max="${usYmd(Date.now())}" value="${last ? usYmd(last) : ''}"></div>
+    <div class="us-btns"><button class="btn" id="usFSave">Start the countdown ⏳</button></div>
+    <div class="us-btns">${s.next ? '<button class="link" id="usFClear">Remove date</button>' : ''}<button class="link" id="usFCancel">Cancel</button></div></div>`);
+  $('usFCancel').onclick = () => { usEdit = false; play('close'); drawUsNext(state); };
+  if ($('usFClear')) $('usFClear').onclick = async () => { const r = await api('/us/next', { clear: true }); if (!r.ok) return toast("Couldn't change it. Try again."); usEdit = false; await route(); drawUs(); };
+  $('usFSave').onclick = async () => {
+    const d = $('usFD').value; if (!d) { toast('Pick the day first 🗓️'); return $('usFD').focus(); }
+    const at = new Date(d + 'T' + ($('usFT').value || '00:00') + ':00').getTime(), lv = $('usFL').value;
+    if (!(at > Date.now() - 60000) && d !== usYmd(Date.now())) return toast('That day already happened. Pick one ahead 💫');
+    $('usFSave').disabled = true;
+    const r = await api('/us/next', { at, place: $('usFP').value.trim(), since: lv ? new Date(lv + 'T12:00:00').getTime() : null });
+    if (!r.ok) { $('usFSave').disabled = false; return toast("Couldn't save it. Check your connection."); }
+    usEdit = false; play('win'); confetti(60); haptic([30, 50, 30]); toast(`Countdown on. ${s.partner.name} knows 💞`);
+    await route(); drawUs();
+  };
 }
 $('usBtn').addEventListener('click', openUs);
-$('usClose').addEventListener('click', () => { usOpen = false; $('over').classList.remove('show'); route(); });
+$('usClose').addEventListener('click', () => { usOpen = false; usEdit = false; usTick(false); $('over').classList.remove('show'); route(); });
 
 // ======================= ONBOARDING =======================
 // A four-card swipeable intro shown once after pairing (localStorage sdl-onb). Notifications are asked for on the ring card, after the reason.
