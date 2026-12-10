@@ -131,6 +131,34 @@ export async function uiTests(base, filter) {
     await A.click('#arcClose'); await B.click('#arcClose');
   });
 
+  t('arcade: leaving a duel mid-round offers a forfeit, not a replay', async check => {   // BUGS.md #5
+    const r = await apiIn(A, '/a/start', { game: 'darts', stake: 5 }); check(r.ok, 'challenge sent');
+    await A.evaluate(() => route()); await A.click('#arcBtn'); await waitOpen(A, 'scArcade');
+    await A.click('#arcGo'); check(await A.waitForSelector('#arcPlay:not([hidden])', { timeout: 4000 }).then(() => true, () => false), 'stage opens');
+    await A.reload(); await A.waitForSelector('#vHome:not([hidden])', { timeout: 10000 });
+    await A.click('#arcBtn'); await waitOpen(A, 'scArcade'); await A.waitForSelector('#arcGo', { timeout: 6000 });
+    check(/left mid-round/i.test(await A.textContent('#arcGo')), 'lobby button says you left mid-round', await A.textContent('#arcGo'));
+    await A.click('#arcGo');
+    check(await A.waitForSelector('#sheet.show #shYes', { timeout: 3000 }).then(() => true, () => false), 'asks to forfeit instead of replaying');
+    check(/already started/i.test(await A.textContent('#sheetIn')) && await A.isHidden('#arcPlay'), 'no replay stage, explains why');
+    await A.click('#shYes');
+    await A.waitForFunction(() => state.arcade.match && state.arcade.match.mine != null, null, { timeout: 5000 }).catch(() => {});
+    check(await A.evaluate(() => state.arcade.match.mine === state.arcade.match.worst), 'forfeit locks in the worst score');
+    await apiIn(A, '/a/cancel', {}); await A.click('#arcClose');
+  });
+
+  t('offline banner shows when offline and hides when back', async check => {   // BUGS.md #7
+    const C = A.context(), vis = () => A.isVisible('#offline');
+    check(!(await vis()), 'hidden while online');
+    await C.setOffline(true);
+    check(await A.waitForSelector('#offline:not([hidden])', { timeout: 8000 }).then(() => true, () => false), 'shows on the offline event');
+    await A.evaluate(() => { document.getElementById('offline').hidden = true; });
+    const r = await A.evaluate(() => api('/state'));
+    check(r.status === 0 && await vis(), 'a failed request (status 0) shows it', r);
+    await C.setOffline(false);
+    check(await A.waitForSelector('#offline', { state: 'hidden', timeout: 3000 }).then(() => true, () => false), 'hides when back online');
+  });
+
   t('no page errors on either phone', async check => { check(!errs.length, 'no pageerror events', errs.slice(0, 5).join(' || ')); });
 
   let res;
