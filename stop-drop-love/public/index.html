@@ -1314,9 +1314,11 @@ async function api(path, body) {
   try {
     const r = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-token': token || '', 'x-conn': CONN }, body: body ? JSON.stringify(body) : undefined });
     const pc = +r.headers.get('x-pace'); if (pc >= 0) pace = pc * 1000;
-    const d = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, ...d };
-  } catch (e) { return { ok: false, status: 0, error: 'offline' }; }
+    const d = await r.json().catch(() => ({})); netShow(false); return { ok: r.ok, status: r.status, ...d };
+  } catch (e) { netShow(true); return { ok: false, status: 0, error: 'offline' }; }
 }
+function netShow(off) { const o = $('offline'); if (o && o.hidden !== !off) o.hidden = !off; }   // #offline banner: request failed (status 0) or the browser says offline
+addEventListener('offline', () => netShow(true)); addEventListener('online', () => netShow(false)); if (navigator.onLine === false) netShow(true);
 let toastT;
 function toast(msg) {
   document.querySelectorAll('.toast').forEach(t => t.remove());

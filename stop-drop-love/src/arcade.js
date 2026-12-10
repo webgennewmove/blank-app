@@ -192,6 +192,13 @@ export async function arcadeApi(path, body, ctx) {
     if (!M || M.state === 'done') return { ok: true };
     A.match = null; await notify(them, `${nm} called off the match`, 'No points, no forfeit.'); return ok();
   }
+  if (path === '/a/begin') {   // a duel round starts on this phone: one attempt per round, so quitting or reloading can't buy a replay
+    if (!M || M.state !== 'play' || ARCADE[M.game].turns || body.id !== M.id) return { error: 'none' };
+    if (M.scores[side] != null) return { error: 'played' };
+    M.begun = M.begun || {};
+    if (M.begun[side]) return { error: 'begun' };
+    M.begun[side] = Date.now(); return ok();
+  }
   if (path === '/a/score') {   // a duel round finished
     if (!M || M.state !== 'play' || ARCADE[M.game].turns || body.id !== M.id) return { error: 'none' };
     if (M.scores[side] != null) return { ok: true };
@@ -241,6 +248,7 @@ export function arcadeView(pair, side) {
   if (M && !(M.state === 'done' && Date.now() - M.at > 12 * 3600000)) {
     match = { id: M.id, game: M.game, by: rel(M.by), stake: M.stake, heat: M.heat, forfeit: M.forfeit, seed: M.seed, state: M.state, winner: rel(M.winner),
       mine: M.scores[side] ?? null, theirsIn: M.scores[them] != null, theirs: M.state === 'done' || M.scores[side] != null ? M.scores[them] ?? null : null };
+    if (LIMITS[M.game]) { match.begun = !!(M.begun && M.begun[side]); match.worst = ARCADE[M.game].low ? LIMITS[M.game][1] : LIMITS[M.game][0]; }   // duels: did I already start my one attempt, and what a walk-out scores
     if (M.pong) match.pong = { mine: M.pong.cups[side], theirs: M.pong.cups[them], turn: rel(M.pong.turn), throws: M.pong.throws, hits: M.pong.hits,
       log: M.pong.log.map(x => ({ by: rel(x.by), cup: x.cup, at: x.at })) };
     if (M.pens) Object.assign(match, pensView(M, side));
