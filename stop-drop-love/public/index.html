@@ -350,7 +350,13 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .c4c { aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.06); box-shadow: inset 0 2px 4px rgba(0,0,0,.45); cursor: pointer; position: relative; }
 .c4c.m::after, .c4c.t::after { content: ''; position: absolute; inset: 7%; border-radius: 50%; box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 6px rgba(0,0,0,.25), 0 3px 6px rgba(0,0,0,.35); }
 .c4c.m::after { background: radial-gradient(circle at 35% 30%, #ffd1e3, #ff5c93); } .c4c.t::after { background: radial-gradient(circle at 35% 30%, #e2d6ff, #8b6dff); }
-.c4c.drop::after { animation: fall .45s cubic-bezier(.4,0,.6,1.4) both; } @keyframes fall { from { transform: translateY(calc(var(--h) * -115%)); } }
+.c4c.drop::after { animation: fall calc(.26s + var(--h) * .07s) linear both; }
+@keyframes fall { 0% { transform: translateY(calc(var(--h) * -118%)); animation-timing-function: cubic-bezier(.5,0,1,1); }
+  68% { transform: translateY(0) scale(1.06, .9); animation-timing-function: cubic-bezier(0,0,.4,1); } 80% { transform: translateY(-14%) scale(.97, 1.03); animation-timing-function: cubic-bezier(.6,0,1,1); }
+  90% { transform: translateY(0) scale(1.03, .96); } 95% { transform: translateY(-4%); } 100% { transform: translateY(0); } }
+.c4c.ghost::after { content: ''; position: absolute; inset: 7%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,209,227,.35), rgba(255,92,147,.18)); box-shadow: inset 0 0 0 2px rgba(255,209,227,.45); }
+.c4 { touch-action: manipulation; } .c4c { transition: background .2s; } .c4c.colon { background: rgba(255,255,255,.1); }
+@media (prefers-reduced-motion: reduce) { .c4c.drop::after { animation-duration: .01s; } }
 .c4c.win::after { box-shadow: 0 0 0 3px #ffe2bd, 0 0 16px #ffe2bd; animation: glowp 1.1s ease-in-out infinite; }
 @keyframes glowp { 50% { opacity: .6; } }
 .c4 .colhint { outline: 2px solid rgba(255,226,189,.35); }
@@ -2322,9 +2328,12 @@ function drawWS(W, c, them, prev) {
 }
 
 // ---------- four hearts ----------
+let c4Busy = false, c4Mine = -1;   // a heart this phone already dropped (so the server's echo doesn't drop it twice)
+const c4Land = (board, col, K = 7, R = 6) => { for (let r = R - 1; r >= 0; r--) if (board[r * K + col] === '.') return r * K + col; return -1; };
 function drawC4(C, c, them, prev) {
   const R = 6, K = 7, win = new Set((C.line || []).map(([r, k]) => r * K + k)), last = C.last ? C.last[0] * K + C.last[1] : -1;
-  const moved = !prev || prev.board !== C.board;
+  let moved = !prev || prev.board !== C.board;
+  if (last === c4Mine) { moved = false; c4Mine = -1; }
   if (prev && moved && C.turn === 'me' && !C.winner) { play('check', .7); haptic(30); }
   if (prev && !prev.winner && C.winner) { if (C.winner === 'me') { play('win'); confetti(100); haptic([40, 40, 160]); } else if (C.winner === 'them') play('nope'); else play('reveal'); }
   const status = C.winner === 'me' ? 'You win! 🏆 +15' : C.winner === 'them' ? `${them} wins 😏` : C.winner === 'draw' ? "It's a draw 🤝 +5 each" : C.turn === 'me' ? 'Your move 💗 tap a column' : `${them} is thinking… 🤔`;
@@ -2333,9 +2342,24 @@ function drawC4(C, c, them, prev) {
     <div class="c4" id="c4">${[...C.board].map((x, i) => `<div class="c4c ${x === 'm' ? 'm' : x === 't' ? 't' : ''}${i === last && moved && !C.winner ? ' drop' : ''}${win.has(i) ? ' win' : ''}" data-col="${i % K}" style="--h:${(i / K | 0) + 1}"></div>`).join('')}</div>
     ${C.winner ? '<button class="btn wide" id="c4New" style="margin-top:14px">Rematch 💗</button>' : ''}`;
   if (C.winner) { $('c4New').onclick = () => gAct('/g/c4/new'); return; }
-  $('c4').onclick = async e => {
-    const el = e.target.closest('.c4c'); if (!el || C.turn !== 'me') { if (el) play('nope', .4); return; }
-    play('lock', .7); haptic(20); const r = await gAct('/g/c4/move', { col: +el.dataset.col }); if (!r.ok) play('nope', .5);
+  const board = $('c4'), cells = [...board.children];
+  const aim = col => { cells.forEach((el, i) => { el.classList.toggle('colon', col != null && i % K === col); el.classList.remove('ghost'); });
+    if (col != null && C.turn === 'me' && !c4Busy) { const i = c4Land(C.board, col); if (i >= 0) cells[i].classList.add('ghost'); } };
+  const colAt = e => { const el = document.elementFromPoint(e.clientX, e.clientY), cc = el && el.closest && el.closest('.c4c'); return cc ? +cc.dataset.col : null; };
+  board.onpointermove = e => { if (e.pointerType === 'mouse') aim(colAt(e)); };
+  board.onpointerleave = () => aim(null);
+  board.onclick = async e => {
+    const el = e.target.closest('.c4c'); if (!el) return;
+    if (C.turn !== 'me' || c4Busy) { play('nope', .4); return; }
+    const col = +el.dataset.col, i = c4Land(C.board, col); if (i < 0) { play('nope', .4); haptic(10); return; }
+    // drop it right now; the server confirms behind the scenes
+    c4Busy = true; aim(null); const cell = cells[i]; cell.style.setProperty('--h', (i / K | 0) + 1); cell.classList.add('m', 'drop');
+    play('lock', .6); haptic(14);
+    setTimeout(() => { play('tap', .45); haptic(22); }, 260 + ((i / K | 0) + 1) * 70 * .68);
+    const st = c.querySelector('p.center'); if (st) st.textContent = `Sent 💗 ${state.partner.name}'s move`;
+    c4Mine = i; const r = await api('/g/c4/move', { col }); c4Busy = false;
+    if (!r.ok) { c4Mine = -1; play('nope', .5); }
+    await route(); drawPlay(true);
   };
 }
 
@@ -3010,7 +3034,16 @@ $('scOnboard').addEventListener('keydown', e => { if (e.key === 'ArrowRight') on
   const end = () => { if (x0 == null) return; x0 = null; tr.classList.remove('drag'); if (!lockX) return; const w = v.clientWidth || 360; if (Math.abs(dx) > Math.min(70, w * .18)) onbGo(onbI + (dx < 0 ? 1 : -1)); else drawOnb(); };
   v.addEventListener('pointerup', end); v.addEventListener('pointercancel', end);
 })();
-try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {}); } catch (e) {}
+try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  // a new version takes over: reload into it straight away when idle, otherwise the next time the app comes back to the front
+  const hadSW = !!navigator.serviceWorker.controller; let fresh = false;
+  const idle = () => !arcRun && !document.querySelector('#scIncoming:not([hidden]), #scCalling:not([hidden]), #scSession:not([hidden])');
+  const swap = () => { if (fresh && document.visibilityState === 'visible' && idle()) { fresh = false; location.reload(); } };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW) { fresh = true; swap(); } });
+  navigator.serviceWorker.register('/sw.js').then(reg => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { reg.update().catch(() => {}); swap(); } });
+  }).catch(() => {});
+} } catch (e) {}
 route();
 </script>
 <script src="/arc-fx.js"></script>
