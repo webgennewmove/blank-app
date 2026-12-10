@@ -1520,7 +1520,7 @@ async function route() {
     const s = await api('/state?day=' + today() + '&tz=' + new Date().getTimezoneOffset());
     if (my < routeDone) return;   // an older answer arrived after a newer one: ignore it, never step backwards
     routeDone = my;
-    $('offline').hidden = s.status !== 0;
+    netShow(s.status === 0 || navigator.onLine === false);
     if (s.status === 401) {
       if (s.gone) ask(`${s.gone} unpaired 💔`, 'Your pairing has ended. You can start fresh with a new partner code whenever you like.', 'OK', null);
       token = null; store.set('token', null); store.set('last', null); tellSW(); state = null;
