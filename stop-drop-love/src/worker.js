@@ -229,7 +229,7 @@ async function authed(req, env, url, body, path, pair, side) {
     return json({
       pushBudget: { cap: PUSH_CAP, sent: PB.n, held: PB.held, digest: !!(PB.dg && PB.dg === PB.day), window: ['19:00', '21:00'] },
       rain: { owe: rc(side), owed: pair[them] ? rc(them) : null }, ...(env.PUSH_LOG === '1' ? { pushLog: (await getJ(env, 'pushlog')) || [] } : {}),
-      settings: { quiet: pair[side].quiet || null, anniv: pair.anniv || null, created: pair.created || null, partnerQuiet: pair[them] ? inQuiet(pair[them]) : false,
+      settings: { quiet: pair[side].quiet || null, anyTime: !!pair[side].anyTime, anniv: pair.anniv || null, created: pair.created || null, partnerQuiet: pair[them] ? inQuiet(pair[them]) : false,
         partnerQuietTo: pair[them] && pair[them].quiet ? pair[them].quiet.to : null },
       seenThem, stats: pair.stats || {}, quest: { ...Q, goal: QUEST }, cap: { used: cap, max: GAME_CAP },
       shop: pair.shop, shopProps: (pair.shopProps || []).map(x => ({ id: x.id, op: x.op, item: x.item, target: x.target || null, mine: x.by === side,
@@ -242,7 +242,8 @@ async function authed(req, env, url, body, path, pair, side) {
       games: gamesView(pair, side, url.searchParams.get('day')), arcade: arcadeView(pair, side), loops: loopsView(pair, side, url.searchParams.get('day')),
       daily: dailyView(pair, side, url.searchParams.get('day')), rooms: roomsView(pair, side, url.searchParams.get('day')),
       me: { name: pair[side].name, side, notify: !!pair[side].sub, ep: pair[side].sub ? pair[side].sub.endpoint.slice(-24) : null },
-      partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo, notify: !!pair[them].sub, apple: !!(pair[them].sub && /push\.apple\.com/.test(pair[them].sub.endpoint)) } : null,
+      partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo, notify: !!pair[them].sub, apple: !!(pair[them].sub && /push\.apple\.com/.test(pair[them].sub.endpoint)),
+        tz: pair[them].tz || 0, anyTime: !!pair[them].anyTime } : null,
       invite: pair.invite,
       onMe: pair.rules[side], onPartner: pair.rules[them],
       instant: pair.instant[side], now: Date.now(),
@@ -267,6 +268,7 @@ async function authed(req, env, url, body, path, pair, side) {
   if (path === '/settings' && req.method === 'POST') {
     if (body.name !== undefined) { const n = cleanName(body.name); if (!n) return json({ error: 'name' }, 400); pair[side].name = n; }
     if (body.quiet !== undefined) pair[side].quiet = body.quiet && hm(body.quiet.from) != null && hm(body.quiet.to) != null ? { from: body.quiet.from, to: body.quiet.to } : null;
+    if (body.anyTime !== undefined) pair[side].anyTime = !!body.anyTime;   // "ring me whenever": skips the partner's late-night check
     if (body.anniv !== undefined) pair.anniv = /^\d{4}-\d{2}-\d{2}$/.test(body.anniv || '') ? body.anniv : null;
     if (Number.isFinite(+body.tz) && Math.abs(+body.tz) <= 900) pair[side].tz = +body.tz;
     await save(); return json({ ok: true });
