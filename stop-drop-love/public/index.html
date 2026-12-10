@@ -653,6 +653,81 @@ label.lbl { font-size: var(--t-sm); }
 .screen > .glass.center:first-child h2 { font-size: clamp(30px, 8.4vw, 38px); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .drop::after { display: none; } .door:active, .door:hover { transform: none; } }
 </style>
+<style id="v26">
+/* ===== 2026 refresh: deep-navy glass, mint + violet accents, bento layout ===== */
+:root { --space: #080d1f; --mint: #3ef0b5; --violet: #9d7bff; --gold: #8ff5d2;
+  --surface: rgba(22,30,60,.78); --line: rgba(255,255,255,.12); }
+.app { position: relative; z-index: 1; }
+body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(60% 40% at 0% 0%, rgba(62,240,181,.16), transparent 70%),
+              radial-gradient(55% 45% at 100% 30%, rgba(157,123,255,.18), transparent 70%),
+              radial-gradient(70% 50% at 50% 110%, rgba(255,120,180,.10), transparent 70%); }
+.app .glass:not(.hero) { border-radius: 24px;
+  background: linear-gradient(160deg, rgba(46,58,104,.62), rgba(16,22,48,.82) 75%); }
+.glass::after { background: linear-gradient(140deg, rgba(255,255,255,.45), rgba(255,255,255,.06) 35%, rgba(255,255,255,.02) 60%, rgba(62,240,181,.35)); }
+
+/* greeting */
+.greet { margin: var(--s2) var(--s1) var(--s4); }
+.greet .eyebrow { color: var(--mint); }
+.greet h1 { font: 700 clamp(28px, 8.4vw, 34px)/1.08 'Inter', sans-serif; letter-spacing: -.03em; margin-top: 6px; }
+.greet p { font: 400 clamp(18px, 5.2vw, 21px)/1.25 'Inter', sans-serif; color: rgba(190,205,255,.82); letter-spacing: -.01em; margin-top: 2px; }
+
+/* hero: wide balance-style card, ring on the right */
+.hero { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: var(--s3); align-items: center; text-align: left;
+  padding: var(--s5); border-radius: 26px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M180 200C230 120 260 150 300 90S360 10 400 0V200Z' fill='%233ef0b5' fill-opacity='.22'/%3E%3Cpath d='M250 200C290 150 320 160 350 110S390 50 400 40V200Z' fill='%239d7bff' fill-opacity='.25'/%3E%3C/svg%3E") right bottom / 100% 100% no-repeat,
+    radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.14), transparent 55%),
+    linear-gradient(150deg, rgba(40,70,110,.75), rgba(18,26,58,.85)); }
+.hero .couple { grid-column: 1; justify-content: flex-start; }
+.hero .av { width: 42px; height: 42px; font-size: 18px; }
+.hero .names { grid-column: 1; margin-top: 8px; font: 700 clamp(20px, 6vw, 24px)/1.15 'Inter', sans-serif; letter-spacing: -.02em; }
+.hero .presence { grid-column: 1; justify-self: start; }
+.hero .ringwrap { grid-column: 2; grid-row: 1 / 4; width: min(38vw, 150px); margin: 0; }
+.hero .ringin .big { font-size: clamp(22px, 7vw, 30px); }
+.hero .ringin .muted { font-size: 10.5px; line-height: 1.25; padding: 0 14px; }
+.hero .today, .hero .tday { grid-column: 1 / -1; justify-content: flex-start; }
+
+/* stat bento */
+.bento { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--s3); margin-top: var(--s3); }
+.stat { border-radius: 20px; padding: 14px 12px; min-height: 96px; display: flex; flex-direction: column; gap: 4px;
+  background: linear-gradient(160deg, rgba(46,58,104,.62), rgba(16,22,48,.82)); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(255,255,255,.08), 0 12px 28px rgba(0,0,0,.35); }
+.stat .sl { font: 600 12px/1.2 'Inter', sans-serif; color: rgba(220,228,255,.8); display: flex; align-items: center; gap: 6px; }
+.stat .si { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; font-size: 13px; background: rgba(62,240,181,.16); }
+.stat:nth-child(2) .si { background: rgba(255,150,90,.18); } .stat:nth-child(3) .si { background: rgba(157,123,255,.2); }
+.stat .sv { font: 700 clamp(20px, 6vw, 24px)/1.1 'Inter', sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stat .ss { font-size: 11px; color: var(--mint); font-weight: 600; }
+.stat .sbar { margin-top: auto; height: 5px; border-radius: 5px; background: rgba(255,255,255,.1); overflow: hidden; }
+.stat .sbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--mint), #a7ffe0); transition: width .6s var(--out); }
+
+/* room tiles (category-card style) */
+.door:not(.feat) { align-items: flex-start; text-align: left; gap: 3px; min-height: 132px; padding: 14px 12px 12px; border-radius: 20px;
+  background: radial-gradient(90% 60% at 0% 0%, hsl(var(--hue) 85% 65% / .16), transparent 70%), linear-gradient(160deg, rgba(46,58,104,.66), rgba(16,22,48,.86));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 0 1px rgba(255,255,255,.08), 0 12px 26px rgba(0,0,0,.36); }
+.door:not(.feat)::before { display: none; }
+.door:not(.feat) .qi { width: 40px; height: 40px; margin: 0 0 8px; border-radius: 13px; font-size: 21px;
+  background: hsl(var(--hue) 80% 60% / .2); box-shadow: inset 0 0 0 1px hsl(var(--hue) 90% 75% / .3); }
+.door:not(.feat) .dn { font: 600 14.5px/1.2 'Inter', sans-serif; letter-spacing: -.01em; }
+.door:not(.feat) .ds { font-size: 11px; color: rgba(220,228,255,.72); }
+.door:not(.feat)::after { content: ''; display: block; width: 100%; height: 5px; margin-top: auto; border-radius: 5px;
+  background: linear-gradient(90deg, hsl(var(--hue) 85% 65%) 0 var(--fill, 38%), rgba(255,255,255,.1) 0); transition: background .4s; }
+.door.lit:not(.feat) { --fill: 100%; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1.5px hsl(var(--hue) 90% 70% / .55), 0 0 26px hsl(var(--hue) 90% 60% / .3), 0 12px 26px rgba(0,0,0,.36); }
+.door:not(.feat):active { transform: scale(.97); }
+.rooms .door:not(.feat) .dotn { top: 10px; right: 10px; }
+/* the Arcade: a glowing "card" */
+.door.feat { border-radius: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M0 200C80 120 160 170 240 110S360 40 400 60V200Z' fill='%239d7bff' fill-opacity='.28'/%3E%3C/svg%3E") bottom / 100% 70% no-repeat,
+    radial-gradient(60% 90% at 90% 40%, rgba(62,240,181,.35), transparent 70%), linear-gradient(150deg, #1d2f5c, #141a3e 60%, #0f1230);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(62,240,181,.3), 0 18px 40px rgba(40,200,170,.18); }
+.door.feat .dn { font: 800 34px/1 'Inter', sans-serif; letter-spacing: -.03em; font-style: normal; background: linear-gradient(180deg, #fff, #b8ffe9); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 14px rgba(62,240,181,.35)); }
+.door.feat .dgo { background: linear-gradient(180deg, #b8ffe9, #3ef0b5); color: #06261c; box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 3px 0 #1a8a69; }
+.door.feat .qi { background: radial-gradient(circle at 50% 42%, rgba(62,240,181,.4), rgba(157,123,255,.25) 70%); box-shadow: inset 0 0 0 1px rgba(62,240,181,.4), 0 0 34px rgba(62,240,181,.35); }
+.lobby-h h3 { font: 700 24px/1.1 'Inter', sans-serif; letter-spacing: -.02em; }
+.lobby-h .eyebrow { color: var(--mint); }
+.top .brand { font: 700 18px/1 'Inter', sans-serif; letter-spacing: -.02em; }
+.top .brand em { color: var(--mint); font-style: normal; }
+@media (max-width: 370px) { .bento { gap: 8px; } .stat { padding: 12px 10px; } }
+</style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -765,12 +840,13 @@ label.lbl { font-size: var(--t-sm); }
 
   <!-- HOME (paired) -->
   <section id="vHome" hidden>
+    <div class="greet"><span class="eyebrow">The love leisure centre</span><h1 id="greetHi">Hi there,</h1><p>Here's what's waiting for you.</p></div>
     <div class="glass center hero">
       <div class="couple"><div class="av" id="avMe">Y</div><span class="heart">💗</span><div class="av" id="avThem">P</div></div>
       <div class="names" id="names">You &amp; them</div>
       <div class="presence" id="presence"><i class="pd"></i><span id="presTxt"></span></div>
       <div class="ringwrap">
-        <svg viewBox="0 0 200 200"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ff8fb8"/></linearGradient></defs>
+        <svg viewBox="0 0 200 200"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ef0b5"/><stop offset="1" stop-color="#9d7bff"/></linearGradient></defs>
           <circle class="track" cx="100" cy="100" r="90" fill="none" stroke-width="6"/>
           <circle class="prog" id="prog" cx="100" cy="100" r="90" fill="none" stroke-width="6" stroke-dasharray="565.5" stroke-dashoffset="565.5"/></svg>
         <div class="ringin"><div class="big" id="bigTime">—</div><div class="muted" id="bigState">No ring set on you yet</div></div>
@@ -779,13 +855,19 @@ label.lbl { font-size: var(--t-sm); }
       <div class="tday" id="tday"></div>
     </div>
 
+    <div class="bento" aria-label="Your numbers">
+      <div class="stat"><span class="sl"><i class="si">💞</i>Points</span><span class="sv" id="st26Pts">0</span><span class="ss" id="st26PtsSub"></span><span class="sbar"><i id="st26Bar" style="width:0"></i></span></div>
+      <div class="stat"><span class="sl"><i class="si">🔥</i>Streak</span><span class="sv" id="st26Streak">0</span><span class="ss" id="st26StreakSub">days in a row</span></div>
+      <div class="stat"><span class="sl"><i class="si">💗</i>Together</span><span class="sv" id="st26Ses">0</span><span class="ss">sessions</span></div>
+    </div>
+
     <div class="duo">
       <button class="btn drop" id="dropBtn">Drop now 💥</button>
       <button class="btn ghost think" id="thinkBtn" aria-label="Send a thinking of you heartbeat"><span class="te">💭</span><small>Thinking of you</small></button>
     </div>
     <p class="center" id="outChip" hidden style="margin-top:10px"><button class="chip" id="outChipBtn" style="border:0;cursor:pointer"><i class="dot"></i><span id="outChipTxt">Ringing…</span></button></p>
 
-    <div class="lobby-h"><span class="eyebrow">The love leisure centre</span><h3>Where to tonight?</h3></div>
+    <div class="lobby-h"><span class="eyebrow">Rooms</span><h3>Where to tonight?</h3></div>
     <nav class="qnav rooms" aria-label="Rooms">
       <button class="qn door feat" id="arcBtn" style="--i:0"><span class="qi">🕹️</span><span class="dn">Arcade</span><span class="ds">Quick duels, real stakes, cheeky forfeits</span><span class="dgo">Enter →</span></button>
       <button class="qn door" id="playBtn" style="--i:1;--hue:330"><span class="qi">🎮</span><span class="dn">Games</span><span class="ds">Play live</span></button>
@@ -1406,9 +1488,11 @@ async function api(path, body) {
   try {
     const r = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-token': token || '', 'x-conn': CONN }, body: body ? JSON.stringify(body) : undefined });
     const pc = +r.headers.get('x-pace'); if (pc >= 0) pace = pc * 1000;
-    const d = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, ...d };
-  } catch (e) { return { ok: false, status: 0, error: 'offline' }; }
+    const d = await r.json().catch(() => ({})); netShow(false); return { ok: r.ok, status: r.status, ...d };
+  } catch (e) { netShow(true); return { ok: false, status: 0, error: 'offline' }; }
 }
+function netShow(off) { const o = $('offline'); if (o && o.hidden !== !off) o.hidden = !off; }   // #offline banner: request failed (status 0) or the browser says offline
+addEventListener('offline', () => netShow(true)); addEventListener('online', () => netShow(false)); if (navigator.onLine === false) netShow(true);
 let toastT;
 function toast(msg) {
   document.querySelectorAll('.toast').forEach(t => t.remove());
@@ -1526,6 +1610,15 @@ $('joinBtn').addEventListener('click', async () => {
 // home
 const setT = (el, v) => { v = String(v); if (el.textContent !== v) el.textContent = v; };
 const setH = (el, v) => { if (el.__h !== v) { el.__h = v; el.innerHTML = v; } };
+function drawHome26(s) {
+  const h = new Date().getHours(), g = h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  setT($('greetHi'), `${g}, ${s.me.name}`);
+  const P = s.points || { me: 0, them: 0 }, K = (s.games && s.games.streak) || { n: 0 }, G = goal(s);
+  setT($('st26Pts'), P.me); setT($('st26PtsSub'), G.next ? `${G.left} to next treat` : `${s.partner.name}: ${P.them}`);
+  $('st26Bar').style.width = (G.next ? G.pct : 100) + '%';
+  setT($('st26Streak'), K.n || 0); setT($('st26StreakSub'), K.n ? (K.atRisk && !K.today ? 'keep it alive!' : 'days in a row') : 'start one today');
+  setT($('st26Ses'), (s.stats && s.stats.sessions) || 0);
+}
 function render(s) {
   state = s;
   if (!s.partner) { $('walletPill').hidden = true; return showInvite(s.invite); }
@@ -1533,6 +1626,7 @@ function render(s) {
   const them = s.partner.name;
   setT($('avMe'), initial(s.me.name)); setT($('avThem'), initial(them));
   setT($('names'), `${s.me.name} & ${them}`);
+  try { drawHome26(s); } catch (e) {}
   setT($('ringTitle'), `Ring ${them}`);
   setH($('dropBtn'), `Drop now 💥<small>rings ${esc(them)} right away</small>`);
   if (s.onPartner) {
@@ -1546,6 +1640,7 @@ function render(s) {
   $('gear').hidden = false;
   drawSpark(s); drawPresence(s); drawToday(s); drawPartnerPush(s); lettersNotice(s); if (letOpen) drawLetters(); drawHomeGarden(s); if (gardenOpen) drawGarden(); if (window.drawHomeArcade) { drawHomeArcade(s); if (arcOpen) drawArcade(); }
   if (window.drawDaily) drawDaily(s);
+  if (window.drawDoors) drawDoors(s);
   for (const R of Object.values(ROOMS)) { try { if (R.home) R.home(s); if (R.isOpen && R.draw) R.draw(s); } catch (e) { console.error('room', R.key, e); } }
   if (misOpen) drawMissions(); if (mapOpen) drawMap();
   setT($('tally'), (s.stats && s.stats.sessions) || 0);
@@ -1600,7 +1695,8 @@ $('setBtn').addEventListener('click', async () => {
 $('ruleOff').addEventListener('click', async () => { const r = await api('/rule', { off: true }); if (!r.ok) return toast("Couldn't turn it off. Check your connection."); toast('Turned off.'); route(); });
 $('dropBtn').addEventListener('click', async () => {
   audio(); const b = $('dropBtn'); b.disabled = true;
-  let r = await api('/drop', {});
+  const g = window.skyGuard ? await skyGuard() : 1; if (!g) { b.disabled = false; return; }   // late for them? ask first (2 = already asked)
+  let r = await api('/drop', g === 2 ? { force: true } : {});
   if (r.error === 'quiet') {
     const go = await ask(`${state.partner.name} is in quiet hours 🌙`, `They asked not to be rung until ${esc(r.until)}. Ring anyway? If they miss it, it won't cost them points.`, 'Ring anyway', 'Leave them be');
     if (!go) { b.disabled = false; return; }
@@ -2756,6 +2852,9 @@ route();
 <script src="/arc-hoops.js"></script>
 <script src="/arc-stack.js"></script>
 <script src="/arc-pens.js"></script>
+<script src="/arc-pop.js"></script>
 <script src="/daily.js"></script>
+<script src="/doors.js"></script>
+<script src="/sky.js"></script>
 </body>
 </html>
