@@ -11,34 +11,34 @@
 #scSpa .spap { color: var(--muted); font-size: 13.5px; line-height: 1.5; margin: 0 0 12px; }
 #scSpa .spamins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 #scSpa .spamins button, #scSpa .spasoft { min-height: 52px; border: 0; border-radius: 18px; cursor: pointer; color: var(--ink); font: 600 15px 'Inter', sans-serif;
-  background: linear-gradient(170deg, rgba(62,240,181,.12), rgba(157,123,255,.1)); box-shadow: inset 0 0 0 1px rgba(62,240,181,.24); transition: transform .3s; }
+  background: linear-gradient(170deg, rgba(255,143,184,.12), rgba(199,125,255,.1)); box-shadow: inset 0 0 0 1px rgba(255,143,184,.24); transition: transform .3s; }
 #scSpa .spamins button small { display: block; font: 400 11px 'Inter', sans-serif; color: var(--muted); }
 #scSpa .spamins button:active, #scSpa .spasoft:active { transform: scale(.96); }
 #scSpa .spasoft { width: 100%; margin-top: 10px; }
 #scSpa .spaopt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--muted); min-height: 44px; }
-#scSpa .spaopt input { width: 22px; height: 22px; accent-color: #3ef0b5; }
+#scSpa .spaopt input { width: 22px; height: 22px; accent-color: #ff8fb8; }
 #spaStage { position: relative; margin: 4px 0 0; padding: 18px 0 8px; text-align: center; }
 #spaStage .orbw { position: relative; width: 240px; height: 240px; margin: 0 auto; display: grid; place-items: center; }
 #spaStage .orb { position: absolute; inset: 0; border-radius: 50%; will-change: transform, opacity;
-  background: radial-gradient(circle at 42% 38%, rgba(255,255,255,.85), rgba(62,240,181,.5) 22%, rgba(157,123,255,.34) 52%, rgba(157,123,255,0) 72%);
+  background: radial-gradient(circle at 42% 38%, rgba(255,255,255,.85), rgba(255,143,184,.5) 22%, rgba(199,125,255,.34) 52%, rgba(199,125,255,0) 72%);
   filter: blur(2px); transform: scale(.45); }
 #spaStage .halo { position: absolute; inset: -20px; border-radius: 50%; will-change: transform, opacity;
-  background: radial-gradient(circle, rgba(62,240,181,.2), rgba(157,123,255,.1) 55%, transparent 70%); transform: scale(.5); }
+  background: radial-gradient(circle, rgba(255,143,184,.2), rgba(199,125,255,.1) 55%, transparent 70%); transform: scale(.5); }
 #spaStage .ring { position: absolute; inset: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
 #spaStage .word { position: relative; font: 600 26px/1 'Inter', sans-serif; letter-spacing: -.02em; text-shadow: 0 2px 18px rgba(0,0,0,.6); transition: opacity .6s; }
 #spaStage .count { position: relative; display: block; font: 300 13px 'Inter', sans-serif; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
 #spaStage .prompt { min-height: 96px; margin: 16px 8px 6px; font: italic 500 22px/1.35 'Cormorant Garamond', serif; transition: opacity .8s; }
 #spaStage .meta { font-size: 12.5px; color: var(--muted); margin-top: 8px; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
 #spaStage .meta i { display: inline-block; width: 9px; height: 9px; border-radius: 9px; background: rgba(255,255,255,.2); margin-right: 5px; vertical-align: -1px; }
-#spaStage .meta i.on { background: #3ef0b5; box-shadow: 0 0 10px rgba(62,240,181,.9); }
+#spaStage .meta i.on { background: #ff8fb8; box-shadow: 0 0 10px rgba(255,143,184,.9); }
 #spaStage .bar2 { height: 4px; border-radius: 4px; background: rgba(255,255,255,.08); margin: 14px 24px 0; overflow: hidden; }
-#spaStage .bar2 b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #3ef0b5, #9d7bff); }
+#spaStage .bar2 b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff8fb8, #c77dff); }
 #spaStage .spadone { margin: 14px auto 0; padding: 14px; border-radius: 18px; max-width: 320px; color: #10302f; background: linear-gradient(180deg, #d9fff1, #e4dcff); font-size: 14px; }
 #spaStage .spadone b { display: block; font: 700 18px/1.3 'Inter', sans-serif; }
 #spaInvite { margin: 0 0 14px; padding: 14px 16px; border-radius: 22px; text-align: left; display: flex; gap: 12px; align-items: center;
-  background: linear-gradient(160deg, rgba(62,240,181,.14), rgba(157,123,255,.12)); box-shadow: inset 0 0 0 1px rgba(62,240,181,.32); animation: spaGlow 4s ease-in-out infinite; }
+  background: linear-gradient(160deg, rgba(255,143,184,.14), rgba(199,125,255,.12)); box-shadow: inset 0 0 0 1px rgba(255,143,184,.32); animation: spaGlow 4s ease-in-out infinite; }
 #spaInvite span { flex: 1; font-size: 14px; line-height: 1.4; } #spaInvite .em { flex: 0 0 auto; font-size: 28px; }
-@keyframes spaGlow { 50% { box-shadow: inset 0 0 0 1px rgba(62,240,181,.55), 0 0 28px rgba(62,240,181,.25); } }
+@keyframes spaGlow { 50% { box-shadow: inset 0 0 0 1px rgba(255,143,184,.55), 0 0 28px rgba(255,143,184,.25); } }
 #scSpa .jarw { display: flex; align-items: center; gap: 14px; margin: 18px 0 12px; }
 #scSpa .jar { position: relative; flex: 0 0 auto; width: 78px; height: 92px; border-radius: 22px 22px 28px 28px; background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04));
   box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.28), inset 0 -18px 24px rgba(255,170,210,.12); display: grid; place-items: center; font-size: 13px; }
@@ -119,7 +119,7 @@
 
   // ---- room ----
   const html = `
-<h2 class="spah">Spa <span style="color:#3ef0b5">🧖</span></h2><p class="spasub">Slow down. Same breath, same pace, wherever you both are.</p>
+<h2 class="spah">Spa <span style="color:#ff8fb8">🧖</span></h2><p class="spasub">Slow down. Same breath, same pace, wherever you both are.</p>
 <div id="spaInvite" hidden><span class="em">🫧</span><span id="spaInvT"></span><button class="btn small" id="spaJoin">Join</button></div>
 <div class="glass" id="spaBreathe">
   <h3>🫧 Breathe together</h3>
