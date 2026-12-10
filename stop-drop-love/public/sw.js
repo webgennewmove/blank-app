@@ -1,6 +1,6 @@
 // Stop, Drop & Love: offline shell + notifications for the Home Screen app.
 const CACHE = 'sdl-v16';
-const SHELL = ['/', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/arc-fx.js', '/arc-core.js', '/arc-pong.js', '/arc-darts.js', '/arc-draw.js', '/arc-hoops.js', '/arc-stack.js', '/arc-pens.js', '/daily.js'];
+const SHELL = ['/', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/arc-fx.js', '/arc-core.js', '/arc-pong.js', '/arc-darts.js', '/arc-draw.js', '/arc-hoops.js', '/arc-stack.js', '/arc-pens.js', '/arc-pop.js', '/daily.js'];
 const ANDROID = /android/i.test(self.navigator.userAgent);
 // CACHE and SHELL are rewritten by build-assets.mjs: the cache name carries a hash of every file, and SHELL lists every file.
 // So a cache is one exact version of the app: served instantly (cache-first), never mixed with another deploy's files.
