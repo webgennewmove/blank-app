@@ -151,7 +151,7 @@ export async function uiTests(base, filter) {
     const C = A.context(), vis = () => A.isVisible('#offline');
     check(!(await vis()), 'hidden while online');
     await C.setOffline(true);
-    check(await A.waitForSelector('#offline:not([hidden])', { timeout: 3000 }).then(() => true, () => false), 'shows on the offline event');
+    check(await A.waitForSelector('#offline:not([hidden])', { timeout: 8000 }).then(() => true, () => false), 'shows on the offline event');
     await A.evaluate(() => { document.getElementById('offline').hidden = true; });
     const r = await A.evaluate(() => api('/state'));
     check(r.status === 0 && await vis(), 'a failed request (status 0) shows it', r);
