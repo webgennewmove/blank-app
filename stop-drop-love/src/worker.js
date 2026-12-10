@@ -188,7 +188,7 @@ async function api(req, env, url) {
     await putJ(env, 'user:' + token, { pair: id, side: 'b' });
     await env.KV.delete('invite:' + key);
     await addToIndex(env, id);
-    await push(env, pair.a.sub, { title: `${name} joined you 💞`, body: "You're officially Stop, Drop & Love partners." }, pair, 'a');
+    await push(env, pair.a.sub, { always: true, title: `${name} joined you 💞`, body: "You're officially Stop, Drop & Love partners." }, pair, 'a');
     return json({ token });
     } finally { await env.KV.unlock(id); }
   }
@@ -225,8 +225,11 @@ async function authed(req, env, url, body, path, pair, side) {
     const qd = new Date().toISOString().slice(0, 7), Q = pair.quest && pair.quest.m === qd ? pair.quest : { m: qd, sessions: 0, sparks: 0, games: 0, done: false };
     const capDay = localDay(pair[side]), cap = pair.cap && pair.cap[side] && pair.cap[side].day === capDay ? pair.cap[side].n : 0;
     const th = (pair.thinks || []).filter(x => x.by === them).slice(-1)[0] || null;
+    const PB = await pushBudget(env, pair, side), rc = w => { const r = pair.rain && pair.rain[w]; return r && Date.now() < r.until ? { until: r.until, bonus: RAIN.bonus } : null; };
     return json({
-      settings: { quiet: pair[side].quiet || null, anniv: pair.anniv || null, created: pair.created || null, partnerQuiet: pair[them] ? inQuiet(pair[them]) : false,
+      pushBudget: { cap: PUSH_CAP, sent: PB.n, held: PB.held, digest: !!(PB.dg && PB.dg === PB.day), window: ['19:00', '21:00'] },
+      rain: { owe: rc(side), owed: pair[them] ? rc(them) : null }, ...(env.PUSH_LOG === '1' ? { pushLog: (await getJ(env, 'pushlog')) || [] } : {}),
+      settings: { quiet: pair[side].quiet || null, anyTime: !!pair[side].anyTime, anniv: pair.anniv || null, created: pair.created || null, partnerQuiet: pair[them] ? inQuiet(pair[them]) : false,
         partnerQuietTo: pair[them] && pair[them].quiet ? pair[them].quiet.to : null },
       seenThem, stats: pair.stats || {}, quest: { ...Q, goal: QUEST }, cap: { used: cap, max: GAME_CAP },
       shop: pair.shop, shopProps: (pair.shopProps || []).map(x => ({ id: x.id, op: x.op, item: x.item, target: x.target || null, mine: x.by === side,
@@ -235,11 +238,13 @@ async function authed(req, env, url, body, path, pair, side) {
       letters: (pair.letters || []).slice(-120).reverse().map(x => ({ id: x.id, mine: x.by === side, when: x.when, at: x.at, unlockAt: x.unlockAt || null, openedAt: x.openedAt || null,
         text: x.by === side || x.openedAt ? x.text : null })),
       lastSess: pair.lastSess || null, thinkFrom: th ? th.at : null,
+      next: pair.next ? { at: pair.next.at, place: pair.next.place || '', mine: pair.next.by === side, since: pair.next.since || null, set: pair.next.set || null } : null, met: (pair.met || []).slice(-60),
       recovery: pair[side].token,
       games: gamesView(pair, side, url.searchParams.get('day')), arcade: arcadeView(pair, side), loops: loopsView(pair, side, url.searchParams.get('day')),
       daily: dailyView(pair, side, url.searchParams.get('day')), rooms: roomsView(pair, side, url.searchParams.get('day')),
       me: { name: pair[side].name, side, notify: !!pair[side].sub, ep: pair[side].sub ? pair[side].sub.endpoint.slice(-24) : null },
-      partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo, notify: !!pair[them].sub, apple: !!(pair[them].sub && /push\.apple\.com/.test(pair[them].sub.endpoint)) } : null,
+      partner: pair[them] ? { name: pair[them].name, demo: !!pair[them].demo, notify: !!pair[them].sub, apple: !!(pair[them].sub && /push\.apple\.com/.test(pair[them].sub.endpoint)),
+        tz: pair[them].tz || 0, anyTime: !!pair[them].anyTime } : null,
       invite: pair.invite,
       onMe: pair.rules[side], onPartner: pair.rules[them],
       instant: pair.instant[side], now: Date.now(),
@@ -264,6 +269,7 @@ async function authed(req, env, url, body, path, pair, side) {
   if (path === '/settings' && req.method === 'POST') {
     if (body.name !== undefined) { const n = cleanName(body.name); if (!n) return json({ error: 'name' }, 400); pair[side].name = n; }
     if (body.quiet !== undefined) pair[side].quiet = body.quiet && hm(body.quiet.from) != null && hm(body.quiet.to) != null ? { from: body.quiet.from, to: body.quiet.to } : null;
+    if (body.anyTime !== undefined) pair[side].anyTime = !!body.anyTime;   // "ring me whenever": skips the partner's late-night check
     if (body.anniv !== undefined) pair.anniv = /^\d{4}-\d{2}-\d{2}$/.test(body.anniv || '') ? body.anniv : null;
     if (Number.isFinite(+body.tz) && Math.abs(+body.tz) <= 900) pair[side].tz = +body.tz;
     await save(); return json({ ok: true });
@@ -308,6 +314,22 @@ async function authed(req, env, url, body, path, pair, side) {
     await push(env, pair[them].sub, { title: `💗 ${pair[side].name} is thinking of you`, body: lines[Math.floor(Math.random() * lines.length)], think: true }, pair, them);
     return json({ ok: true });
   }
+  // ----- "Next time together": either of you sets the date; both phones count down locally (no polling) -----
+  if (path === '/us/next' && req.method === 'POST') {
+    const now = Date.now(), prev = pair.next;
+    if (prev && prev.at < now) { pair.met = (pair.met || []).concat({ at: prev.at, place: prev.place || '' }).slice(-60); }   // that one happened: keep it for the story
+    if (body.clear) { pair.next = null; await save(); return json({ ok: true, next: null }); }
+    const at = Math.round(Number(body.at)), place = String(body.place || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!Number.isFinite(at) || at < now - 86400000 || at > now + 800 * 86400000) return json({ error: 'date' }, 400);
+    let since = Number(body.since) || (prev ? (prev.at < now ? prev.at : prev.since) : null) || now;
+    if (!(since <= now && since > now - 3 * 365 * 86400000)) since = now;
+    const moved = prev && prev.at >= now;
+    pair.next = { at, place, by: side, since, set: now }; await save();
+    const d = new Date(at - (pair[them].tz || 0) * 60000).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    await push(env, pair[them].sub, { title: moved ? `🗓️ ${pair[side].name} moved your next time together` : `💞 ${pair[side].name} set your next time together`,
+      body: `${d}${place ? ' · ' + place : ''}. The countdown is on 🥂` }, pair, them);
+    return json({ ok: true, next: pair.next });
+  }
   // ----- "Open when…" letters: written now, opened when the moment comes (or sealed until a date) -----
   if (path === '/letters/write' && req.method === 'POST') {
     const when = String(body.when || '').trim().slice(0, 60), text = String(body.text || '').trim().slice(0, 2000);
@@ -343,9 +365,12 @@ async function authed(req, env, url, body, path, pair, side) {
     const len = pair.rules[target] ? pair.rules[target].len : 10;
     if (pair.instant[target] && Date.now() - pair.instant[target].at < 30000) return json({ ok: true });   // a double tap rings once
     pair.instant[target] = { at: Date.now(), len };
+    const RC = pair.rain && pair.rain[side], rain = RC && Date.now() < RC.until ? RAIN.bonus : 0;   // ringing back pays off your rain check
+    if (RC) delete pair.rain[side];
+    if (rain) for (const s of ['a', 'b']) addPoints(pair, s, rain, 'Rain check, paid back 🌧️💗');
     await putJ(env, 'pair:' + pair.id, pair);
     await ringPush(env, pair, target);
-    return json({ ok: true });
+    return json({ ok: true, rain });
   }
   // ----- game: How well do you know me? (one question about one of you per round) -----
   const demo = !!pair[them].demo;
@@ -498,7 +523,7 @@ async function authed(req, env, url, body, path, pair, side) {
     pair.live = pair.live || {}; pair.live[side] = { at: now, len, end: now + len * 60000, done: false };
     if (pair.pending) delete pair.pending[side];
     await putJ(env, 'pair:' + pair.id, pair);
-    await push(env, pair[them].sub, { title: `💗 ${pair[side].name} answered`, body: `They dropped everything for you. ${len} minutes, all yours. Call them now 📞` }, pair, them);
+    await push(env, pair[them].sub, { always: true, title: `💗 ${pair[side].name} answered`, body: `They dropped everything for you. ${len} minutes, all yours. Call them now 📞` }, pair, them);
     return json({ ok: true });
   }
   if (path === '/done' && req.method === 'POST') {   // either of you can end it; both screens finish
@@ -524,7 +549,7 @@ async function authed(req, env, url, body, path, pair, side) {
       }
       await save();
     }
-    await push(env, pair[them].sub, { title: `Session complete 💞`, body: `${mins} minute${mins > 1 ? 's' : ''} of undivided attention.` }, pair, them);
+    await push(env, pair[them].sub, { always: true, title: `Session complete 💞`, body: `${mins} minute${mins > 1 ? 's' : ''} of undivided attention.` }, pair, them);
     return json({ ok: true, sess: pair.lastSess || null });
   }
   return json({ error: 'notfound' }, 404);
@@ -557,7 +582,7 @@ async function ringPush(env, pair, side) {
     })();
     env.ctx ? env.ctx.waitUntil(job) : await job;
   }
-  await push(env, pair[other(side)].sub, { title: `${pair[side].name} is being rung 💗`, body: 'Keep your phone close. They\'re all yours.' }, pair, other(side));
+  await push(env, pair[other(side)].sub, { always: true, title: `${pair[side].name} is being rung 💗`, body: 'Keep your phone close. They\'re all yours.' }, pair, other(side));
 }
 
 // ---------- cron: ring whoever is due this minute ----------
@@ -595,7 +620,15 @@ async function cronPair(env, id, when) {
       }
       if (ch) await putJ(env, 'pair:' + id, P);
     }
-    // a ring left unanswered for 10 minutes costs 5 points
+    // the evening digest: one gentle push if anything was held back today (a storage read only inside the 19:00-21:00 window)
+    for (const side of ['a', 'b']) {
+      const t = localMin(pair[side], when); if (t < DIGEST[0] || t >= DIGEST[1] || inQuiet(pair[side], when) || (!pair[side].sub && env.PUSH_LOG !== '1')) continue;
+      const B = await pushBudget(env, pair, side, when); if (!B.held || B.dg === B.day) continue;
+      B.dg = B.day; await putJ(env, pbKey(pair, side), B);
+      const seen = +(await env.KV.get(`seen:${id}:${side}`)) || 0; if (seen > B.at) continue;   // they've already been in and seen it all
+      await push(env, pair[side].sub, { title: `${B.held} thing${B.held > 1 ? 's' : ''} waiting for you at the centre 💗`, body: B.last ? `Including: ${B.last}` : 'Come and see.', always: true }, pair, side);
+    }
+    // a ring left unanswered for 10 minutes becomes a playful rain check: no penalty, and ringing back within 24h pays you both
     const fresh = await getJ(env, 'pair:' + id); if (!fresh || !fresh.pending) return;
     let changed = false;
     for (const side of ['a', 'b']) {
@@ -604,13 +637,13 @@ async function cronPair(env, id, when) {
       if (L && L.at >= at - 2000) { delete fresh.pending[side]; changed = true; continue; }
       if (when - at > 10 * 60000) {
         delete fresh.pending[side]; changed = true;
-        if (inQuiet(fresh[side], at)) continue;   // rang during their quiet hours: never a penalty
+        if (inQuiet(fresh[side], at)) continue;   // rang during their quiet hours: that's not a miss
+        fresh.rain = fresh.rain || {}; fresh.rain[side] = { to: other(side), at: when, until: when + RAIN.ms };
         const d = localDay(fresh[side], at); fresh.missed = fresh.missed || {};
         const M = fresh.missed[side] && fresh.missed[side].day === d ? fresh.missed[side] : (fresh.missed[side] = { day: d, n: 0 });
-        if (++M.n > 2) continue;   // at most two missed-ring penalties a day
-        const lost = addPoints(fresh, side, -5, `Missed ${fresh[other(side)].name}'s ring 💔`);
-        if (lost) await push(env, fresh[side].sub, { title: 'You missed a ring 💔', body: `${fresh[other(side)].name} was waiting. −${-lost} love points. Ring them back 💗` }, fresh, side);
-        await push(env, fresh[other(side)].sub, { title: `${fresh[side].name} missed your ring`, body: "They'll ring you back when they can 💗" }, fresh, other(side));
+        if (++M.n > 2) continue;   // at most two rain-check buzzes a day
+        await push(env, fresh[side].sub, { title: `🌧️ You owe ${fresh[other(side)].name} a rain check`, body: `You missed their ring. Ring back within 24h and you both get +${RAIN.bonus}.`, always: true }, fresh, side);
+        await push(env, fresh[other(side)].sub, { title: `${fresh[side].name} was busy being busy`, body: 'They owe you a rain check. Collect it 😏', always: true }, fresh, other(side));
       }
     }
     if (changed) await putJ(env, 'pair:' + id, fresh);
@@ -648,8 +681,25 @@ export async function vapidAuth(endpoint, env, sub) {
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(head + '.' + claims));
   return `vapid t=${head}.${claims}.${b64u(sig)}, k=${env.VAPID_PUBLIC}`;
 }
+// Notification budget: rings (and anything marked `always`, the ring flow) always go through. Everything else counts against
+// PUSH_CAP a day each, in their own day; past it, or in their quiet hours, it's held (it still lands in the app) and the cron
+// sends one gentle evening digest. Counters live under their own key, so a caller saving `pair` can never lose them.
+const PUSH_CAP = 6, DIGEST = [19 * 60, 21 * 60], RAIN = { ms: 24 * 3600000, bonus: 5 };
+const pbKey = (pair, side) => `pb:${pair.id}:${side}`;
+async function pushBudget(env, pair, side, now = Date.now()) {
+  const B = (await getJ(env, pbKey(pair, side))) || {}, d = localDay(pair[side], now);
+  if (B.day !== d) Object.assign(B, { day: d, n: 0, held: 0, last: null, at: 0 });
+  return B;
+}
 async function push(env, sub, msg, pair, side) {
-  if (!sub || !sub.endpoint || !env.VAPID_PRIVATE) return;
+  const stub = env.PUSH_LOG === '1';   // local dev only (wrangler dev --var PUSH_LOG:1): record pushes instead of sending them
+  if (!stub && (!sub || !sub.endpoint || !env.VAPID_PRIVATE)) return;
+  if (pair && pair.id && pair[side] && !msg.ring && !msg.always) {
+    const B = await pushBudget(env, pair, side);
+    if (B.n >= PUSH_CAP || inQuiet(pair[side])) { B.held++; B.last = msg.title || null; B.at = Date.now(); await putJ(env, pbKey(pair, side), B); return; }
+    B.n++; await putJ(env, pbKey(pair, side), B);
+  }
+  if (stub) { const L = (await getJ(env, 'pushlog')) || []; L.push({ to: side || null, title: msg.title, ring: !!msg.ring, at: Date.now() }); await putJ(env, 'pushlog', L.slice(-200)); return; }
   try {
     const origin = (await env.KV.get('origin')) || 'https://example.com';
     const res = await fetch(sub.endpoint, {
@@ -733,6 +783,8 @@ export class Store extends DurableObject {
       this.dirty.add(u.pair); this.poke(c);   // the partner sees "here now" straight away
       return new Response(null, { status: 101, webSocket: client });
     }
+    // local dev only (wrangler dev --var PUSH_LOG:1): run the cron as if it were time t, to test digests and rain checks
+    if (env.PUSH_LOG === '1' && url.pathname === '/api/dev/cron') { await this.runCron(+url.searchParams.get('t') || Date.now()); return json({ ok: true }); }
     let r;
     try { r = await api(req, env, url); }
     catch (e) { console.error('api', url.pathname, e && e.stack); r = json({ error: 'server' }, 500); }

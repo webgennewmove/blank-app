@@ -433,6 +433,45 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .mem .md { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
 .mem .mq { font: 600 18px/1.25 'Cormorant Garamond', serif; margin: 4px 0 6px; }
 .mem .ma { font-size: 14px; line-height: 1.45; } .mem .ma + .ma { margin-top: 4px; } .mem .ma b { color: var(--muted); font-weight: 500; }
+/* ---------- Us: the couple's story ---------- */
+.us-otd { text-align: left; background: linear-gradient(135deg, rgba(255,217,168,.16), rgba(255,143,184,.14)); box-shadow: inset 0 0 0 1px rgba(255,217,168,.35) !important; animation: rise .6s both; }
+.us-otd .ok { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.us-otd .oq { font: 600 21px/1.25 'Cormorant Garamond', serif; margin: 6px 0 8px; }
+.us-otd .oa { font-size: 14px; line-height: 1.45; } .us-otd .oa b { color: var(--muted); font-weight: 500; }
+.us-tog { text-align: center; position: relative; overflow: hidden; }
+.us-tog h3 { font: italic 600 24px/1.1 'Cormorant Garamond', serif; }
+.us-tog .where { color: var(--gold); font-size: 14px; margin-top: 4px; }
+.us-cd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 4px; }
+.us-cd div { padding: 10px 2px 8px; border-radius: 16px; background: rgba(0,0,0,.2); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.us-cd b { display: block; font: 200 30px/1.1 'Inter', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.02em; background: linear-gradient(180deg, #fff, #ffd9a8 60%, #ff8fb8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.us-pb { position: relative; height: 12px; border-radius: 99px; background: rgba(0,0,0,.25); margin: 22px 34px 10px 12px; }
+.us-pb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #c77dff, #ff8fb8, #ffd9a8); box-shadow: 0 0 14px rgba(255,143,184,.55); transition: width .8s cubic-bezier(.3,1.2,.5,1); }
+.us-pb span { position: absolute; top: 50%; transform: translate(-50%, -55%); font-size: 20px; transition: left .8s cubic-bezier(.3,1.2,.5,1); filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+.us-pb span.end { left: 100%; transform: translate(4px, -55%); animation: hb 1.4s ease-in-out infinite; }
+.us-pl { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin: 0 34px 12px 8px; }
+.us-tog.today { box-shadow: inset 0 0 0 1.5px rgba(255,217,168,.7), 0 0 40px rgba(255,180,200,.35) !important; }
+.us-tog .big { font: italic 600 34px/1.15 'Cormorant Garamond', serif; background: linear-gradient(90deg, #ffd9a8, #ff8fb8, #c77dff, #ffd9a8); background-size: 300% 100%; animation: foil 5s linear infinite; -webkit-background-clip: text; background-clip: text; color: transparent; margin: 10px 0; }
+.us-form { display: grid; gap: 10px; text-align: left; margin-top: 12px; }
+.us-form .two { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
+.us-form .field { min-height: 48px; width: 100%; }
+.us-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 4px; } .us-btns .btn { flex: 1; min-height: 48px; }
+.us-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.us-nums div { padding: 9px 2px 8px; border-radius: 14px; background: rgba(0,0,0,.18); font-size: 10.5px; line-height: 1.25; color: var(--muted); text-align: center; animation: rise .5s both; animation-delay: calc(var(--i) * 40ms); }
+.us-nums i { display: block; font-style: normal; font-size: 15px; }
+.us-nums b { display: block; font: 300 21px/1.2 'Inter', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+.us-tl { position: relative; padding-left: 28px; margin-top: 6px; }
+.us-tl::before { content: ''; position: absolute; left: 10px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: linear-gradient(180deg, #ffd9a8, #ff8fb8 40%, #c77dff 80%, rgba(199,125,255,.1)); }
+.us-tl .mo { margin: 18px 0 8px; font: italic 600 17px 'Cormorant Garamond', serif; color: var(--gold); }
+.us-tl .mo:first-child { margin-top: 0; }
+.us-ev { position: relative; padding: 10px 12px; border-radius: 16px; background: rgba(0,0,0,.16); animation: rise .5s both; }
+.us-ev + .us-ev { margin-top: 8px; }
+.us-ev::before { content: attr(data-e); position: absolute; left: -30px; top: 9px; width: 24px; height: 24px; display: grid; place-items: center; font-size: 12px; border-radius: 50%; background: #2a1236; box-shadow: 0 0 0 2px rgba(255,217,168,.6), 0 0 12px rgba(255,143,184,.5); }
+.us-ev.soon { background: rgba(255,217,168,.06); box-shadow: inset 0 0 0 1.5px rgba(255,217,168,.45); }
+.us-ev.soon::before { box-shadow: 0 0 0 2px var(--gold), 0 0 18px var(--gold); }
+.us-ev .md { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-2); }
+.us-ev .mt { font: 600 17px/1.25 'Cormorant Garamond', serif; margin-top: 2px; }
+.us-ev .ms { font-size: 13.5px; line-height: 1.45; color: var(--muted); margin-top: 3px; } .us-ev .ms b { font-weight: 500; color: var(--ink); }
+.us-more { margin-top: 10px; width: 100%; }
 .onb .oe { font-size: 66px; line-height: 1.1; display: inline-block; animation: hb 1.8s ease-in-out infinite; filter: drop-shadow(0 8px 20px rgba(255,120,170,.5)); }
 .onb { animation: rise .5s cubic-bezier(.3,1.3,.5,1); }
 .dots { display: flex; gap: 8px; justify-content: center; } .dots i { width: 8px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.25); transition: width .35s, background .35s; } .dots i.on { width: 26px; background: var(--gold); }
@@ -653,6 +692,77 @@ label.lbl { font-size: var(--t-sm); }
 .screen > .glass.center:first-child h2 { font-size: clamp(30px, 8.4vw, 38px); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .drop::after { display: none; } .door:active, .door:hover { transform: none; } }
 </style>
+<style id="v26">
+/* ===== 2026 refresh: deep-navy glass, mint + violet accents, bento layout ===== */
+.app { position: relative; z-index: 1; }
+body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(60% 40% at 0% 0%, rgba(255,143,184,.16), transparent 70%),
+              radial-gradient(55% 45% at 100% 30%, rgba(199,125,255,.18), transparent 70%),
+              radial-gradient(70% 50% at 50% 110%, rgba(255,120,180,.10), transparent 70%); }
+.app .glass:not(.hero) { border-radius: 24px;
+  background: linear-gradient(160deg, rgba(62,30,78,.62), rgba(26,11,38,.82) 75%); }
+.glass::after { background: linear-gradient(140deg, rgba(255,255,255,.45), rgba(255,255,255,.06) 35%, rgba(255,255,255,.02) 60%, rgba(255,143,184,.35)); }
+
+/* greeting */
+.greet { margin: var(--s2) var(--s1) var(--s4); }
+.greet .eyebrow { color: var(--gold); }
+.greet h1 { font: 700 clamp(28px, 8.4vw, 34px)/1.08 'Inter', sans-serif; letter-spacing: -.03em; margin-top: 6px; }
+.greet p { font: 400 clamp(18px, 5.2vw, 21px)/1.25 'Inter', sans-serif; color: rgba(255,215,235,.82); letter-spacing: -.01em; margin-top: 2px; }
+
+/* hero: wide balance-style card, ring on the right */
+.hero { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: var(--s3); align-items: center; text-align: left;
+  padding: var(--s5); border-radius: 26px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M180 200C230 120 260 150 300 90S360 10 400 0V200Z' fill='%23ff8fb8' fill-opacity='.22'/%3E%3Cpath d='M250 200C290 150 320 160 350 110S390 50 400 40V200Z' fill='%23c77dff' fill-opacity='.25'/%3E%3C/svg%3E") right bottom / 100% 100% no-repeat,
+    radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.14), transparent 55%),
+    linear-gradient(150deg, rgba(80,34,96,.75), rgba(30,12,44,.85)); }
+.hero .couple { grid-column: 1; justify-content: flex-start; }
+.hero .av { width: 42px; height: 42px; font-size: 18px; }
+.hero .names { grid-column: 1; margin-top: 8px; font: 700 clamp(20px, 6vw, 24px)/1.15 'Inter', sans-serif; letter-spacing: -.02em; }
+.hero .presence { grid-column: 1; justify-self: start; }
+.hero .ringwrap { grid-column: 2; grid-row: 1 / 4; width: min(38vw, 150px); margin: 0; }
+.hero .ringin .big { font-size: clamp(22px, 7vw, 30px); }
+.hero .ringin .muted { font-size: 10.5px; line-height: 1.25; padding: 0 14px; }
+.hero .today, .hero .tday { grid-column: 1 / -1; justify-content: flex-start; }
+
+/* stat bento */
+.bento { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--s3); margin-top: var(--s3); }
+.stat { border-radius: 20px; padding: 14px 12px; min-height: 96px; display: flex; flex-direction: column; gap: 4px;
+  background: linear-gradient(160deg, rgba(62,30,78,.62), rgba(26,11,38,.82)); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(255,255,255,.08), 0 12px 28px rgba(0,0,0,.35); }
+.stat .sl { font: 600 12px/1.2 'Inter', sans-serif; color: rgba(255,235,245,.8); display: flex; align-items: center; gap: 6px; }
+.stat .si { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; font-size: 13px; background: rgba(255,143,184,.16); }
+.stat:nth-child(2) .si { background: rgba(255,150,90,.18); } .stat:nth-child(3) .si { background: rgba(199,125,255,.2); }
+.stat .sv { font: 700 clamp(20px, 6vw, 24px)/1.1 'Inter', sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stat .ss { font-size: 11px; color: var(--rose); font-weight: 600; }
+.stat .sbar { margin-top: auto; height: 5px; border-radius: 5px; background: rgba(255,255,255,.1); overflow: hidden; }
+.stat .sbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--rose), #ffd9a8); transition: width .6s var(--out); }
+
+/* room tiles (category-card style) */
+.door:not(.feat) { align-items: flex-start; text-align: left; gap: 3px; min-height: 132px; padding: 14px 12px 12px; border-radius: 20px;
+  background: radial-gradient(90% 60% at 0% 0%, hsl(var(--hue) 85% 65% / .16), transparent 70%), linear-gradient(160deg, rgba(62,30,78,.66), rgba(26,11,38,.86));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 0 1px rgba(255,255,255,.08), 0 12px 26px rgba(0,0,0,.36); }
+.door:not(.feat)::before { display: none; }
+.door:not(.feat) .qi { width: 40px; height: 40px; margin: 0 0 8px; border-radius: 13px; font-size: 21px;
+  background: hsl(var(--hue) 80% 60% / .2); box-shadow: inset 0 0 0 1px hsl(var(--hue) 90% 75% / .3); }
+.door:not(.feat) .dn { font: 600 14.5px/1.2 'Inter', sans-serif; letter-spacing: -.01em; }
+.door:not(.feat) .ds { font-size: 11px; color: rgba(255,235,245,.72); }
+.door.lit:not(.feat) { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1.5px hsl(var(--hue) 90% 70% / .55), 0 0 26px hsl(var(--hue) 90% 60% / .3), 0 12px 26px rgba(0,0,0,.36); }
+.door:not(.feat):active { transform: scale(.97); }
+.rooms .door:not(.feat) .dotn { top: 10px; right: 10px; }
+/* the Arcade: a glowing "card" */
+.door.feat { border-radius: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M0 200C80 120 160 170 240 110S360 40 400 60V200Z' fill='%23c77dff' fill-opacity='.28'/%3E%3C/svg%3E") bottom / 100% 70% no-repeat,
+    radial-gradient(60% 90% at 90% 40%, rgba(255,143,184,.35), transparent 70%), linear-gradient(150deg, #3a1252, #1a0830 60%, #12061f);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,143,184,.3), 0 18px 40px rgba(255,92,160,.18); }
+.door.feat .dn { font: 800 34px/1 'Inter', sans-serif; letter-spacing: -.03em; font-style: normal; background: linear-gradient(180deg, #fff, #ffe2bd); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 14px rgba(255,143,184,.35)); }
+.door.feat .dgo { background: linear-gradient(180deg, #ffe2bd, #ff8fb8); color: #3b0d22; box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 3px 0 #a8456f; }
+.door.feat .qi { background: radial-gradient(circle at 50% 42%, rgba(255,143,184,.4), rgba(199,125,255,.25) 70%); box-shadow: inset 0 0 0 1px rgba(255,143,184,.4), 0 0 34px rgba(255,143,184,.35); }
+.lobby-h h3 { font: 700 24px/1.1 'Inter', sans-serif; letter-spacing: -.02em; }
+.lobby-h .eyebrow { color: var(--gold); }
+.top .brand { font: 700 18px/1 'Inter', sans-serif; letter-spacing: -.02em; }
+.top .brand em { color: var(--rose); font-style: normal; }
+@media (max-width: 370px) { .bento { gap: 8px; } .stat { padding: 12px 10px; } }
+</style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -667,40 +777,85 @@ label.lbl { font-size: var(--t-sm); }
     </div>
   </header>
 
+  <!-- ======================= FIRST RUN (install / start / join) ======================= -->
+  <style>
+  .fr-hero { text-align: center; padding: 26px 20px 22px; overflow: hidden; }
+  .fr-ring { position: relative; width: 132px; height: 132px; margin: 4px auto 18px; display: grid; place-items: center; }
+  .fr-ring::before, .fr-ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; }
+  .fr-ring::before { background: conic-gradient(from 0deg, #ff8fb8, #c77dff, #ff8fb8, #c77dff, #ff8fb8); -webkit-mask: radial-gradient(closest-side, transparent 80%, #000 82%, #000 98%, transparent); mask: radial-gradient(closest-side, transparent 80%, #000 82%, #000 98%, transparent); animation: frspin 9s linear infinite; filter: drop-shadow(0 0 14px rgba(255,143,184,.45)); }
+  .fr-ring::after { border: 1.5px solid rgba(199,125,255,.6); animation: frwave 2.6s var(--out) infinite; }
+  .fr-ring b { font-size: 50px; line-height: 1; animation: hb 1.6s ease-in-out infinite; filter: drop-shadow(0 8px 18px rgba(255,100,160,.55)); }
+  @keyframes frspin { to { transform: rotate(1turn); } }
+  @keyframes frwave { from { transform: scale(.92); opacity: .9; } to { transform: scale(1.45); opacity: 0; } }
+  .fr-kick { font: 600 11.5px/1.3 'Inter', sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); opacity: .95; }
+  .fr-hero h1, .fr-hero h2, .onb-c h2 { font: 700 clamp(28px, 8vw, 34px)/1.1 'Inter', sans-serif; letter-spacing: -.03em; font-style: normal; text-wrap: balance; }
+  .fr-hero h1 { margin-top: 10px; } .fr-hero h1 em { color: var(--rose); font-style: normal; }
+  #codeCard h3 { font: 700 20px/1.2 'Inter', sans-serif; letter-spacing: -.02em; }
+  .app .glass.fr-hero { border-radius: 24px; background: linear-gradient(160deg, rgba(62,30,78,.62), rgba(26,11,38,.82) 75%); }
+  .fr-hero p { margin: 12px auto 0; max-width: 34ch; }
+  .fr-rooms { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 16px; }
+  .fr-rooms span { padding: 6px 11px; border-radius: 99px; font-size: 12.5px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); animation: rise .6s var(--out) both; }
+  .fr-rooms span:nth-child(2) { animation-delay: .06s } .fr-rooms span:nth-child(3) { animation-delay: .12s } .fr-rooms span:nth-child(4) { animation-delay: .18s } .fr-rooms span:nth-child(5) { animation-delay: .24s }
+  .fr-steps { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; font-size: 12.5px; color: var(--muted-2); }
+  .fr-steps i { font-style: normal; flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 12px; background: rgba(255,255,255,.1); color: var(--muted); }
+  .fr-steps .on { color: var(--ink); } .fr-steps .on i { background: linear-gradient(180deg, #ffe2bd, #ff8fb8); color: #3b0d22; }
+  .fr-steps .ok i { background: rgba(125,255,176,.18); color: var(--rose); }
+  .fr-steps hr { flex: 1; border: 0; height: 1px; background: var(--line); }
+  #waiting .fr-pulse { position: relative; display: grid; place-items: center; width: 62px; height: 62px; margin: 4px auto; border-radius: 50%; background: radial-gradient(circle, rgba(255,143,184,.25), rgba(255,143,184,0) 70%); font-size: 28px; }
+  #waiting .fr-pulse::before, #waiting .fr-pulse::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 1.5px solid rgba(255,143,184,.55); animation: frwave 2.4s var(--out) infinite; }
+  #waiting .fr-pulse::after { animation-delay: 1.2s; }
+  .fr-or { display: flex; align-items: center; gap: 10px; color: var(--muted-2); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; margin: 14px 6px; }
+  .fr-or::before, .fr-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  #vStart .fr-or + .glass { margin-top: 0; }
+  #codeCard h3 { text-align: left; }
+  @media (prefers-reduced-motion: reduce) { .fr-ring::before, .fr-ring::after, .fr-ring b, #waiting .fr-pulse::before, #waiting .fr-pulse::after, .fr-rooms span { animation: none !important; } }
+  </style>
+
   <!-- INSTALL (iPhone, not yet on Home Screen) -->
   <section id="vInstall" hidden>
-    <div class="glass center">
-      <h2>Add it to your Home Screen</h2>
-      <p class="muted" style="margin-top:8px">So it can ring you like a real app, even when it's closed.</p>
-      <ol class="steps">
+    <div class="glass fr-hero">
+      <div class="fr-ring" aria-hidden="true"><b>📲</b></div>
+      <div class="fr-kick">One small step first</div>
+      <h2 style="margin-top:10px">Put the centre on your Home Screen</h2>
+      <p class="muted">iPhones only let an app ring you when it lives on your Home Screen. Thirty seconds, once.</p>
+    </div>
+    <div class="glass">
+      <ol class="steps" style="margin-top:0">
         <li><span>Tap <b>Share</b> <svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="#ffd9a8" stroke-width="1.8"><path d="M9 13V1M4.5 5.5L9 1l4.5 4.5M3 9H1.5v9.5h15V9H15"/></svg> at the bottom of Safari</span></li>
         <li><span>Scroll down, tap <b>Add to Home Screen</b> <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#ffd9a8" stroke-width="1.8"><rect x="1" y="1" width="16" height="16" rx="4"/><path d="M9 5v8M5 9h8"/></svg></span></li>
-        <li><span>Open <b>Stop, Drop &amp; Love</b> from your Home Screen</span></li>
+        <li><span>Open <b>Stop, Drop &amp; Love</b> from that new icon</span></li>
       </ol>
-      <button class="link" id="skipInstall" style="margin-top:10px">Continue in the browser instead</button>
+      <div class="center"><button class="link" id="skipInstall" style="margin-top:10px">Continue in the browser instead</button></div>
     </div>
   </section>
 
   <!-- START (no partner yet) -->
   <section id="vStart" hidden>
-    <div class="glass center">
+    <div class="glass fr-hero">
+      <div class="fr-ring" aria-hidden="true"><b>💗</b></div>
+      <div class="fr-kick">A leisure centre for two</div>
       <h1>When it rings,<br>you're <em>all mine.</em></h1>
-      <p class="muted" style="margin-top:12px">Pair up with your partner once using a code. Then either of you can ring the other, and they drop everything.</p>
+      <p class="muted">Ring each other to drop everything, then wander the rooms: duel in the Arcade, grow a garden, write letters that open later.</p>
+      <div class="fr-rooms" aria-hidden="true"><span>🕹️ Arcade</span><span>🎲 Games</span><span>🌷 Garden</span><span>💌 Letters</span><span>🗺️ Love map</span></div>
     </div>
     <div class="glass stack" id="startForm">
+      <div class="fr-steps" aria-hidden="true"><span class="on"><i>1</i></span><span class="on">Your name</span><hr><span><i>2</i></span><span>Invite them</span></div>
       <div><label class="lbl" for="nameA">Your first name</label><input class="field" id="nameA" maxlength="20" autocomplete="given-name" placeholder="e.g. Alex"></div>
       <button class="btn wide" id="startBtn">Get my partner code 💌</button>
     </div>
     <div class="glass stack center" id="waiting" hidden>
-      <span class="chip"><i class="dot"></i>Waiting for your partner</span>
+      <div class="fr-steps" aria-hidden="true"><span class="ok"><i>✓</i></span><span>Your name</span><hr><span class="on"><i>2</i></span><span class="on">Invite them</span></div>
+      <div class="fr-pulse" aria-hidden="true">💌</div>
+      <span class="chip" style="align-self:center"><i class="dot"></i>Waiting for your partner</span>
       <div class="muted small" style="margin-top:6px">Your partner code</div>
       <div class="pcode" id="myCode">——— ———</div>
-      <p class="muted small">Your partner opens the app and types this in. It works once.</p>
+      <p class="muted small">They open the app and type this in. It works once, and the doors open here the moment they do.</p>
       <button class="btn wide" id="shareBtn">Send my code 💌</button>
     </div>
+    <div class="fr-or">or</div>
     <div class="glass stack" id="codeCard">
       <h3 id="codeLead">Got your partner's code?</h3>
-      <input class="field codein" id="codeIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC 123">
+      <input class="field codein" id="codeIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC 123" aria-label="Your partner's code">
       <button class="btn wide ghost" id="codeBtn">Pair with my partner 💞</button>
       <button class="link" id="restoreBtn" style="display:block;margin:0 auto">New phone? Restore with your recovery key</button>
     </div>
@@ -708,10 +863,11 @@ label.lbl { font-size: var(--t-sm); }
 
   <!-- JOIN (opened an invite link) -->
   <section id="vJoin" hidden>
-    <div class="glass center">
+    <div class="glass fr-hero">
       <div class="couple"><div class="av" id="joinAv">A</div><span class="heart">💗</span><div class="av">?</div></div>
-      <h2 style="margin-top:14px" id="joinTitle">You've been invited</h2>
-      <p class="muted" style="margin-top:8px">Join to become their Stop, Drop &amp; Love partner. When either of you rings, the other drops everything.</p>
+      <div class="fr-kick" style="margin-top:16px">Your table for two is ready</div>
+      <h2 style="margin-top:10px" id="joinTitle">You've been invited</h2>
+      <p class="muted">Join and the doors open: a ring that makes you drop everything for each other, an Arcade to settle scores, and rooms to wander together.</p>
     </div>
     <div class="glass stack">
       <div><label class="lbl" for="nameB">Your first name</label><input class="field" id="nameB" maxlength="20" autocomplete="given-name" placeholder="e.g. Sam"></div>
@@ -722,6 +878,7 @@ label.lbl { font-size: var(--t-sm); }
 
   <!-- HOME (paired) -->
   <section id="vHome" hidden>
+    <div class="greet"><span class="eyebrow">The love leisure centre</span><h1 id="greetHi">Hi there,</h1><p>Here's what's waiting for you.</p></div>
     <div class="glass center hero">
       <div class="couple"><div class="av" id="avMe">Y</div><span class="heart">💗</span><div class="av" id="avThem">P</div></div>
       <div class="names" id="names">You &amp; them</div>
@@ -736,13 +893,19 @@ label.lbl { font-size: var(--t-sm); }
       <div class="tday" id="tday"></div>
     </div>
 
+    <div class="bento" aria-label="Your numbers">
+      <div class="stat"><span class="sl"><i class="si">💞</i>Points</span><span class="sv" id="st26Pts">0</span><span class="ss" id="st26PtsSub"></span><span class="sbar"><i id="st26Bar" style="width:0"></i></span></div>
+      <div class="stat"><span class="sl"><i class="si">🔥</i>Streak</span><span class="sv" id="st26Streak">0</span><span class="ss" id="st26StreakSub">days in a row</span></div>
+      <div class="stat"><span class="sl"><i class="si">💗</i>Together</span><span class="sv" id="st26Ses">0</span><span class="ss">sessions</span></div>
+    </div>
+
     <div class="duo">
       <button class="btn drop" id="dropBtn">Drop now 💥</button>
       <button class="btn ghost think" id="thinkBtn" aria-label="Send a thinking of you heartbeat"><span class="te">💭</span><small>Thinking of you</small></button>
     </div>
     <p class="center" id="outChip" hidden style="margin-top:10px"><button class="chip" id="outChipBtn" style="border:0;cursor:pointer"><i class="dot"></i><span id="outChipTxt">Ringing…</span></button></p>
 
-    <div class="lobby-h"><span class="eyebrow">The love leisure centre</span><h3>Where to tonight?</h3></div>
+    <div class="lobby-h"><span class="eyebrow">Rooms</span><h3>Where to tonight?</h3></div>
     <nav class="qnav rooms" aria-label="Rooms">
       <button class="qn door feat" id="arcBtn" style="--i:0"><span class="qi">🕹️</span><span class="dn">Arcade</span><span class="ds">Quick duels, real stakes, cheeky forfeits</span><span class="dgo">Enter →</span></button>
       <button class="qn door" id="playBtn" style="--i:1;--hue:330"><span class="qi">🎮</span><span class="dn">Games</span><span class="ds">Play live</span></button>
@@ -972,24 +1135,75 @@ label.lbl { font-size: var(--t-sm); }
     <button class="link" id="letClose">Close</button>
   </section>
   <section class="screen" id="scUs" hidden>
+    <div class="glass us-otd" id="usOtd" hidden></div>
     <div class="glass center">
       <div class="couple"><div class="av" id="usMe">Y</div><span class="heart">💗</span><div class="av" id="usThem">P</div></div>
       <div class="count" id="usDays">0</div><p class="muted small" id="usDaysLbl">days together</p>
       <p class="small" id="usNext" style="margin-top:8px"></p>
     </div>
-    <div class="glass"><div class="bigstats" id="usStats"></div></div>
+    <div class="glass us-tog" id="usTog"></div>
+    <div class="glass stack" style="text-align:left"><h3>Our numbers 🔢</h3><div class="us-nums" id="usStats"></div></div>
+    <div class="glass stack" style="text-align:left"><h3>Our story 📖</h3><p class="muted small">Everything you two have made, newest first.</p><div class="us-tl" id="usMem"></div></div>
     <div class="glass stack" style="text-align:left"><div class="row2"><h3>This month's quest 🏆</h3><span id="usQDone"></span></div><p class="muted small">A shared goal. Hit all three together and you both get +100.</p><div id="usQuest"></div></div>
-    <div class="glass stack"><h3 style="text-align:left">Milestones ✨</h3><div class="badges" id="usBadges"></div></div>
     <div class="glass stack" style="text-align:left"><h3>Seasons 🗓️</h3><p class="muted small">A new two-week season every fortnight. Answer 10 of its 14 sparks together to complete it (+50 each).</p><div id="usSeasons"></div></div>
-    <div class="glass stack" style="text-align:left"><h3>Our sparks 📖</h3><p class="muted small">Every daily spark you both answered, kept forever.</p><div id="usMem"></div></div>
+    <div class="glass stack"><h3 style="text-align:left">Milestones ✨</h3><div class="badges" id="usBadges"></div></div>
     <button class="link" id="usClose">Close</button>
   </section>
 
   <section class="screen" id="scOnboard" hidden>
-    <div class="glass center onb" id="onbCard"></div>
-    <div class="dots" id="onbDots"></div>
+    <style>
+    #scOnboard { justify-content: flex-start; gap: 12px; }
+    .onb-top { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+    .onb-count { font: 600 11.5px/1 'Inter', sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); opacity: .9; padding-left: 6px; }
+    .onb-view { overflow: hidden; border-radius: 24px; touch-action: pan-y; flex: 1; display: flex; }
+    .onb-track { display: flex; width: 100%; transition: transform .55s var(--out); will-change: transform; }
+    .onb-track.drag { transition: none; }
+    .onb-c { flex: 0 0 100%; padding: 0 4px; display: flex; }
+    .onb-c > .glass { border-radius: 24px; background: linear-gradient(160deg, rgba(62,30,78,.62), rgba(26,11,38,.82) 75%); width: 100%; display: flex; flex-direction: column; justify-content: center; padding: 26px 22px; text-align: center; }
+    .onb-c h2 { margin-top: 14px; }
+    .onb-c p { margin-top: 10px; line-height: 1.6; }
+    .onb-c .fr-kick { margin-top: 18px; }
+    .onb-art { position: relative; height: 168px; display: grid; place-items: center; }
+    .onb-c [data-in] { opacity: 0; transform: translateY(14px) scale(.96); transition: opacity .5s var(--out), transform .6s var(--spring); }
+    .onb-c.on [data-in] { opacity: 1; transform: none; }
+    .onb-c.on [data-in="2"] { transition-delay: .08s } .onb-c.on [data-in="3"] { transition-delay: .16s } .onb-c.on [data-in="4"] { transition-delay: .24s } .onb-c.on [data-in="5"] { transition-delay: .32s } .onb-c.on [data-in="6"] { transition-delay: .4s } .onb-c.on [data-in="7"] { transition-delay: .48s }
+    /* card 1: the building */
+    .onb-doors { display: grid; grid-template-columns: repeat(4, 62px); gap: 8px; }
+    .onb-doors span { height: 66px; border-radius: 30px 30px 10px 10px; display: grid; place-items: center; font-size: 26px; background: linear-gradient(180deg, hsla(var(--h),70%,60%,.32), hsla(var(--h),60%,30%,.12)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px hsla(var(--h),80%,75%,.25), 0 8px 18px rgba(0,0,0,.3); }
+    .onb-doors span:first-child { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 2px var(--rose), 0 0 26px rgba(255,143,184,.45); }
+    /* card 2: the ring */
+    .onb-phone { width: 92px; height: 150px; border-radius: 22px; background: linear-gradient(180deg, #1c2650, #0b1028); box-shadow: inset 0 0 0 2px rgba(255,255,255,.18), 0 18px 40px rgba(0,0,0,.5); display: grid; place-items: center; font-size: 40px; position: relative; z-index: 1; }
+    .onb-c.on .onb-phone { animation: shake .5s 1s 2; }
+    .onb-wave { position: absolute; width: 150px; height: 150px; border-radius: 50%; border: 2px solid rgba(199,125,255,.65); animation: frwave 2s var(--out) infinite; }
+    .onb-wave + .onb-wave { animation-delay: 1s; }
+    .onb-notif { margin-top: 16px; display: grid; gap: 6px; justify-items: center; }
+    .onb-notif .ok { color: var(--rose); font-weight: 600; font-size: 14.5px; }
+    /* card 3: the arcade */
+    .onb-duel { display: flex; align-items: center; gap: 12px; }
+    .onb-duel .av { width: 58px; height: 58px; }
+    .onb-vs { font: 800 22px 'Inter', sans-serif; color: var(--rose); letter-spacing: -.02em; }
+    .onb-stake { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; }
+    .onb-stake span { padding: 6px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: rgba(255,143,184,.12); color: var(--rose); box-shadow: inset 0 0 0 1px rgba(255,143,184,.3); }
+    .onb-stake span + span { background: rgba(199,125,255,.16); color: #c9b8ff; box-shadow: inset 0 0 0 1px rgba(199,125,255,.35); }
+    /* card 4: first date */
+    .onb-cups { position: relative; width: 160px; height: 130px; }
+    .onb-cups i { position: absolute; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #ff9ac0 0 38%, #c2245e 40% 62%, #7a0f39 64%); box-shadow: 0 6px 14px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.35); }
+    .onb-ball { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fff7fb; box-shadow: 0 0 12px #fff; left: 50%; top: 100%; opacity: 0; }
+    .onb-c.on .onb-ball { animation: onbtoss 1.6s 0.5s var(--out) infinite; }
+    @keyframes onbtoss { 0% { opacity: 0; transform: translate(-50%, 40px) scale(1.6); } 15% { opacity: 1; } 70% { opacity: 1; transform: translate(-50%, -88px) scale(.8); } 85%,100% { opacity: 0; transform: translate(-50%, -78px) scale(.5); } }
+    #onbAlt { min-height: 44px; display: flex; justify-content: center; }
+    #onbDots i { cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) {
+      .onb-track, .onb-c [data-in] { transition: none !important; }
+      .onb-wave, .onb-c.on .onb-phone, .onb-c.on .onb-ball { animation: none !important; }
+      .onb-c.on .onb-ball { opacity: 1; transform: translate(-50%, -84px); }
+    }
+    </style>
+    <div class="onb-top"><span class="onb-count" id="onbCount" aria-live="polite">1 of 4</span><button class="link" id="onbSkip">Skip</button></div>
+    <div class="onb-view" id="onbView" aria-roledescription="carousel"><div class="onb-track" id="onbCard"></div></div>
+    <div class="dots" id="onbDots" role="tablist" aria-label="Intro progress"></div>
     <button class="btn wide" id="onbNext">Next</button>
-    <button class="link" id="onbSkip">Skip</button>
+    <div id="onbAlt"></div>
   </section>
 
   <section class="screen" id="scDone" hidden>
@@ -1314,9 +1528,11 @@ async function api(path, body) {
   try {
     const r = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-token': token || '', 'x-conn': CONN }, body: body ? JSON.stringify(body) : undefined });
     const pc = +r.headers.get('x-pace'); if (pc >= 0) pace = pc * 1000;
-    const d = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, ...d };
-  } catch (e) { return { ok: false, status: 0, error: 'offline' }; }
+    const d = await r.json().catch(() => ({})); netShow(false); return { ok: r.ok, status: r.status, ...d };
+  } catch (e) { netShow(true); return { ok: false, status: 0, error: 'offline' }; }
 }
+function netShow(off) { const o = $('offline'); if (o && o.hidden !== !off) o.hidden = !off; }   // #offline banner: request failed (status 0) or the browser says offline
+addEventListener('offline', () => netShow(true)); addEventListener('online', () => netShow(false)); if (navigator.onLine === false) netShow(true);
 let toastT;
 function toast(msg) {
   document.querySelectorAll('.toast').forEach(t => t.remove());
@@ -1341,7 +1557,7 @@ async function route() {
     const s = await api('/state?day=' + today() + '&tz=' + new Date().getTimezoneOffset());
     if (my < routeDone) return;   // an older answer arrived after a newer one: ignore it, never step backwards
     routeDone = my;
-    $('offline').hidden = s.status !== 0;
+    netShow(s.status === 0 || navigator.onLine === false);
     if (s.status === 401) {
       if (s.gone) ask(`${s.gone} unpaired 💔`, 'Your pairing has ended. You can start fresh with a new partner code whenever you like.', 'OK', null);
       token = null; store.set('token', null); store.set('last', null); tellSW(); state = null;
@@ -1434,6 +1650,15 @@ $('joinBtn').addEventListener('click', async () => {
 // home
 const setT = (el, v) => { v = String(v); if (el.textContent !== v) el.textContent = v; };
 const setH = (el, v) => { if (el.__h !== v) { el.__h = v; el.innerHTML = v; } };
+function drawHome26(s) {
+  const h = new Date().getHours(), g = h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  setT($('greetHi'), `${g}, ${s.me.name}`);
+  const P = s.points || { me: 0, them: 0 }, K = (s.games && s.games.streak) || { n: 0 }, G = goal(s);
+  setT($('st26Pts'), P.me); setT($('st26PtsSub'), G.next ? `${G.left} to next treat` : `${s.partner.name}: ${P.them}`);
+  $('st26Bar').style.width = (G.next ? G.pct : 100) + '%';
+  setT($('st26Streak'), K.n || 0); setT($('st26StreakSub'), K.n ? (K.atRisk && !K.today ? 'keep it alive!' : 'days in a row') : 'start one today');
+  setT($('st26Ses'), (s.stats && s.stats.sessions) || 0);
+}
 function render(s) {
   state = s;
   if (!s.partner) { $('walletPill').hidden = true; return showInvite(s.invite); }
@@ -1441,6 +1666,7 @@ function render(s) {
   const them = s.partner.name;
   setT($('avMe'), initial(s.me.name)); setT($('avThem'), initial(them));
   setT($('names'), `${s.me.name} & ${them}`);
+  try { drawHome26(s); } catch (e) {}
   setT($('ringTitle'), `Ring ${them}`);
   setH($('dropBtn'), `Drop now 💥<small>rings ${esc(them)} right away</small>`);
   if (s.onPartner) {
@@ -1454,8 +1680,9 @@ function render(s) {
   $('gear').hidden = false;
   drawSpark(s); drawPresence(s); drawToday(s); drawPartnerPush(s); lettersNotice(s); if (letOpen) drawLetters(); drawHomeGarden(s); if (gardenOpen) drawGarden(); if (window.drawHomeArcade) { drawHomeArcade(s); if (arcOpen) drawArcade(); }
   if (window.drawDaily) drawDaily(s);
+  if (window.drawDoors) drawDoors(s);
   for (const R of Object.values(ROOMS)) { try { if (R.home) R.home(s); if (R.isOpen && R.draw) R.draw(s); } catch (e) { console.error('room', R.key, e); } }
-  if (misOpen) drawMissions(); if (mapOpen) drawMap();
+  if (misOpen) drawMissions(); if (mapOpen) drawMap(); if (usOpen) drawUs();
   setT($('tally'), (s.stats && s.stats.sessions) || 0);
   if (s.thinkFrom && s.thinkFrom > +store.get('thinkSeen', 0)) {
     store.set('thinkSeen', s.thinkFrom);
@@ -1508,7 +1735,8 @@ $('setBtn').addEventListener('click', async () => {
 $('ruleOff').addEventListener('click', async () => { const r = await api('/rule', { off: true }); if (!r.ok) return toast("Couldn't turn it off. Check your connection."); toast('Turned off.'); route(); });
 $('dropBtn').addEventListener('click', async () => {
   audio(); const b = $('dropBtn'); b.disabled = true;
-  let r = await api('/drop', {});
+  const g = window.skyGuard ? await skyGuard() : 1; if (!g) { b.disabled = false; return; }   // late for them? ask first (2 = already asked)
+  let r = await api('/drop', g === 2 ? { force: true } : {});
   if (r.error === 'quiet') {
     const go = await ask(`${state.partner.name} is in quiet hours 🌙`, `They asked not to be rung until ${esc(r.until)}. Ring anyway? If they miss it, it won't cost them points.`, 'Ring anyway', 'Leave them be');
     if (!go) { b.disabled = false; return; }
@@ -2352,7 +2580,7 @@ const BADGES = [
   ['⏳', '10 hours together', S => S.minutes >= 600], ['✨', '7 sparks', S => S.sparks >= 7], ['📖', '50 sparks', S => S.sparks >= 50],
   ['🔥', '7-day streak', (S, K) => K.best >= 7], ['🌕', '30-day streak', (S, K) => K.best >= 30], ['💌', 'First coupon honoured', S => S.honoured >= 1],
   ['💭', '25 heartbeats sent', S => S.thinks >= 25], ['🏆', 'Monthly quest', S => S.quests >= 1], ['🗓️', '100 days in the app', (S, K, d) => d >= 100]];
-function openUs() { audio(); usOpen = true; show('scUs'); drawUs(); route().then(() => usOpen && drawUs()); }
+function openUs() { audio(); usOpen = true; usEdit = false; usTlN = 30; usTlKey = ''; show('scUs'); drawUs(); route().then(() => usOpen && drawUs()); }
 // ======================= LIVE UPDATES =======================
 // A live connection tells this phone the moment something changes, so it only asks the server when there's news.
 // If the connection drops, it falls back to polling, paced by the server so the day's free allowance never runs out.
@@ -2552,10 +2780,18 @@ document.querySelectorAll('.ltabs button').forEach(b => b.addEventListener('clic
 $('letBtn').addEventListener('click', () => openLetters());
 $('letClose').addEventListener('click', () => { letOpen = false; letReading = null; $('over').classList.remove('show'); route(); });
 
+const US_DAY = 86400000;
+let usEdit = false, usTimer = null, usTlKey = '', usTlN = 30;
+const usDate = (t, o) => new Date(t).toLocaleDateString(undefined, o || { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const usYmd = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function usDoorText(s) {   // the door's subtitle doubles as a tiny countdown (used by doors.js)
+  const N = s.next, now = Date.now(); if (!N) return null;
+  return usYmd(N.at) === usYmd(now) ? 'Together today 🥂' : N.at > now ? `${Math.ceil((new Date(usYmd(N.at) + 'T00:00:00') - new Date(usYmd(now) + 'T00:00:00')) / US_DAY)}d till you meet` : null;
+}
 function drawUs() {
-  const s = state; if (!s) return; const S = s.stats || {}, K = (s.games && s.games.streak) || {}, set = s.settings || {};
+  const s = state; if (!s || !s.partner) return; const S = s.stats || {}, K = (s.games && s.games.streak) || {}, set = s.settings || {};
   $('usMe').textContent = initial(s.me.name); $('usThem').textContent = initial(s.partner.name);
-  const DAY = 86400000, start = set.anniv ? new Date(set.anniv + 'T00:00:00').getTime() : set.created || Date.now();
+  const DAY = US_DAY, start = set.anniv ? new Date(set.anniv + 'T00:00:00').getTime() : set.created || Date.now();
   const days = Math.max(0, Math.floor((Date.now() - start) / DAY)), appDays = set.created ? Math.floor((Date.now() - set.created) / DAY) : 0;
   $('usDays').textContent = days; $('usDaysLbl').textContent = set.anniv ? 'days together 💍' : 'days on Stop, Drop & Love';
   if (set.anniv) {
@@ -2564,8 +2800,13 @@ function drawUs() {
     $('usNext').innerHTML = left === 0 ? `<b style="color:var(--gold)">Happy ${yrs}-year anniversary 🥂</b>` : `${left} day${left > 1 ? 's' : ''} until your ${yrs}-year anniversary 🥂`;
   } else $('usNext').innerHTML = '<button class="link" id="usAnniv" style="min-height:0">Add your anniversary in Settings 💍</button>';
   if ($('usAnniv')) $('usAnniv').onclick = openSettings;
-  $('usStats').innerHTML = [[S.sessions || 0, 'sessions'], [Math.round((S.minutes || 0) / 6) / 10, 'hours together'], [S.sparks || 0, 'sparks shared'],
-    [K.best || 0, 'best streak'], [S.honoured || 0, 'coupons honoured'], [S.thinks || 0, 'heartbeats sent']].map(([v, l], i) => `<div style="--i:${i}"><b>${v}</b>${l}</div>`).join('');
+  drawUsNext(s);
+  // our numbers: compact, one glance
+  const A = s.arcade || {}, R = A.record || {}, fl = (s.loops && s.loops.garden && s.loops.garden.flowers) || [], letO = (s.letters || []).filter(x => x.openedAt).length;
+  $('usStats').innerHTML = [['💞', S.sessions || 0, 'sessions'], ['⏳', Math.round((S.minutes || 0) / 6) / 10, 'hours'], ['✨', S.sparks || 0, 'sparks'], ['🔥', K.best || 0, 'best streak'],
+    ['💌', letO, 'letters opened'], ['🌷', fl.length, 'blooms'], ...((s.met || []).length ? [['🥂', s.met.length, 'times met']] : []),
+    ...(R.me || R.them || R.ties ? [['🕹️', `${R.me || 0}–${R.them || 0}`, 'arcade you–them']] : []), ['💭', S.thinks || 0, 'heartbeats'], ['🎟️', S.honoured || 0, 'coupons']]
+    .slice(0, 8).map(([e, v, l], i) => `<div style="--i:${i}"><i>${e}</i><b>${v}</b>${l}</div>`).join('');
   const Q = s.quest || { goal: {} }, lbl = { sessions: '💞 Sessions together', sparks: '✨ Sparks answered', games: '🎮 Game rounds' };
   $('usQDone').textContent = Q.done ? 'Complete! 🎉' : '';
   $('usQuest').innerHTML = ['sessions', 'sparks', 'games'].map(k => `<div class="qbar"><div class="row2"><span>${lbl[k]}</span><span>${Math.min(Q[k] || 0, Q.goal[k])}/${Q.goal[k]}</span></div><div class="prog2"><i style="width:${Math.min(100, (Q[k] || 0) / Q.goal[k] * 100)}%"></i></div></div>`).join('');
@@ -2573,32 +2814,192 @@ function drawUs() {
   const SN = s.games && s.games.season, past = (SN && SN.past) || [];
   $('usSeasons').innerHTML = (SN ? `<div class="season"><span class="se">${SN.e}</span><span style="flex:1"><b>Now: ${esc(SN.name)}</b><small>Day ${SN.dayIn} of 14 · ${Math.min(SN.n, SN.goal)}/${SN.goal} answered together${SN.done ? ' · complete 🏆' : ''}</small><div class="sbar"><i style="width:${Math.min(100, SN.n / SN.goal * 100)}%"></i></div></span></div>` : '')
     + (past.length ? `<div class="badges" style="margin-top:10px">${past.map(p => `<div class="bdg on"><i>${p.e}</i>${esc(p.name)}</div>`).join('')}</div>` : '<p class="muted small" style="margin-top:8px">Completed seasons collect here 🏆</p>');
+  drawUsStory(s);
+}
+function usEvents(s) {   // everything with a date, as one story
   const SE = { firsts: '🌱', unspoken: '🤫', senses: '🌹', future: '🌙', tease: '🔥', roots: '🌳', gratitude: '🕯️' };
-  const M = s.memories || [], them = esc(s.partner.name);
-  $('usMem').innerHTML = M.length ? M.slice(0, 60).map((m, i) => `<div class="mem" style="animation-delay:${Math.min(i, 8) * 50}ms"><div class="md">${new Date(m.day + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</div><div class="mq">${m.sk && SE[m.sk] ? SE[m.sk] + ' ' : ''}${esc(m.q)}</div><div class="ma"><b>You:</b> ${esc(m.me || '')}</div><div class="ma"><b>${them}:</b> ${esc(m.them || '')}</div></div>`).join('')
-    : '<p class="muted small">Answer today\'s spark together and your first memory lands here ✨</p>';
+  const them = esc(s.partner.name), set = s.settings || {}, E = [], now = Date.now();
+  if (set.anniv) E.push({ t: new Date(set.anniv + 'T12:00:00').getTime(), e: '💍', title: 'Where it all began', sub: `Day one of ${esc(s.me.name)} & ${them}` });
+  if (set.created) E.push({ t: set.created, e: '📱', title: 'You found Stop, Drop & Love', sub: 'The first door opened 🚪' });
+  for (const m of s.met || []) E.push({ t: m.at, e: '🥂', title: m.place ? `Together in ${esc(m.place)}` : 'Together again', sub: 'The countdown hit zero 💞' });
+  if (s.next && s.next.at <= now && usYmd(s.next.at) !== usYmd(now)) E.push({ t: s.next.at, e: '🥂', title: s.next.place ? `Together in ${esc(s.next.place)}` : 'Together again', sub: 'The countdown hit zero 💞' });
+  for (const m of s.memories || []) E.push({ t: new Date(m.day + 'T12:00:00').getTime(), e: (m.sk && SE[m.sk]) || '✨', title: esc(m.q), sub: `<b>You:</b> ${esc(m.me || '')}<br><b>${them}:</b> ${esc(m.them || '')}`, mem: m });
+  for (const L of s.letters || []) if (L.openedAt) E.push({ t: L.openedAt, e: '💌', title: L.mine ? `${them} opened your letter` : 'You opened their letter', sub: L.when ? `“Open when ${esc(L.when)}”` : 'The sealed one 🔐' });
+  for (const f of (s.loops && s.loops.garden && s.loops.garden.flowers) || []) if (f.at) E.push({ t: f.at, e: f.e || '🌷', title: `“${esc(f.name)}” bloomed`, sub: f.mine ? 'You named it' : `${them} named it` });
+  for (const T of (s.arcade && s.arcade.meta && s.arcade.meta.trophies) || []) for (const w of ['me', 'them']) if (T[w]) E.push({ t: T[w], e: T.e, title: `${w === 'me' ? 'You' : them} won ${esc(T.name)}`, sub: esc(T.d) });
+  if (s.lastSess && s.lastSess.n) E.push({ t: s.lastSess.at, e: '💞', title: `Session #${s.lastSess.n}`, sub: 'Dropped everything for each other' });
+  return E.filter(x => x.t && x.t <= now + 60000).sort((a, b) => b.t - a.t);
+}
+function drawUsStory(s) {
+  const E = usEvents(s), now = new Date(), td = now.getDate(), N = s.next;
+  // on this day: same date, a month or a year (or more) ago. Memories first.
+  let otd = null;
+  for (const x of E) {
+    const d = new Date(x.t); if (d.getDate() !== td || usYmd(x.t) === usYmd(now)) continue;
+    const mo = (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth(); if (mo < 1) continue;
+    const score = (x.mem ? 1000 : 0) + (mo % 12 === 0 ? 500 : 0) + mo;
+    if (!otd || score > otd.score) otd = { x, mo, score };
+  }
+  $('usOtd').hidden = !otd;
+  if (otd) {
+    const { x, mo } = otd, lbl = mo % 12 === 0 ? `${mo / 12 === 1 ? 'One year' : mo / 12 + ' years'} ago today` : `${mo === 1 ? 'One month' : mo + ' months'} ago today`;
+    setH($('usOtd'), `<div class="ok">🕰️ On this day · ${lbl}</div><div class="oq">${x.e} ${x.title}</div>${x.mem ? `<div class="oa">${x.sub}</div>` : `<div class="oa muted">${x.sub}</div>`}`);
+  }
+  const key = E.length + ':' + (E[0] ? E[0].t : 0) + ':' + usTlN + ':' + (N ? N.at + N.place : '');
+  if (key === usTlKey && $('usMem').innerHTML) return; usTlKey = key;
+  let html = '', lastMo = '';
+  if (N && N.at > Date.now()) html += `<div class="mo">Coming up</div><div class="us-ev soon" data-e="🗓️"><div class="md">${usDate(N.at)}</div><div class="mt">Next time together${N.place ? ` · ${esc(N.place)}` : ''}</div><div class="ms">The next chapter. Counting every second ⏳</div></div>`;
+  E.slice(0, usTlN).forEach((x, i) => {
+    const mo = new Date(x.t).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    if (mo !== lastMo) { html += `<div class="mo">${mo}</div>`; lastMo = mo; }
+    html += `<div class="us-ev" data-e="${x.e}" style="animation-delay:${Math.min(i, 8) * 45}ms"><div class="md">${usDate(x.t, { weekday: 'short', day: 'numeric', month: 'short' })}</div><div class="mt">${x.title}</div>${x.sub ? `<div class="ms">${x.sub}</div>` : ''}</div>`;
+  });
+  if (!E.length) html += '<p class="muted small">Your story starts here. Answer today\'s spark together and the first page writes itself ✨</p>';
+  setH($('usMem'), html + (E.length > usTlN ? `<button class="btn ghost us-more" id="usMore">Show older memories (${E.length - usTlN})</button>` : ''));
+  if ($('usMore')) $('usMore').onclick = () => { play('tap'); usTlN += 40; drawUsStory(state); };
+}
+function drawUsNext(s) {
+  if (usEdit) return;   // don't wipe the form under their thumbs
+  const N = s.next, el = $('usTog'), them = esc(s.partner.name), now = Date.now();
+  el.classList.remove('today');
+  if (!N || (N.at < now && usYmd(N.at) !== usYmd(now))) {
+    setH(el, `<h3>Next time together 💞</h3><p class="muted small" style="margin:6px 0 12px">${N ? 'That one happened 🥹 When\'s the next?' : `Pick the day you'll next be in the same room. ${them} gets told, and you both watch it tick down.`}</p><button class="btn wide" id="usSetN">🗓️ Set the date</button>`);
+    $('usSetN').onclick = () => usForm(s); usTick(false); return;
+  }
+  const by = N.mine ? 'You' : them;
+  if (usYmd(N.at) === usYmd(now)) {
+    el.classList.add('today');
+    setH(el, `<div class="big">It's today 🥂</div><p>${N.place ? `See you in <b>${esc(N.place)}</b>. ` : ''}${N.at > now ? `<span id="usLeftT"></span>` : 'Go hold each other. The app can wait 💞'}</p><div class="us-btns" style="margin-top:12px"><button class="btn ghost" id="usSetN">Plan the next one</button></div>`);
+    $('usSetN').onclick = () => usForm(s);
+    const k = 'usCeleb' + usYmd(N.at);
+    if (!store.get(k, '')) { store.set(k, '1'); setTimeout(() => { if (!usOpen) return; confetti(110); play('win'); haptic([40, 60, 40, 60, 120]); }, 350); }
+    usTick(N.at > now); return;
+  }
+  setH(el, `<h3>Next time together</h3><div class="where">${usDate(N.at, { weekday: 'long', day: 'numeric', month: 'long' })}${N.place ? ` · 📍 ${esc(N.place)}` : ''}</div>
+    <div class="us-cd" aria-live="off"><div><b id="usCdD">0</b>days</div><div><b id="usCdH">0</b>hours</div><div><b id="usCdM">0</b>mins</div><div><b id="usCdS">0</b>secs</div></div>
+    <div class="us-pb" role="progressbar" aria-label="Time apart, done"><i id="usPbI"></i><span id="usPbS">💗</span><span class="end">🫂</span></div>
+    <div class="us-pl"><span>${N.since ? 'Last together ' + usDate(N.since, { day: 'numeric', month: 'short' }) : 'Apart'}</span><span id="usPbP"></span></div>
+    <p class="muted small">Set by ${by}${N.set ? ' · ' + ago(N.set) : ''}</p>
+    <div class="us-btns"><button class="btn ghost" id="usSetN">Change it</button></div>`);
+  $('usSetN').onclick = () => usForm(s); usTick(true);
+}
+function usTick(on) {
+  clearInterval(usTimer); usTimer = null; if (!on) return;
+  const step = () => {
+    const s = state, N = s && s.next;
+    if (!usOpen || $('scUs').hidden || !N) { clearInterval(usTimer); usTimer = null; return; }
+    const now = Date.now(), left = Math.max(0, N.at - now);
+    if (left === 0 || (usYmd(N.at) === usYmd(now) && !$('usTog').classList.contains('today'))) { clearInterval(usTimer); usTimer = null; drawUsNext(s); return; }
+    if ($('usLeftT')) { const h = Math.floor(left / 3600000), m = Math.floor(left / 60000) % 60; setT($('usLeftT'), `${h ? h + 'h ' : ''}${m}m to go ⏳`); return; }
+    if (!$('usCdD')) return;
+    const p2 = n => String(n).padStart(2, '0');
+    setT($('usCdD'), Math.floor(left / US_DAY)); setT($('usCdH'), p2(Math.floor(left / 3600000) % 24)); setT($('usCdM'), p2(Math.floor(left / 60000) % 60)); setT($('usCdS'), p2(Math.floor(left / 1000) % 60));
+    const from = N.since || N.set || now, pct = Math.max(2, Math.min(100, (now - from) / Math.max(1, N.at - from) * 100));
+    $('usPbI').style.width = pct + '%'; $('usPbS').style.left = pct + '%'; setT($('usPbP'), `${Math.floor(pct)}% of the wait done`);
+    $('usPbI').parentNode.setAttribute('aria-valuenow', Math.floor(pct));
+  };
+  step(); usTimer = setInterval(step, 1000);
+}
+function usForm(s) {
+  audio(); play('tap'); usEdit = true; usTick(false);
+  const N = s.next && s.next.at > Date.now() ? s.next : null, tm = new Date(Date.now() + US_DAY);
+  const d0 = N ? usYmd(N.at) : usYmd(tm), t0 = N && (new Date(N.at).getHours() || new Date(N.at).getMinutes()) ? new Date(N.at).toTimeString().slice(0, 5) : '';
+  const last = s.next ? (s.next.at < Date.now() ? s.next.at : s.next.since) : null;
+  setH($('usTog'), `<h3>Next time together 💞</h3><div class="us-form">
+    <div class="two"><div><label class="lbl" for="usFD">The day</label><input class="field" type="date" id="usFD" min="${usYmd(Date.now())}" value="${d0}"></div>
+    <div><label class="lbl" for="usFT">Time (optional)</label><input class="field" type="time" id="usFT" value="${t0}"></div></div>
+    <div><label class="lbl" for="usFP">Where (optional)</label><input class="field" id="usFP" maxlength="60" placeholder="Paris, the airport, your place…" value="${esc(N ? N.place : '')}"></div>
+    <div><label class="lbl" for="usFL">Last time you were together (for the progress bar)</label><input class="field" type="date" id="usFL" max="${usYmd(Date.now())}" value="${last ? usYmd(last) : ''}"></div>
+    <div class="us-btns"><button class="btn" id="usFSave">Start the countdown ⏳</button></div>
+    <div class="us-btns">${s.next ? '<button class="link" id="usFClear">Remove date</button>' : ''}<button class="link" id="usFCancel">Cancel</button></div></div>`);
+  $('usFCancel').onclick = () => { usEdit = false; play('close'); drawUsNext(state); };
+  if ($('usFClear')) $('usFClear').onclick = async () => { const r = await api('/us/next', { clear: true }); if (!r.ok) return toast("Couldn't change it. Try again."); usEdit = false; await route(); drawUs(); };
+  $('usFSave').onclick = async () => {
+    const d = $('usFD').value; if (!d) { toast('Pick the day first 🗓️'); return $('usFD').focus(); }
+    const at = new Date(d + 'T' + ($('usFT').value || '00:00') + ':00').getTime(), lv = $('usFL').value;
+    if (!(at > Date.now() - 60000) && d !== usYmd(Date.now())) return toast('That day already happened. Pick one ahead 💫');
+    $('usFSave').disabled = true;
+    const r = await api('/us/next', { at, place: $('usFP').value.trim(), since: lv ? new Date(lv + 'T12:00:00').getTime() : null });
+    if (!r.ok) { $('usFSave').disabled = false; return toast("Couldn't save it. Check your connection."); }
+    usEdit = false; play('win'); confetti(60); haptic([30, 50, 30]); toast(`Countdown on. ${s.partner.name} knows 💞`);
+    await route(); drawUs();
+  };
 }
 $('usBtn').addEventListener('click', openUs);
-$('usClose').addEventListener('click', () => { usOpen = false; $('over').classList.remove('show'); route(); });
+$('usClose').addEventListener('click', () => { usOpen = false; usEdit = false; usTick(false); $('over').classList.remove('show'); route(); });
 
 // ======================= ONBOARDING =======================
-let onbI = 0;
-const ONB = () => { const t = state && state.partner ? esc(state.partner.name) : 'your partner'; return [
-  ['📞', 'Ring each other', `Tap <b>Drop now</b> and ${t}'s phone rings like a call. Or set a secret schedule: they won't know when it's coming.`],
-  ['💗', 'When it rings, drop everything', 'Answer and a timer starts for you both. Finish it and you each earn +10. Miss a ring and it costs 5, but never during quiet hours.'],
-  ['🎮', 'Play, earn, spoil each other', 'Games and the daily spark earn love points. Spend them on rewards, including ones you write for each other.'],
-  ['🌙', 'Make it yours', 'Set your quiet hours and anniversary in ⚙️ Settings, and turn on notifications so it can actually ring you.']]; };
-function openOnboard() { onbI = 0; store.set('onb', '1'); show('scOnboard'); drawOnb(); }
-function drawOnb() {
-  const L = ONB(), [e, t, d] = L[onbI];
-  $('onbCard').innerHTML = `<span class="oe">${e}</span><h2 style="margin-top:10px">${t}</h2><p class="muted" style="margin-top:10px;line-height:1.6">${d}</p>`;
-  $('onbCard').classList.remove('onb'); void $('onbCard').offsetWidth; $('onbCard').classList.add('onb');
-  $('onbDots').innerHTML = L.map((_, i) => `<i class="${i === onbI ? 'on' : ''}"></i>`).join('');
-  $('onbNext').textContent = onbI === L.length - 1 ? "Let's go 💞" : 'Next →';
+// A four-card swipeable intro shown once after pairing (localStorage sdl-onb). Notifications are asked for on the ring card, after the reason.
+let onbI = 0, onbN = 4;
+const onbReduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const onbPushOn = () => !!(state && state.me.notify && window.Notification && Notification.permission === 'granted');
+function onbNotifyHtml() {
+  if (onbPushOn()) return '<span class="ok">🔔 Rings are on. You\'ll feel it even when the app is closed.</span>';
+  if (ios && !standalone) return '<span class="muted small">On iPhone, rings need the app on your Home Screen (Share, then Add to Home Screen). Open it from there and turn them on.</span>';
+  if (!('serviceWorker' in navigator && 'PushManager' in window && window.Notification)) return '<span class="muted small">This browser can\'t ring you when it\'s closed. Keep the app open, or try Chrome or Safari.</span>';
+  return '<button class="btn wide ghost" id="onbPush">Let it ring me 🔔</button><span class="muted small" style="font-size:12.5px">Only for rings, challenges and letters. Never spam.</span>';
 }
-$('onbNext').addEventListener('click', () => { audio(); if (onbI < ONB().length - 1) { onbI++; play('tap'); drawOnb(); } else { play('spark'); confetti(60); $('over').classList.remove('show'); route(); } });
-$('onbSkip').addEventListener('click', () => { $('over').classList.remove('show'); route(); });
-
+function onbCards() {
+  const them = state && state.partner ? esc(state.partner.name) : 'your partner', me = state && state.me ? state.me.name : '';
+  const ti = initial(state && state.partner && state.partner.name), mi = initial(me);
+  return [
+    `<div class="onb-art"><div class="onb-doors">${[['🕹️', 330], ['🎲', 280], ['🌷', 140], ['🎯', 30], ['🗺️', 200], ['💌', 350], ['📖', 45], ['💞', 310]].map(([e, h], i) => `<span data-in="${Math.min(7, i + 1)}" style="--h:${h}">${e}</span>`).join('')}</div></div>
+     <div class="fr-kick" data-in="2">You're in, together</div><h2 data-in="3">Welcome to your leisure centre</h2>
+     <p class="muted" data-in="4">A private building just for you and ${them}. Wander between rooms whenever you like: the Arcade, Games, a Garden you grow, Missions, a Love map, Letters and everything you've shared.</p>`,
+    `<div class="onb-art"><i class="onb-wave"></i><i class="onb-wave"></i><div class="onb-phone" data-in="1">📞</div></div>
+     <div class="fr-kick" data-in="2">The ring</div><h2 data-in="3">When it rings, drop everything</h2>
+     <p class="muted" data-in="4">Tap <b>Drop now</b> and ${them}'s phone rings like a call, or set a secret schedule they'll never see coming. Answer and a timer starts: that time is all yours. +10 each when you finish.</p>
+     <div class="onb-notif" id="onbNotif" data-in="5">${onbNotifyHtml()}</div>`,
+    `<div class="onb-art"><div class="onb-duel"><div class="av" data-in="1">${esc(mi)}</div><span class="onb-vs" data-in="2">vs</span><div class="av" data-in="3">${esc(ti)}</div></div><div class="onb-stake" data-in="4"><span>💞 10 points</span><span>🔥 + a forfeit</span></div></div>
+     <div class="fr-kick" data-in="2">The Arcade</div><h2 data-in="3">Play for stakes</h2>
+     <p class="muted" data-in="4">Darts, hoops, penalties, Cup Pong. You both play the same round, best score takes the points. Raise it with a forfeit: sweet, cheeky or one you write yourself. Loser pays up, happily.</p>`,
+    `<div class="onb-art"><div class="onb-cups">${[[60, 0], [37, 40], [83, 40], [14, 80], [60, 80], [106, 80]].map(([x, y], i) => `<i data-in="${Math.min(7, i + 1)}" style="left:${x}px;top:${y}px"></i>`).join('')}<b class="onb-ball"></b></div></div>
+     <div class="fr-kick" data-in="2">Your first date at the centre</div><h2 data-in="3">Challenge ${them} to Cup Pong</h2>
+     <p class="muted" data-in="4">Six cups each, take turns flicking. Clear theirs first and they owe you something sweet. Your move. 😏</p>`];
+}
+function openOnboard() { onbI = 0; store.set('onb', '1'); show('scOnboard'); const L = onbCards(); onbN = L.length; $('onbCard').innerHTML = L.map((h, i) => `<div class="onb-c" role="group" aria-label="${i + 1} of ${L.length}"><div class="glass">${h}</div></div>`).join(''); drawOnb(); }
+function drawOnb() {
+  const tr = $('onbCard'); tr.style.transform = `translateX(${-onbI * 100}%)`;
+  tr.querySelectorAll('.onb-c').forEach((c, i) => { c.classList.toggle('on', i === onbI); c.setAttribute('aria-hidden', i !== onbI); c.inert = i !== onbI; });
+  $('onbDots').innerHTML = Array.from({ length: onbN }, (_, i) => `<i data-i="${i}" class="${i === onbI ? 'on' : ''}" role="tab" aria-selected="${i === onbI}" aria-label="Card ${i + 1}"></i>`).join('');
+  $('onbCount').textContent = `${onbI + 1} of ${onbN}`;
+  const last = onbI === onbN - 1, them = state && state.partner ? state.partner.name : 'them';
+  $('onbNext').textContent = last ? `Challenge ${them} to Cup Pong 🥤` : onbI === 1 && !onbPushOn() ? 'Maybe later →' : 'Next →';
+  $('onbAlt').innerHTML = last ? '<button class="link" id="onbLook">Look around first</button>' : '';
+  $('onbSkip').hidden = last;
+  if ($('onbLook')) $('onbLook').onclick = () => onbClose(false);
+  if ($('onbPush')) $('onbPush').onclick = onbPush;
+}
+function onbGo(i) { i = Math.max(0, Math.min(onbN - 1, i)); if (i === onbI) return drawOnb(); onbI = i; play('tap', .5); haptic(8); drawOnb(); }
+async function onbPush() {
+  audio(); const b = $('onbPush'); if (b) b.disabled = true;
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted' && await syncPush(true)) { play('check'); haptic([20, 40, 20]); if (state) state.me.notify = true; }
+    else toast(perm === 'granted' ? "Couldn't turn them on here. Try again from Settings." : 'No problem. You can turn rings on later in ⚙️ Settings.');
+  } catch (e) { toast("Couldn't turn on notifications here."); }
+  if ($('onbNotif')) $('onbNotif').innerHTML = onbNotifyHtml(); drawOnb();
+}
+function onbClose(pong) {
+  play(pong ? 'spark' : 'tap'); if (pong) confetti(60); $('over').classList.remove('show'); route();
+  if (pong && window.openArcade) { openArcade(); arcPick = 'pong'; drawArcade(true); setTimeout(() => $('arcSheet') && $('arcSheet').scrollIntoView({ block: 'center', behavior: onbReduce() ? 'auto' : 'smooth' }), 450); }
+}
+$('onbNext').addEventListener('click', () => { audio(); onbI < onbN - 1 ? onbGo(onbI + 1) : onbClose(true); });
+$('onbSkip').addEventListener('click', () => onbClose(false));
+$('onbDots').addEventListener('click', e => { const d = e.target.closest('[data-i]'); if (d) onbGo(+d.dataset.i); });
+$('scOnboard').addEventListener('keydown', e => { if (e.key === 'ArrowRight') onbGo(onbI + 1); else if (e.key === 'ArrowLeft') onbGo(onbI - 1); });
+(() => {   // swipe between cards: follows the finger, snaps on release
+  const v = $('onbView'), tr = $('onbCard'); let x0 = null, y0 = 0, dx = 0, lockX = false, pid = null;
+  v.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; x0 = e.clientX; y0 = e.clientY; dx = 0; lockX = false; pid = e.pointerId; });
+  v.addEventListener('pointermove', e => {
+    if (x0 == null || e.pointerId !== pid) return; dx = e.clientX - x0;
+    if (!lockX) { if (Math.abs(dx) < 8) return; if (Math.abs(e.clientY - y0) > Math.abs(dx)) { x0 = null; return; } lockX = true; try { v.setPointerCapture(pid); } catch (er) {} tr.classList.add('drag'); }
+    const edge = (onbI === 0 && dx > 0) || (onbI === onbN - 1 && dx < 0) ? .3 : 1;
+    tr.style.transform = `translateX(calc(${-onbI * 100}% + ${dx * edge}px))`;
+  });
+  const end = () => { if (x0 == null) return; x0 = null; tr.classList.remove('drag'); if (!lockX) return; const w = v.clientWidth || 360; if (Math.abs(dx) > Math.min(70, w * .18)) onbGo(onbI + (dx < 0 ? 1 : -1)); else drawOnb(); };
+  v.addEventListener('pointerup', end); v.addEventListener('pointercancel', end);
+})();
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {}); } catch (e) {}
 route();
 </script>
@@ -2610,7 +3011,13 @@ route();
 <script src="/arc-hoops.js"></script>
 <script src="/arc-stack.js"></script>
 <script src="/arc-pens.js"></script>
+<script src="/arc-pop.js"></script>
 <script src="/arc-memory.js"></script>
 <script src="/daily.js"></script>
+<script src="/doors.js"></script>
+<script src="/sky.js"></script>
+<script src="/room-bar.js"></script>
+<script src="/room-spa.js"></script>
+<script src="/room-gym.js"></script>
 </body>
 </html>

@@ -20,7 +20,7 @@ function arcMemory(M, R) {
       b.fillStyle = 'rgba(255,255,255,.55)'; b.beginPath(); b.ellipse(-10, -10, 6, 3.5, -.6, 0, 7); b.fill(); },
     b => { b.strokeStyle = '#e8b04a'; b.lineWidth = 5; b.beginPath(); b.ellipse(0, 10, 17, 15, 0, 0, 7); b.stroke();
       b.strokeStyle = '#fff1c4'; b.lineWidth = 1.5; b.beginPath(); b.ellipse(0, 10, 17, 15, 0, 3.6, 5.2); b.stroke();
-      b.fillStyle = '#bfe9ff'; b.strokeStyle = '#6fb6dd'; b.lineWidth = 1.2; b.beginPath(); b.moveTo(-10, -12); b.lineTo(-5, -19); b.lineTo(5, -19); b.lineTo(10, -12); b.lineTo(0, -1); b.closePath(); b.fill(); b.stroke();
+      b.fillStyle = '#fff1f6'; b.strokeStyle = '#c77dff'; b.lineWidth = 1.2; b.beginPath(); b.moveTo(-10, -12); b.lineTo(-5, -19); b.lineTo(5, -19); b.lineTo(10, -12); b.lineTo(0, -1); b.closePath(); b.fill(); b.stroke();
       b.beginPath(); b.moveTo(-10, -12); b.lineTo(10, -12); b.moveTo(-3, -12); b.lineTo(0, -1); b.lineTo(3, -12); b.stroke(); },
     b => { b.strokeStyle = '#3f8f4a'; b.lineWidth = 3; b.beginPath(); b.moveTo(0, 4); b.quadraticCurveTo(-3, 16, 1, 28); b.stroke();
       b.fillStyle = '#4fae5a'; b.beginPath(); b.ellipse(-8, 18, 7, 3.5, -.6, 0, 7); b.fill();
@@ -161,7 +161,7 @@ function arcMemory(M, R) {
         c.font = '500 15px Inter, sans-serif'; c.textAlign = 'left'; c.fillStyle = 'rgba(255,255,255,.7)'; c.fillText(label, -112, -46 + i * 36);
         c.font = '700 17px Inter, sans-serif'; c.textAlign = 'right'; c.fillStyle = col || '#fff'; c.fillText(val(ra), 112, -46 + i * 36); };
       row(0, 'Time', r => fmt(ms * r));
-      row(1, `Misses · ${misses} (${FREE} free)`, r => pen ? `+${fmt(pen * r)}` : 'free ✨', pen ? '#ff8fa3' : '#9ef0b0');
+      row(1, `Misses · ${misses} (${FREE} free)`, r => pen ? `+${fmt(pen * r)}` : 'free ✨', pen ? '#ff8fa3' : '#ffd9a8');
       row(2, 'Best combo', () => `×${best}`, '#ffd36e');
       const fa = Math.min(1, Math.max(0, (a - 1.8) / .5));
       if (fa) { c.globalAlpha = ap * fa; c.strokeStyle = 'rgba(255,255,255,.2)'; c.beginPath(); c.moveTo(-112, 66); c.lineTo(112, 66); c.stroke();

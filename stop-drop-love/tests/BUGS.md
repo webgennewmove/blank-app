@@ -19,17 +19,19 @@ Severity: High = data loss / security / broken core flow, Medium = wrong behavio
 - Repro: two concurrent `POST /api/drop` both return ok and both call `ringPush`, so the partner gets two pushes. On iPhone each one also starts its own 4× re-ring loop. The button is disabled during the request, but a slow network plus a second device (or the scheduled cron firing at the same moment) still doubles it.
 - Where: `src/worker.js` `/drop`. Fix: if `pair.pending[target]` is newer than ~30 s, return ok without pushing again.
 
-## 5. Duel rounds can be replayed by quitting or reloading (Low, fairness)
+## 5. Duel rounds can be replayed by quitting or reloading (Low, fairness) · FIXED
 - Repro: in the Arcade press Play, then reload (or use "Leave this round") before the round ends. `match.mine` stays null and you can replay the same seeded round until you like your score. Because the seed is shared, you also learn the exact layout before your real attempt.
 - Where: `public/arc-core.js` `arcStart`/`arcQuit` and `/a/score`. Possible fix: a `POST /a/begin` that marks the round started, with a later quit counting as the minimum score. That costs one extra request per round, so it is a product call.
+- Fixed: `POST /a/begin {id}` claims the one attempt per side (second begin → `begun`, after scoring → `played`); the view exposes `match.begun` (mine only) and `match.worst`. `arcStart` calls begin once per round; a round you left shows "Finish (you left mid-round)" and only offers a forfeit at the worst score via `/a/score`. Tests: `api / arcade: one attempt per duel round`, `ui / arcade: leaving a duel mid-round offers a forfeit`.
 
 ## 6. `/done` without a session still pushes "Session complete" (Low)
 - Repro: `POST /api/done {}` with no live session returns ok, and the partner gets a "Session complete 💞 1 minute…" push.
 - Where: `src/worker.js` `/done`. The push sits outside `if (L)`. Fix: return early when `!L`.
 
-## 7. Offline "Drop now" gives no offline banner (Low)
+## 7. Offline "Drop now" gives no offline banner (Low) · FIXED
 - Repro (Playwright `setOffline(true)`): tap Drop now. You get only the generic "Couldn't reach them" toast, and `#offline` stays hidden. It probably only reacts to the `offline` event, which emulation does fire, so check the handler. Minor.
 - Where: `public/index.html` `#offline` handling and the `dropBtn` click handler.
+- Fixed: `api()` shows `#offline` on any status-0 failure and hides it on any answer; `offline`/`online` window events show/hide it too. Test: `ui / offline banner shows when offline and hides when back`.
 
 ## Notes (not bugs, checked OK)
 - Custom forfeits store raw HTML (`<img onerror>`). The client escapes it everywhere it renders (`esc()` in arc-core.js). Push bodies are plain text. OK, but any new renderer must keep using `esc`.
