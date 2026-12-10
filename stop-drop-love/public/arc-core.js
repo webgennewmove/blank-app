@@ -5,7 +5,7 @@ const ARC_GAMES = {}, ARC_CARDS = {};   // ARC_CARDS.key = (match, themName, arc
 let arcOpen = false, arcKey = '', arcPick = null, arcStake = 10, arcHeat = '', arcCustom = '', arcRun = null, arcWal = '';
 const arcRng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const arcName = k => { const g = state && state.arcade && state.arcade.games.find(x => x.k === k); return g ? `${g.name} ${g.e}` : k; };
-const fmtScore = (g, v) => v == null ? '–' : g === 'draw' ? (v / 1000).toFixed(2) + 's' : g === 'hoops' ? v + (v === 1 ? ' basket' : ' baskets') : g === 'pens' ? v + (v === 1 ? ' goal' : ' goals') : g === 'stack' ? v + (v === 1 ? ' floor' : ' floors') : v + ' pts';
+const fmtScore = (g, v) => v == null ? '–' : g === 'draw' ? (v / 1000).toFixed(2) + 's' : g === 'hoops' ? v + (v === 1 ? ' basket' : ' baskets') : g === 'pens' ? v + (v === 1 ? ' goal' : ' goals') : g === 'stack' ? v + (v === 1 ? ' floor' : ' floors') : g === 'pop' ? v + (v === 1 ? ' pt 💥' : ' pts 💥') : v + ' pts';
 function arcNeeds(A) {   // is the Arcade waiting on me?
   const M = A && A.match; if (!M || M.state !== 'play') return false;
   if (M.needs != null) return !!M.needs;   // turn-based games say whose move it is
@@ -207,7 +207,7 @@ function drawArcade(force) {
         if (P.turn === 'me' && last.length) h += `<p class="muted small">${them}'s last throws: ${last.map(x => x.cup >= 0 ? 'in! 💦' : 'miss').join(', ')}</p>`;
         h += P.turn === 'me' ? `<button class="btn wide" id="arcGo">Take your shot 🥤${P.throws ? ' (1 ball left)' : ''}</button>` : `<p class="muted small">Waiting for ${them} to throw…</p>`;
       } else if (M.mine == null) {
-        h += `<p class="muted small">${esc(g.d)}</p>${M.theirsIn ? `<p class="small">${them} has played. Their score stays hidden until you've played yours 👀</p>` : ''}<button class="btn wide" id="arcGo">Play your round ▶️</button>`;
+        h += `<p class="muted small">${esc(g.d)}</p>${M.theirsIn ? `<p class="small">${them} has played. Their score stays hidden until you've played yours 👀</p>` : ''}<button class="btn wide" id="arcGo">${M.begun ? 'Finish (you left mid-round) 🏳️' : 'Play your round ▶️'}</button>`;
       } else h += `<p class="small">Your score: <b>${fmtScore(M.game, M.mine)}</b></p><p class="muted small">Waiting for ${them} to play…</p>`;
       if (M.forfeit) h += `<div class="al-owe"><small>Loser pays</small>${esc(M.forfeit)}</div>`;
       h += `<button class="link" id="arcCancel" style="min-height:44px">Call it off</button>`;
@@ -286,15 +286,33 @@ async function arcDone(M, score) {   // a duel round is over
   const r = await api('/a/score', { id: M.id, score }); play(r.ok ? 'win' : 'nope', .6);
   await new Promise(res => setTimeout(res, 1100)); arcStop(); arcKey = ''; await route(); drawArcade(true);
 }
-function arcStart(M) {
-  audio(); arcStop(); arcRun = { dead: false, raf: 0 };
-  const g = ARC_GAMES[M.game]; if (!g) { arcStop(); return toast('Update the app to play this one'); } g(M, arcRun);
+async function arcLeft(M) {   // one attempt per duel round: a round you walked out of can only be forfeited
+  if (!await ask('You already started this round', `Each round gets one go, so a walk-out can't become a do-over. Forfeit it and lock in the lowest score (${esc(fmtScore(M.game, M.worst))})?`, 'Forfeit the round', 'Not now')) return;
+  const r = await api('/a/score', { id: M.id, score: M.worst }); play(r.ok ? 'nope' : 'tap', .5);
+  if (!r.ok) toast(r.status === 0 ? "You're offline. Try again in a moment" : 'That match has ended');
+  arcKey = ''; await route(); drawArcade(true);
+}
+let arcBusy = false;
+async function arcStart(M) {
+  audio(); const g = ARC_GAMES[M.game]; if (!g) return toast('Update the app to play this one');
+  if (typeof M.begun === 'boolean' && M.mine == null) {   // duels: claim the attempt first (one request per round)
+    if (M.begun) return arcLeft(M);
+    if (arcBusy) return; arcBusy = true;
+    const r = await api('/a/begin', { id: M.id }); arcBusy = false;
+    if (r.error === 'begun') { M.begun = true; return arcLeft(M); }
+    if (!r.ok) { toast(r.status === 0 ? "You're offline. Your round will wait for you" : 'That round has ended'); arcKey = ''; await route(); return drawArcade(true); }
+    M.begun = true;
+  }
+  arcStop(); arcRun = { dead: false, raf: 0 }; g(M, arcRun);
 }
 const arcText = (c, t, x, y, size, col) => { c.font = `700 ${size}px Inter, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col || '#fff'; c.fillText(t, x, y); };
 const heartPath = (c, x, y, r) => { c.beginPath(); c.moveTo(x, y + r * .9); c.bezierCurveTo(x - r * 1.6, y - r * .1, x - r * .9, y - r * 1.25, x, y - r * .45); c.bezierCurveTo(x + r * .9, y - r * 1.25, x + r * 1.6, y - r * .1, x, y + r * .9); c.closePath(); };
 
 $('arcBtn').addEventListener('click', openArcade); $('aMini').addEventListener('click', openArcade);
 $('arcClose').addEventListener('click', closeArcade);
-$('arcQuit').addEventListener('click', async () => { if (await ask('Leave this round?', 'Your progress in this round is lost. You can play it again from the start.', 'Leave', 'Keep playing')) { arcStop(); arcKey = ''; drawArcade(true); } });
+$('arcQuit').addEventListener('click', async () => {
+  const M = state && state.arcade && state.arcade.match, duel = M && typeof M.begun === 'boolean';
+  if (await ask('Leave this round?', duel ? "Each round gets one go: if you leave now you can't replay it, only forfeit it with the lowest score." : 'Your progress in this round is lost. You can play it again from the start.', 'Leave', 'Keep playing')) { arcStop(); arcKey = ''; await route(); drawArcade(true); }
+});
 window.__arc = () => ({ run: !!arcRun, open: arcOpen });
 

@@ -3,45 +3,45 @@
 // both phones count from the same server start time, so nothing is polled.
 (() => {
   const css = `
-#scGym .gy-h { font: 600 32px/1.1 'Cormorant Garamond', serif; margin: 6px 0 2px; }
+#scGym .gy-h { font: 700 29px/1.1 'Inter', sans-serif; margin: 6px 0 2px; }
 #scGym .gy-sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
 #scGym .gy-card { text-align: left; }
-#scGym .gy-k { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+#scGym .gy-k { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #3ef0b5; margin-bottom: 8px; }
 #scGym .gy-offer { display: flex; width: 100%; gap: 12px; align-items: flex-start; text-align: left; border: 0; cursor: pointer; color: var(--ink); font: inherit;
-  padding: 14px; border-radius: 20px; margin-top: 10px; min-height: 64px; background: linear-gradient(160deg, rgba(255,217,168,.1), rgba(255,143,184,.07)); box-shadow: inset 0 0 0 1px rgba(255,217,168,.2); transition: transform .15s; }
+  padding: 14px; border-radius: 20px; margin-top: 10px; min-height: 64px; background: linear-gradient(160deg, rgba(62,240,181,.1), rgba(157,123,255,.07)); box-shadow: inset 0 0 0 1px rgba(62,240,181,.2); transition: transform .15s; }
 #scGym .gy-offer:active { transform: scale(.97); }
-#scGym .gy-offer.on { box-shadow: inset 0 0 0 2px var(--gold), 0 0 22px rgba(255,217,168,.25); }
+#scGym .gy-offer.on { box-shadow: inset 0 0 0 2px #3ef0b5, 0 0 22px rgba(62,240,181,.25); }
 #scGym .gy-offer .ge { font-size: 30px; line-height: 1; flex: 0 0 36px; text-align: center; }
-#scGym .gy-offer b { display: block; font: 600 20px/1.15 'Cormorant Garamond', serif; } #scGym .gy-offer small { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; margin-top: 3px; }
+#scGym .gy-offer b { display: block; font: 700 17px/1.15 'Inter', sans-serif; } #scGym .gy-offer small { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; margin-top: 3px; }
 #scGym .gy-top { display: flex; gap: 16px; align-items: center; }
 #scGym .gy-ring { flex: 0 0 auto; position: relative; width: 118px; height: 118px; }
 #scGym .gy-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 #scGym .gy-ring circle { fill: none; stroke-width: 10; stroke-linecap: round; }
 #scGym .gy-ring .bg { stroke: rgba(255,255,255,.1); }
-#scGym .gy-ring .fg { stroke: url(#gymGrad); transition: stroke-dashoffset 1s cubic-bezier(.3,1.3,.5,1); filter: drop-shadow(0 0 6px rgba(255,143,184,.6)); }
+#scGym .gy-ring .fg { stroke: url(#gymGrad); transition: stroke-dashoffset 1s cubic-bezier(.3,1.3,.5,1); filter: drop-shadow(0 0 6px rgba(157,123,255,.6)); }
 #scGym .gy-ring .in { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
-#scGym .gy-ring .in b { font: 200 30px/1 'Inter', sans-serif; color: var(--gold); font-variant-numeric: tabular-nums; display: block; }
+#scGym .gy-ring .in b { font: 200 30px/1 'Inter', sans-serif; color: #3ef0b5; font-variant-numeric: tabular-nums; display: block; }
 #scGym .gy-ring .in small { font-size: 10.5px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
-#scGym .gy-title { font: 600 22px/1.15 'Cormorant Garamond', serif; } #scGym .gy-what { font-size: 13.5px; line-height: 1.5; color: var(--muted); margin-top: 4px; }
+#scGym .gy-title { font: 700 19px/1.15 'Inter', sans-serif; } #scGym .gy-what { font-size: 13.5px; line-height: 1.5; color: var(--muted); margin-top: 4px; }
 #scGym .gy-week { display: grid; grid-template-columns: 52px repeat(7, 1fr); gap: 5px; align-items: center; margin: 16px 0 6px; font-size: 11px; color: var(--muted); }
 #scGym .gy-week span.d { text-align: center; } #scGym .gy-week span.n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #scGym .gy-week i { display: block; height: 22px; border-radius: 8px; background: rgba(255,255,255,.07); }
-#scGym .gy-week i.on { background: linear-gradient(180deg, var(--gold), var(--rose)); box-shadow: 0 0 10px rgba(255,143,184,.45); }
-#scGym .gy-week i.today { box-shadow: inset 0 0 0 1.5px rgba(255,217,168,.7); }
+#scGym .gy-week i.on { background: linear-gradient(180deg, #3ef0b5, #9d7bff); box-shadow: 0 0 10px rgba(157,123,255,.45); }
+#scGym .gy-week i.today { box-shadow: inset 0 0 0 1.5px rgba(62,240,181,.7); }
 #scGym .gy-rival { margin-top: 12px; }
 #scGym .gy-rival .rb { position: relative; height: 12px; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,.08); display: flex; }
-#scGym .gy-rival .rb i { height: 100%; transition: flex-grow .8s ease; } #scGym .gy-rival .rb i.a { background: linear-gradient(90deg, var(--gold), #ffc59a); } #scGym .gy-rival .rb i.b { background: linear-gradient(90deg, #ff9fc4, var(--rose-deep)); }
+#scGym .gy-rival .rb i { height: 100%; transition: flex-grow .8s ease; } #scGym .gy-rival .rb i.a { background: linear-gradient(90deg, #3ef0b5, #8ff7d2); } #scGym .gy-rival .rb i.b { background: linear-gradient(90deg, #b9a3ff, #7b5cff); }
 #scGym .gy-rival .rl { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; } #scGym .gy-rival .rl b { color: var(--ink); font-weight: 600; }
 #scGym .gy-rival p { font-size: 13px; margin: 8px 0 0; color: var(--muted); }
 #scGym .gy-row2 { display: flex; gap: 10px; margin-top: 14px; } #scGym .gy-row2 .btn { flex: 1; }
-#scGym .gy-done { margin-top: 14px; text-align: center; padding: 14px 12px; border-radius: 18px; color: #2a0f24; background: linear-gradient(180deg, #ffe8c9, #ffb3cf); box-shadow: 0 4px 0 rgba(0,0,0,.25), 0 0 26px rgba(255,170,200,.5); }
-#scGym .gy-done b { display: block; font: 600 22px/1.2 'Cormorant Garamond', serif; } #scGym .gy-done span { font-size: 13px; }
+#scGym .gy-done { margin-top: 14px; text-align: center; padding: 14px 12px; border-radius: 18px; color: #06261c; background: linear-gradient(180deg, #b8ffe9, #c9b8ff); box-shadow: 0 4px 0 rgba(0,0,0,.25), 0 0 26px rgba(62,240,181,.5); }
+#scGym .gy-done b { display: block; font: 700 19px/1.2 'Inter', sans-serif; } #scGym .gy-done span { font-size: 13px; }
 #scGym .gy-cheer small, #scGym .gy-note { display: block; font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; }
 #scGym .gy-wo { text-align: center; }
 #scGym .gy-wo .wm { font-size: 64px; line-height: 1.1; margin: 6px 0; } #scGym .gy-wo.run .wm { animation: gymBob 1.2s ease-in-out infinite; }
-#scGym .gy-wo .wn { font: 600 26px/1.15 'Cormorant Garamond', serif; } #scGym .gy-wo .wd { font-size: 14px; line-height: 1.5; color: var(--muted); margin: 6px auto 0; max-width: 300px; min-height: 42px; }
-#scGym .gy-wo .wt { font: 200 56px/1 'Inter', sans-serif; color: var(--gold); font-variant-numeric: tabular-nums; margin: 10px 0 4px; }
-#scGym .gy-wo .wp { height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin: 10px 0 4px; } #scGym .gy-wo .wp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--rose)); }
+#scGym .gy-wo .wn { font: 700 23px/1.15 'Inter', sans-serif; } #scGym .gy-wo .wd { font-size: 14px; line-height: 1.5; color: var(--muted); margin: 6px auto 0; max-width: 300px; min-height: 42px; }
+#scGym .gy-wo .wt { font: 200 56px/1 'Inter', sans-serif; color: #3ef0b5; font-variant-numeric: tabular-nums; margin: 10px 0 4px; }
+#scGym .gy-wo .wp { height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin: 10px 0 4px; } #scGym .gy-wo .wp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #3ef0b5, #9d7bff); }
 #scGym .gy-wo .wl { font-size: 12px; color: var(--muted); }
 @keyframes gymBob { 50% { transform: translateY(-6px) scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { #scGym .gy-wo.run .wm { animation: none; } #scGym .gy-ring .fg { transition: none; } }
@@ -82,7 +82,7 @@
     const swap = !v.me && !v.them ? `<div class="gy-note">Not feeling it? <button class="link" id="gymSwap">Swap challenge</button></div>` : '';
     const total = Math.max(1, v.me + v.them);
     return `<div class="glass gy-card"><div class="gy-k">This week · ${esc(v.week.replace('-W', ' · week '))}</div>
-      <div class="gy-top"><div class="gy-ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="gymGrad" x1="0" x2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ff8fb8"/></linearGradient></defs>
+      <div class="gy-top"><div class="gy-ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="gymGrad" x1="0" x2="1"><stop offset="0" stop-color="#3ef0b5"/><stop offset="1" stop-color="#9d7bff"/></linearGradient></defs>
         <circle class="bg" cx="60" cy="60" r="${R}"/><circle class="fg" id="gymRingFg" cx="60" cy="60" r="${R}" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - have / tot)}"/></svg>
         <div class="in"><div><b id="gymPct">${Math.round(100 * have / tot)}%</b><small>together</small></div></div></div>
         <div><div class="gy-title">${c.e} ${esc(c.name)}</div><div class="gy-what">${esc(c.what)}</div><div class="gy-what">Goal: ${c.goal} days each this week.</div></div></div>
