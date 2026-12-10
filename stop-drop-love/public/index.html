@@ -2328,40 +2328,7 @@ function drawWS(W, c, them, prev) {
 }
 
 // ---------- four hearts ----------
-let c4Busy = false, c4Mine = -1;   // a heart this phone already dropped (so the server's echo doesn't drop it twice)
-const c4Land = (board, col, K = 7, R = 6) => { for (let r = R - 1; r >= 0; r--) if (board[r * K + col] === '.') return r * K + col; return -1; };
-function drawC4(C, c, them, prev) {
-  const R = 6, K = 7, win = new Set((C.line || []).map(([r, k]) => r * K + k)), last = C.last ? C.last[0] * K + C.last[1] : -1;
-  let moved = !prev || prev.board !== C.board;
-  if (last === c4Mine) { moved = false; c4Mine = -1; }
-  if (prev && moved && C.turn === 'me' && !C.winner) { play('check', .7); haptic(30); }
-  if (prev && !prev.winner && C.winner) { if (C.winner === 'me') { play('win'); confetti(100); haptic([40, 40, 160]); } else if (C.winner === 'them') play('nope'); else play('reveal'); }
-  const status = C.winner === 'me' ? 'You win! 🏆 +15' : C.winner === 'them' ? `${them} wins 😏` : C.winner === 'draw' ? "It's a draw 🤝 +5 each" : C.turn === 'me' ? 'Your move 💗 tap a column' : `${them} is thinking… 🤔`;
-  c.innerHTML = `<div class="gtop"><span class="sc me">You ${C.wins.me}</span><b style="font:600 20px 'Cormorant Garamond',serif">Four Hearts</b><span class="sc them">${them} ${C.wins.them}</span></div>
-    <p class="center" style="margin-bottom:10px">${status}</p>
-    <div class="c4" id="c4">${[...C.board].map((x, i) => `<div class="c4c ${x === 'm' ? 'm' : x === 't' ? 't' : ''}${i === last && moved && !C.winner ? ' drop' : ''}${win.has(i) ? ' win' : ''}" data-col="${i % K}" style="--h:${(i / K | 0) + 1}"></div>`).join('')}</div>
-    ${C.winner ? '<button class="btn wide" id="c4New" style="margin-top:14px">Rematch 💗</button>' : ''}`;
-  if (C.winner) { $('c4New').onclick = () => gAct('/g/c4/new'); return; }
-  const board = $('c4'), cells = [...board.children];
-  const aim = col => { cells.forEach((el, i) => { el.classList.toggle('colon', col != null && i % K === col); el.classList.remove('ghost'); });
-    if (col != null && C.turn === 'me' && !c4Busy) { const i = c4Land(C.board, col); if (i >= 0) cells[i].classList.add('ghost'); } };
-  const colAt = e => { const el = document.elementFromPoint(e.clientX, e.clientY), cc = el && el.closest && el.closest('.c4c'); return cc ? +cc.dataset.col : null; };
-  board.onpointermove = e => { if (e.pointerType === 'mouse') aim(colAt(e)); };
-  board.onpointerleave = () => aim(null);
-  board.onclick = async e => {
-    const el = e.target.closest('.c4c'); if (!el) return;
-    if (C.turn !== 'me' || c4Busy) { play('nope', .4); return; }
-    const col = +el.dataset.col, i = c4Land(C.board, col); if (i < 0) { play('nope', .4); haptic(10); return; }
-    // drop it right now; the server confirms behind the scenes
-    c4Busy = true; aim(null); const cell = cells[i]; cell.style.setProperty('--h', (i / K | 0) + 1); cell.classList.add('m', 'drop');
-    play('lock', .6); haptic(14);
-    setTimeout(() => { play('tap', .45); haptic(22); }, 260 + ((i / K | 0) + 1) * 70 * .68);
-    const st = c.querySelector('p.center'); if (st) st.textContent = `Sent 💗 ${state.partner.name}'s move`;
-    c4Mine = i; const r = await api('/g/c4/move', { col }); c4Busy = false;
-    if (!r.ok) { c4Mine = -1; play('nope', .5); }
-    await route(); drawPlay(true);
-  };
-}
+// Four Hearts lives in /c4.js (canvas board)
 
 // ---------- would you rather ----------
 function drawWYR(Q, c, them, prev) {
@@ -3056,6 +3023,7 @@ route();
 <script src="/arc-pens.js"></script>
 <script src="/arc-pop.js"></script>
 <script src="/arc-chip.js"></script>
+<script src="/c4.js"></script>
 <script src="/arc-memory.js"></script>
 <script src="/daily.js"></script>
 <script src="/doors.js"></script>
