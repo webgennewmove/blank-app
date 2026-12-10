@@ -1456,6 +1456,7 @@ function render(s) {
   $('gear').hidden = false;
   drawSpark(s); drawPresence(s); drawToday(s); drawPartnerPush(s); lettersNotice(s); if (letOpen) drawLetters(); drawHomeGarden(s); if (gardenOpen) drawGarden(); if (window.drawHomeArcade) { drawHomeArcade(s); if (arcOpen) drawArcade(); }
   if (window.drawDaily) drawDaily(s);
+  if (window.drawDoors) drawDoors(s);
   for (const R of Object.values(ROOMS)) { try { if (R.home) R.home(s); if (R.isOpen && R.draw) R.draw(s); } catch (e) { console.error('room', R.key, e); } }
   if (misOpen) drawMissions(); if (mapOpen) drawMap();
   setT($('tally'), (s.stats && s.stats.sessions) || 0);
@@ -2613,5 +2614,6 @@ route();
 <script src="/arc-stack.js"></script>
 <script src="/arc-pens.js"></script>
 <script src="/daily.js"></script>
+<script src="/doors.js"></script>
 </body>
 </html>
