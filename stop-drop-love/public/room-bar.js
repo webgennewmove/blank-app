@@ -78,26 +78,28 @@
 
   const css = `
 #scBar .bhead { text-align: center; }
-#scBar .bhead h2 span { color: var(--rose); }
+#scBar .bhead h2 { font: 700 30px/1.1 'Inter', sans-serif; letter-spacing: -.03em; }
+#scBar .bhead h2 span { color: var(--mint); }
+#scBar h3 { font: 700 19px/1.2 'Inter', sans-serif; letter-spacing: -.02em; }
 #scBar .btabs { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); margin: 14px 0 0; }
 #scBar .btabs button { flex: 1; min-height: 44px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 600 14px 'Inter', sans-serif; cursor: pointer; position: relative; }
-#scBar .btabs button[aria-selected="true"] { color: #3b0d22; background: linear-gradient(180deg, #ffe0ea, #ff9cc0); box-shadow: 0 6px 18px rgba(255,120,170,.35); }
+#scBar .btabs button[aria-selected="true"] { color: #06261c; background: linear-gradient(180deg, #b8ffe9, #3ef0b5); box-shadow: 0 6px 18px rgba(62,240,181,.3); }
 #scBar .btabs .dotn { top: 6px; right: 10px; }
 #scBar .bchips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 6px; margin: 0 -4px; }
 #scBar .bchips::-webkit-scrollbar { display: none; }
 #scBar .bchips button { flex: 0 0 auto; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 0; color: var(--ink); background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); font: 500 13px 'Inter', sans-serif; cursor: pointer; }
-#scBar .bchips button.on { background: rgba(255,217,168,.18); box-shadow: inset 0 0 0 1px rgba(255,217,168,.6); color: var(--gold); }
+#scBar .bchips button.on { background: rgba(62,240,181,.14); box-shadow: inset 0 0 0 1px rgba(62,240,181,.6); color: var(--gold); }
 #scBar .bstage { position: relative; height: 360px; margin: 8px 0 4px; perspective: 900px; }
 #scBar .bcard { position: absolute; inset: 0; border-radius: 30px; padding: 22px 22px 20px; display: flex; flex-direction: column; text-align: left; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; will-change: transform;
-  background: radial-gradient(120% 80% at 20% 0%, hsla(var(--h),90%,75%,.34), transparent 60%), linear-gradient(165deg, hsla(var(--h),60%,30%,.92), rgba(24,8,30,.96));
+  background: radial-gradient(120% 80% at 20% 0%, hsla(var(--h),90%,75%,.34), transparent 60%), linear-gradient(165deg, hsl(var(--h),45%,24%), #0b1028);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,255,255,.12), 0 24px 50px rgba(0,0,0,.55); }
 #scBar .bcard.under { transform: scale(.94) translateY(14px); opacity: .55; pointer-events: none; transition: transform .3s, opacity .3s; }
 #scBar .bcard.fly { transition: transform .32s cubic-bezier(.3,.7,.4,1), opacity .32s; }
 #scBar .bcard.back { transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
 #scBar .bcard .bcat { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); display: flex; justify-content: space-between; gap: 8px; }
-#scBar .bcard .bt { font: 600 31px/1.08 'Cormorant Garamond', Georgia, serif; margin: auto 0 10px; text-wrap: balance; overflow-wrap: anywhere; }
+#scBar .bcard .bt { font: 700 27px/1.12 'Inter', sans-serif; letter-spacing: -.025em; margin: auto 0 10px; text-wrap: balance; overflow-wrap: anywhere; }
 #scBar .bcard .bs { font-size: 14px; line-height: 1.45; color: var(--muted); }
-#scBar .bcard .bsec { font: italic 500 15px 'Cormorant Garamond', serif; color: var(--rose); margin-top: 6px; }
+#scBar .bcard .bsec { font: 600 13px 'Inter', sans-serif; color: var(--violet); margin-top: 6px; }
 #scBar .bcard .bemo { position: absolute; right: 18px; bottom: 16px; font-size: 44px; opacity: .22; pointer-events: none; }
 #scBar .stamp { position: absolute; top: 26px; padding: 6px 14px; border-radius: 12px; font: 800 22px 'Inter', sans-serif; letter-spacing: .08em; opacity: 0; pointer-events: none; border: 3px solid; }
 #scBar .stamp.y { left: 18px; color: #7dffb0; transform: rotate(-12deg); }
@@ -107,25 +109,25 @@
 #scBar .bact { width: 64px; height: 64px; border-radius: 50%; border: 0; cursor: pointer; font-size: 26px; display: grid; place-items: center; color: var(--ink); background: rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.14), 0 10px 24px rgba(0,0,0,.35); transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
 #scBar .bact:active { transform: scale(.9); }
 #scBar .bact.m { width: 52px; height: 52px; font-size: 20px; color: var(--gold); }
-#scBar .bact.y { background: linear-gradient(180deg, #ffd3e3, #ff8fb8 55%, #f2709f); color: #3b0d22; }
+#scBar .bact.y { background: linear-gradient(180deg, #b8ffe9, #3ef0b5); color: #06261c; box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 3px 0 #1a8a69, 0 10px 24px rgba(62,240,181,.3); }
 #scBar .bmeta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-top: 8px; min-height: 44px; }
 #scBar .bempty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; border-radius: 30px; background: rgba(0,0,0,.2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
 #scBar .bempty h3 { margin-bottom: 6px; }
 #scBar .mlist { display: grid; gap: 10px; margin-top: 10px; }
 #scBar .mrow { border-radius: 20px; padding: 14px; text-align: left; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
 #scBar .mrow.done { opacity: .7; }
-#scBar .mrow.fresh { box-shadow: inset 0 0 0 1px rgba(255,217,168,.7), 0 0 24px rgba(255,180,120,.2); }
-#scBar .mrow .mt { font: 600 20px/1.2 'Cormorant Garamond', serif; }
+#scBar .mrow.fresh { box-shadow: inset 0 0 0 1px rgba(62,240,181,.7), 0 0 24px rgba(62,240,181,.2); }
+#scBar .mrow .mt { font: 600 17px/1.3 'Inter', sans-serif; letter-spacing: -.015em; }
 #scBar .mrow .mtag { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
 #scBar .mrow .mbtn { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
 #scBar .mrow .mbtn .btn.small { min-height: 44px; }
 #scBar .msec { margin-top: 18px; text-align: left; }
 #scBar textarea.field { min-height: 96px; padding: 12px 16px; resize: none; line-height: 1.4; }
-#barReveal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 40%, rgba(255,120,170,.35), rgba(8,3,14,.92) 70%); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+#barReveal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 40%, rgba(157,123,255,.38), rgba(6,10,26,.94) 70%); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 #barReveal .rin { width: min(100%, 380px); text-align: center; animation: barPop .6s cubic-bezier(.3,1.6,.5,1) both; }
 #barReveal .rk { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
-#barReveal h2 { margin: 6px 0 14px; font-style: italic; }
-#barReveal .rc { border-radius: 24px; padding: 16px; margin: 8px 0; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,217,168,.4); font: 600 22px/1.2 'Cormorant Garamond', serif; }
+#barReveal h2 { margin: 6px 0 14px; font: 700 28px/1.15 'Inter', sans-serif; letter-spacing: -.03em; }
+#barReveal .rc { border-radius: 24px; padding: 16px; margin: 8px 0; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(62,240,181,.45); font: 600 19px/1.3 'Inter', sans-serif; }
 #barReveal .rc small { display: block; font: 500 12px 'Inter', sans-serif; color: var(--gold); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; }
 #barReveal .glasses { font-size: 54px; display: inline-block; animation: barClink 1.2s ease-in-out infinite; }
 @keyframes barPop { from { transform: scale(.7) translateY(30px); opacity: 0; } }
@@ -135,7 +137,7 @@
   document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
 
   const html = `
-<div class="glass bhead"><h2 class="serif">Both <span>Yes</span> 🍸</h2>
+<div class="glass bhead"><h2>Both <span>Yes</span> 🍸</h2>
   <p class="muted small" style="line-height:1.5">Swipe privately. Only things you <b>both</b> want are ever revealed. Your no's stay yours, forever.</p>
   <div class="btabs" role="tablist"><button id="barTabDeck" role="tab" aria-selected="true">Deck</button><button id="barTabMatch" role="tab" aria-selected="false">Matches <span id="barMatchN"></span></button><button id="barTabAdd" role="tab" aria-selected="false">Secret card</button></div>
 </div>
@@ -212,14 +214,14 @@
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   }
   async function answer(v) {
-    const el = $('barStage').querySelector('.bcard:not(.under)'); if (!el || busy) return;
+    const el = $('barStage').querySelector('.bcard:not(.under):not(.fly)'); if (!el || busy) return;
     const id = el.dataset.id, prev = mine()[id];
     busy = true; pend[id] = v; history.push({ id, prev }); history = history.slice(-5);
     el.classList.add('fly'); el.classList.remove('back');
     const out = { y: 'translate(130%, -10px) rotate(24deg)', n: 'translate(-130%, -10px) rotate(-24deg)', m: 'translate(0, -120%) scale(.9)' }[v];
     el.style.transform = out; el.style.opacity = '0'; el.querySelector('.stamp.' + v).style.opacity = 1;
     play(v === 'y' ? 'spark' : v === 'n' ? 'nope' : 'tap', .5); haptic(v === 'y' ? [12, 40, 12] : 10);
-    setTimeout(() => { el.remove(); const u = $('barStage').querySelector('.bcard.under'); if (u) u.classList.remove('under'); busy = false; drawDeck(); }, 200);
+    setTimeout(() => { if (el.isConnected) { el.remove(); const u = $('barStage').querySelector('.bcard.under'); if (u) u.classList.remove('under'); } busy = false; drawDeck(); }, 200);
     const r = await api('/r/bar/answer', { id, v });
     if (!r.ok) { delete pend[id]; history.pop(); toast(r.error === 'offline' ? 'Offline, that one didn’t count' : 'Couldn’t save that swipe'); drawDeck(); return; }
     B().mine[id] = v; delete pend[id];
@@ -245,17 +247,18 @@
     const yes = list.filter(m => m.k === 'yes').length;
     document.body.insertAdjacentHTML('beforeend', `<div id="barReveal" role="dialog" aria-label="New match"><div class="rin">
       <div class="glasses">🥂</div><div class="rk">${yes ? 'It’s a match' : 'A maybe-match'}</div>
-      <h2 class="serif">${yes ? `You & ${esc(them())} both said yes` : `One yes, one maybe`}</h2>
+      <h2>${yes ? `You & ${esc(them())} both said yes` : `One yes, one maybe`}</h2>
       ${list.slice(0, 3).map(m => { const c = cardOf(m.id) || m; const C = CAT[c.cat] || CAT.flirt; return `<div class="rc"><small>${C.e} ${m.k === 'yes' ? 'Both yes' : 'Maybe-match'}</small>${esc(c.t || 'A secret card')}</div>`; }).join('')}
       ${list.length > 3 ? `<p class="muted small">+ ${list.length - 3} more in Matches</p>` : ''}
       <div class="stack" style="margin-top:16px">${list.length === 1 ? `<button class="btn wide" id="barRvPlan">Let's do it 📅</button>` : `<button class="btn wide" id="barRvSee">See our matches</button>`}
       <button class="link" id="barRvKeep">Keep swiping</button></div></div></div>`);
     play('win', .7); haptic([20, 60, 20, 60, 40]); try { confetti(80); } catch (e) {}
-    const close = () => { const r = $('barReveal'); if (r) r.remove(); revealing = false; };
+    const close = () => { const r = $('barReveal'); if (r) r.remove(); revealing = false;
+      const more = B().matches.filter(m => m.fresh); if (more.length && ROOMS.bar.isOpen) setTimeout(() => reveal(more, false), 350); };
     $('barRvKeep').onclick = () => { close(); };
     if ($('barRvSee')) $('barRvSee').onclick = () => { close(); setTab('match'); };
     if ($('barRvPlan')) $('barRvPlan').onclick = () => { close(); setTab('match'); plan(list[0].id, 'planned'); };
-    if (!own) { list.forEach(m => m.fresh = false); api('/r/bar/seen', {}); }
+    if (!own) { list.forEach(m => m.fresh = false); api('/r/bar/seen', { ids: list.map(m => m.id) }); }
   }
 
   // ----- matches -----
@@ -298,7 +301,7 @@
   function setTab(k) { tab = k; drawTabs(); if (k === 'deck') drawDeck(); }
 
   addRoom({
-    key: 'bar', name: 'Bar', sub: 'Both yes', emoji: '🍸', hue: 330, html,
+    key: 'bar', name: 'Bar', sub: 'Both yes', emoji: '🍸', hue: 160, html,
     onOpen() { tab = 'deck'; revisit = false; $('barStage').innerHTML = ''; },
     onClose() { const r = $('barReveal'); if (r) r.remove(); revealing = false; },
     draw(s) {

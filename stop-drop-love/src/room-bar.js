@@ -48,7 +48,8 @@ export async function api(path, body, ctx) {
   }
 
   if (act === 'seen') {   // the reveal was shown on this phone
-    let n = 0; for (const x of Object.values(b.m)) if (!x[side]) { x[side] = 1; n++; }
+    const ids = Array.isArray(body.ids) ? body.ids.slice(0, 200).map(String) : Object.keys(b.m);   // only what was actually shown
+    let n = 0; for (const id of ids) { const x = b.m[id]; if (x && !x[side]) { x[side] = 1; n++; } }
     if (n) ctx.save();
     return { ok: true, n };
   }

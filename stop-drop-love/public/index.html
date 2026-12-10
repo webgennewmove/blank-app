@@ -653,6 +653,81 @@ label.lbl { font-size: var(--t-sm); }
 .screen > .glass.center:first-child h2 { font-size: clamp(30px, 8.4vw, 38px); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .drop::after { display: none; } .door:active, .door:hover { transform: none; } }
 </style>
+<style id="v26">
+/* ===== 2026 refresh: deep-navy glass, mint + violet accents, bento layout ===== */
+:root { --space: #080d1f; --mint: #3ef0b5; --violet: #9d7bff; --gold: #8ff5d2;
+  --surface: rgba(22,30,60,.78); --line: rgba(255,255,255,.12); }
+.app { position: relative; z-index: 1; }
+body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(60% 40% at 0% 0%, rgba(62,240,181,.16), transparent 70%),
+              radial-gradient(55% 45% at 100% 30%, rgba(157,123,255,.18), transparent 70%),
+              radial-gradient(70% 50% at 50% 110%, rgba(255,120,180,.10), transparent 70%); }
+.app .glass:not(.hero) { border-radius: 24px;
+  background: linear-gradient(160deg, rgba(46,58,104,.62), rgba(16,22,48,.82) 75%); }
+.glass::after { background: linear-gradient(140deg, rgba(255,255,255,.45), rgba(255,255,255,.06) 35%, rgba(255,255,255,.02) 60%, rgba(62,240,181,.35)); }
+
+/* greeting */
+.greet { margin: var(--s2) var(--s1) var(--s4); }
+.greet .eyebrow { color: var(--mint); }
+.greet h1 { font: 700 clamp(28px, 8.4vw, 34px)/1.08 'Inter', sans-serif; letter-spacing: -.03em; margin-top: 6px; }
+.greet p { font: 400 clamp(18px, 5.2vw, 21px)/1.25 'Inter', sans-serif; color: rgba(190,205,255,.82); letter-spacing: -.01em; margin-top: 2px; }
+
+/* hero: wide balance-style card, ring on the right */
+.hero { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: var(--s3); align-items: center; text-align: left;
+  padding: var(--s5); border-radius: 26px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M180 200C230 120 260 150 300 90S360 10 400 0V200Z' fill='%233ef0b5' fill-opacity='.22'/%3E%3Cpath d='M250 200C290 150 320 160 350 110S390 50 400 40V200Z' fill='%239d7bff' fill-opacity='.25'/%3E%3C/svg%3E") right bottom / 100% 100% no-repeat,
+    radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.14), transparent 55%),
+    linear-gradient(150deg, rgba(40,70,110,.75), rgba(18,26,58,.85)); }
+.hero .couple { grid-column: 1; justify-content: flex-start; }
+.hero .av { width: 42px; height: 42px; font-size: 18px; }
+.hero .names { grid-column: 1; margin-top: 8px; font: 700 clamp(20px, 6vw, 24px)/1.15 'Inter', sans-serif; letter-spacing: -.02em; }
+.hero .presence { grid-column: 1; justify-self: start; }
+.hero .ringwrap { grid-column: 2; grid-row: 1 / 4; width: min(38vw, 150px); margin: 0; }
+.hero .ringin .big { font-size: clamp(22px, 7vw, 30px); }
+.hero .ringin .muted { font-size: 10.5px; line-height: 1.25; padding: 0 14px; }
+.hero .today, .hero .tday { grid-column: 1 / -1; justify-content: flex-start; }
+
+/* stat bento */
+.bento { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--s3); margin-top: var(--s3); }
+.stat { border-radius: 20px; padding: 14px 12px; min-height: 96px; display: flex; flex-direction: column; gap: 4px;
+  background: linear-gradient(160deg, rgba(46,58,104,.62), rgba(16,22,48,.82)); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(255,255,255,.08), 0 12px 28px rgba(0,0,0,.35); }
+.stat .sl { font: 600 12px/1.2 'Inter', sans-serif; color: rgba(220,228,255,.8); display: flex; align-items: center; gap: 6px; }
+.stat .si { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; font-size: 13px; background: rgba(62,240,181,.16); }
+.stat:nth-child(2) .si { background: rgba(255,150,90,.18); } .stat:nth-child(3) .si { background: rgba(157,123,255,.2); }
+.stat .sv { font: 700 clamp(20px, 6vw, 24px)/1.1 'Inter', sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stat .ss { font-size: 11px; color: var(--mint); font-weight: 600; }
+.stat .sbar { margin-top: auto; height: 5px; border-radius: 5px; background: rgba(255,255,255,.1); overflow: hidden; }
+.stat .sbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--mint), #a7ffe0); transition: width .6s var(--out); }
+
+/* room tiles (category-card style) */
+.door:not(.feat) { align-items: flex-start; text-align: left; gap: 3px; min-height: 132px; padding: 14px 12px 12px; border-radius: 20px;
+  background: radial-gradient(90% 60% at 0% 0%, hsl(var(--hue) 85% 65% / .16), transparent 70%), linear-gradient(160deg, rgba(46,58,104,.66), rgba(16,22,48,.86));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 0 1px rgba(255,255,255,.08), 0 12px 26px rgba(0,0,0,.36); }
+.door:not(.feat)::before { display: none; }
+.door:not(.feat) .qi { width: 40px; height: 40px; margin: 0 0 8px; border-radius: 13px; font-size: 21px;
+  background: hsl(var(--hue) 80% 60% / .2); box-shadow: inset 0 0 0 1px hsl(var(--hue) 90% 75% / .3); }
+.door:not(.feat) .dn { font: 600 14.5px/1.2 'Inter', sans-serif; letter-spacing: -.01em; }
+.door:not(.feat) .ds { font-size: 11px; color: rgba(220,228,255,.72); }
+.door:not(.feat)::after { content: ''; display: block; width: 100%; height: 5px; margin-top: auto; border-radius: 5px;
+  background: linear-gradient(90deg, hsl(var(--hue) 85% 65%) 0 var(--fill, 38%), rgba(255,255,255,.1) 0); transition: background .4s; }
+.door.lit:not(.feat) { --fill: 100%; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1.5px hsl(var(--hue) 90% 70% / .55), 0 0 26px hsl(var(--hue) 90% 60% / .3), 0 12px 26px rgba(0,0,0,.36); }
+.door:not(.feat):active { transform: scale(.97); }
+.rooms .door:not(.feat) .dotn { top: 10px; right: 10px; }
+/* the Arcade: a glowing "card" */
+.door.feat { border-radius: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M0 200C80 120 160 170 240 110S360 40 400 60V200Z' fill='%239d7bff' fill-opacity='.28'/%3E%3C/svg%3E") bottom / 100% 70% no-repeat,
+    radial-gradient(60% 90% at 90% 40%, rgba(62,240,181,.35), transparent 70%), linear-gradient(150deg, #1d2f5c, #141a3e 60%, #0f1230);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(62,240,181,.3), 0 18px 40px rgba(40,200,170,.18); }
+.door.feat .dn { font: 800 34px/1 'Inter', sans-serif; letter-spacing: -.03em; font-style: normal; background: linear-gradient(180deg, #fff, #b8ffe9); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 14px rgba(62,240,181,.35)); }
+.door.feat .dgo { background: linear-gradient(180deg, #b8ffe9, #3ef0b5); color: #06261c; box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 3px 0 #1a8a69; }
+.door.feat .qi { background: radial-gradient(circle at 50% 42%, rgba(62,240,181,.4), rgba(157,123,255,.25) 70%); box-shadow: inset 0 0 0 1px rgba(62,240,181,.4), 0 0 34px rgba(62,240,181,.35); }
+.lobby-h h3 { font: 700 24px/1.1 'Inter', sans-serif; letter-spacing: -.02em; }
+.lobby-h .eyebrow { color: var(--mint); }
+.top .brand { font: 700 18px/1 'Inter', sans-serif; letter-spacing: -.02em; }
+.top .brand em { color: var(--mint); font-style: normal; }
+@media (max-width: 370px) { .bento { gap: 8px; } .stat { padding: 12px 10px; } }
+</style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -667,40 +742,85 @@ label.lbl { font-size: var(--t-sm); }
     </div>
   </header>
 
+  <!-- ======================= FIRST RUN (install / start / join) ======================= -->
+  <style>
+  .fr-hero { text-align: center; padding: 26px 20px 22px; overflow: hidden; }
+  .fr-ring { position: relative; width: 132px; height: 132px; margin: 4px auto 18px; display: grid; place-items: center; }
+  .fr-ring::before, .fr-ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; }
+  .fr-ring::before { background: conic-gradient(from 0deg, #3ef0b5, #9d7bff, #ff8fb8, #9d7bff, #3ef0b5); -webkit-mask: radial-gradient(closest-side, transparent 80%, #000 82%, #000 98%, transparent); mask: radial-gradient(closest-side, transparent 80%, #000 82%, #000 98%, transparent); animation: frspin 9s linear infinite; filter: drop-shadow(0 0 14px rgba(62,240,181,.45)); }
+  .fr-ring::after { border: 1.5px solid rgba(157,123,255,.6); animation: frwave 2.6s var(--out) infinite; }
+  .fr-ring b { font-size: 50px; line-height: 1; animation: hb 1.6s ease-in-out infinite; filter: drop-shadow(0 8px 18px rgba(255,100,160,.55)); }
+  @keyframes frspin { to { transform: rotate(1turn); } }
+  @keyframes frwave { from { transform: scale(.92); opacity: .9; } to { transform: scale(1.45); opacity: 0; } }
+  .fr-kick { font: 600 11.5px/1.3 'Inter', sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--mint); opacity: .95; }
+  .fr-hero h1, .fr-hero h2, .onb-c h2 { font: 700 clamp(28px, 8vw, 34px)/1.1 'Inter', sans-serif; letter-spacing: -.03em; font-style: normal; text-wrap: balance; }
+  .fr-hero h1 { margin-top: 10px; } .fr-hero h1 em { color: var(--mint); font-style: normal; }
+  #codeCard h3 { font: 700 20px/1.2 'Inter', sans-serif; letter-spacing: -.02em; }
+  .app .glass.fr-hero { border-radius: 24px; background: linear-gradient(160deg, rgba(46,58,104,.62), rgba(16,22,48,.82) 75%); }
+  .fr-hero p { margin: 12px auto 0; max-width: 34ch; }
+  .fr-rooms { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 16px; }
+  .fr-rooms span { padding: 6px 11px; border-radius: 99px; font-size: 12.5px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); animation: rise .6s var(--out) both; }
+  .fr-rooms span:nth-child(2) { animation-delay: .06s } .fr-rooms span:nth-child(3) { animation-delay: .12s } .fr-rooms span:nth-child(4) { animation-delay: .18s } .fr-rooms span:nth-child(5) { animation-delay: .24s }
+  .fr-steps { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; font-size: 12.5px; color: var(--muted-2); }
+  .fr-steps i { font-style: normal; flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 12px; background: rgba(255,255,255,.1); color: var(--muted); }
+  .fr-steps .on { color: var(--ink); } .fr-steps .on i { background: linear-gradient(180deg, #b8ffe9, #3ef0b5); color: #06261c; }
+  .fr-steps .ok i { background: rgba(125,255,176,.18); color: var(--mint); }
+  .fr-steps hr { flex: 1; border: 0; height: 1px; background: var(--line); }
+  #waiting .fr-pulse { position: relative; display: grid; place-items: center; width: 62px; height: 62px; margin: 4px auto; border-radius: 50%; background: radial-gradient(circle, rgba(62,240,181,.25), rgba(62,240,181,0) 70%); font-size: 28px; }
+  #waiting .fr-pulse::before, #waiting .fr-pulse::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 1.5px solid rgba(62,240,181,.55); animation: frwave 2.4s var(--out) infinite; }
+  #waiting .fr-pulse::after { animation-delay: 1.2s; }
+  .fr-or { display: flex; align-items: center; gap: 10px; color: var(--muted-2); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; margin: 14px 6px; }
+  .fr-or::before, .fr-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  #vStart .fr-or + .glass { margin-top: 0; }
+  #codeCard h3 { text-align: left; }
+  @media (prefers-reduced-motion: reduce) { .fr-ring::before, .fr-ring::after, .fr-ring b, #waiting .fr-pulse::before, #waiting .fr-pulse::after, .fr-rooms span { animation: none !important; } }
+  </style>
+
   <!-- INSTALL (iPhone, not yet on Home Screen) -->
   <section id="vInstall" hidden>
-    <div class="glass center">
-      <h2>Add it to your Home Screen</h2>
-      <p class="muted" style="margin-top:8px">So it can ring you like a real app, even when it's closed.</p>
-      <ol class="steps">
+    <div class="glass fr-hero">
+      <div class="fr-ring" aria-hidden="true"><b>📲</b></div>
+      <div class="fr-kick">One small step first</div>
+      <h2 style="margin-top:10px">Put the centre on your Home Screen</h2>
+      <p class="muted">iPhones only let an app ring you when it lives on your Home Screen. Thirty seconds, once.</p>
+    </div>
+    <div class="glass">
+      <ol class="steps" style="margin-top:0">
         <li><span>Tap <b>Share</b> <svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="#ffd9a8" stroke-width="1.8"><path d="M9 13V1M4.5 5.5L9 1l4.5 4.5M3 9H1.5v9.5h15V9H15"/></svg> at the bottom of Safari</span></li>
         <li><span>Scroll down, tap <b>Add to Home Screen</b> <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#ffd9a8" stroke-width="1.8"><rect x="1" y="1" width="16" height="16" rx="4"/><path d="M9 5v8M5 9h8"/></svg></span></li>
-        <li><span>Open <b>Stop, Drop &amp; Love</b> from your Home Screen</span></li>
+        <li><span>Open <b>Stop, Drop &amp; Love</b> from that new icon</span></li>
       </ol>
-      <button class="link" id="skipInstall" style="margin-top:10px">Continue in the browser instead</button>
+      <div class="center"><button class="link" id="skipInstall" style="margin-top:10px">Continue in the browser instead</button></div>
     </div>
   </section>
 
   <!-- START (no partner yet) -->
   <section id="vStart" hidden>
-    <div class="glass center">
+    <div class="glass fr-hero">
+      <div class="fr-ring" aria-hidden="true"><b>💗</b></div>
+      <div class="fr-kick">A leisure centre for two</div>
       <h1>When it rings,<br>you're <em>all mine.</em></h1>
-      <p class="muted" style="margin-top:12px">Pair up with your partner once using a code. Then either of you can ring the other, and they drop everything.</p>
+      <p class="muted">Ring each other to drop everything, then wander the rooms: duel in the Arcade, grow a garden, write letters that open later.</p>
+      <div class="fr-rooms" aria-hidden="true"><span>🕹️ Arcade</span><span>🎲 Games</span><span>🌷 Garden</span><span>💌 Letters</span><span>🗺️ Love map</span></div>
     </div>
     <div class="glass stack" id="startForm">
+      <div class="fr-steps" aria-hidden="true"><span class="on"><i>1</i></span><span class="on">Your name</span><hr><span><i>2</i></span><span>Invite them</span></div>
       <div><label class="lbl" for="nameA">Your first name</label><input class="field" id="nameA" maxlength="20" autocomplete="given-name" placeholder="e.g. Alex"></div>
       <button class="btn wide" id="startBtn">Get my partner code 💌</button>
     </div>
     <div class="glass stack center" id="waiting" hidden>
-      <span class="chip"><i class="dot"></i>Waiting for your partner</span>
+      <div class="fr-steps" aria-hidden="true"><span class="ok"><i>✓</i></span><span>Your name</span><hr><span class="on"><i>2</i></span><span class="on">Invite them</span></div>
+      <div class="fr-pulse" aria-hidden="true">💌</div>
+      <span class="chip" style="align-self:center"><i class="dot"></i>Waiting for your partner</span>
       <div class="muted small" style="margin-top:6px">Your partner code</div>
       <div class="pcode" id="myCode">——— ———</div>
-      <p class="muted small">Your partner opens the app and types this in. It works once.</p>
+      <p class="muted small">They open the app and type this in. It works once, and the doors open here the moment they do.</p>
       <button class="btn wide" id="shareBtn">Send my code 💌</button>
     </div>
+    <div class="fr-or">or</div>
     <div class="glass stack" id="codeCard">
       <h3 id="codeLead">Got your partner's code?</h3>
-      <input class="field codein" id="codeIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC 123">
+      <input class="field codein" id="codeIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC 123" aria-label="Your partner's code">
       <button class="btn wide ghost" id="codeBtn">Pair with my partner 💞</button>
       <button class="link" id="restoreBtn" style="display:block;margin:0 auto">New phone? Restore with your recovery key</button>
     </div>
@@ -708,10 +828,11 @@ label.lbl { font-size: var(--t-sm); }
 
   <!-- JOIN (opened an invite link) -->
   <section id="vJoin" hidden>
-    <div class="glass center">
+    <div class="glass fr-hero">
       <div class="couple"><div class="av" id="joinAv">A</div><span class="heart">💗</span><div class="av">?</div></div>
-      <h2 style="margin-top:14px" id="joinTitle">You've been invited</h2>
-      <p class="muted" style="margin-top:8px">Join to become their Stop, Drop &amp; Love partner. When either of you rings, the other drops everything.</p>
+      <div class="fr-kick" style="margin-top:16px">Your table for two is ready</div>
+      <h2 style="margin-top:10px" id="joinTitle">You've been invited</h2>
+      <p class="muted">Join and the doors open: a ring that makes you drop everything for each other, an Arcade to settle scores, and rooms to wander together.</p>
     </div>
     <div class="glass stack">
       <div><label class="lbl" for="nameB">Your first name</label><input class="field" id="nameB" maxlength="20" autocomplete="given-name" placeholder="e.g. Sam"></div>
@@ -722,12 +843,13 @@ label.lbl { font-size: var(--t-sm); }
 
   <!-- HOME (paired) -->
   <section id="vHome" hidden>
+    <div class="greet"><span class="eyebrow">The love leisure centre</span><h1 id="greetHi">Hi there,</h1><p>Here's what's waiting for you.</p></div>
     <div class="glass center hero">
       <div class="couple"><div class="av" id="avMe">Y</div><span class="heart">💗</span><div class="av" id="avThem">P</div></div>
       <div class="names" id="names">You &amp; them</div>
       <div class="presence" id="presence"><i class="pd"></i><span id="presTxt"></span></div>
       <div class="ringwrap">
-        <svg viewBox="0 0 200 200"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ff8fb8"/></linearGradient></defs>
+        <svg viewBox="0 0 200 200"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ef0b5"/><stop offset="1" stop-color="#9d7bff"/></linearGradient></defs>
           <circle class="track" cx="100" cy="100" r="90" fill="none" stroke-width="6"/>
           <circle class="prog" id="prog" cx="100" cy="100" r="90" fill="none" stroke-width="6" stroke-dasharray="565.5" stroke-dashoffset="565.5"/></svg>
         <div class="ringin"><div class="big" id="bigTime">—</div><div class="muted" id="bigState">No ring set on you yet</div></div>
@@ -736,13 +858,19 @@ label.lbl { font-size: var(--t-sm); }
       <div class="tday" id="tday"></div>
     </div>
 
+    <div class="bento" aria-label="Your numbers">
+      <div class="stat"><span class="sl"><i class="si">💞</i>Points</span><span class="sv" id="st26Pts">0</span><span class="ss" id="st26PtsSub"></span><span class="sbar"><i id="st26Bar" style="width:0"></i></span></div>
+      <div class="stat"><span class="sl"><i class="si">🔥</i>Streak</span><span class="sv" id="st26Streak">0</span><span class="ss" id="st26StreakSub">days in a row</span></div>
+      <div class="stat"><span class="sl"><i class="si">💗</i>Together</span><span class="sv" id="st26Ses">0</span><span class="ss">sessions</span></div>
+    </div>
+
     <div class="duo">
       <button class="btn drop" id="dropBtn">Drop now 💥</button>
       <button class="btn ghost think" id="thinkBtn" aria-label="Send a thinking of you heartbeat"><span class="te">💭</span><small>Thinking of you</small></button>
     </div>
     <p class="center" id="outChip" hidden style="margin-top:10px"><button class="chip" id="outChipBtn" style="border:0;cursor:pointer"><i class="dot"></i><span id="outChipTxt">Ringing…</span></button></p>
 
-    <div class="lobby-h"><span class="eyebrow">The love leisure centre</span><h3>Where to tonight?</h3></div>
+    <div class="lobby-h"><span class="eyebrow">Rooms</span><h3>Where to tonight?</h3></div>
     <nav class="qnav rooms" aria-label="Rooms">
       <button class="qn door feat" id="arcBtn" style="--i:0"><span class="qi">🕹️</span><span class="dn">Arcade</span><span class="ds">Quick duels, real stakes, cheeky forfeits</span><span class="dgo">Enter →</span></button>
       <button class="qn door" id="playBtn" style="--i:1;--hue:330"><span class="qi">🎮</span><span class="dn">Games</span><span class="ds">Play live</span></button>
@@ -986,10 +1114,59 @@ label.lbl { font-size: var(--t-sm); }
   </section>
 
   <section class="screen" id="scOnboard" hidden>
-    <div class="glass center onb" id="onbCard"></div>
-    <div class="dots" id="onbDots"></div>
+    <style>
+    #scOnboard { justify-content: flex-start; gap: 12px; }
+    .onb-top { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+    .onb-count { font: 600 11.5px/1 'Inter', sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--mint); opacity: .9; padding-left: 6px; }
+    .onb-view { overflow: hidden; border-radius: 24px; touch-action: pan-y; flex: 1; display: flex; }
+    .onb-track { display: flex; width: 100%; transition: transform .55s var(--out); will-change: transform; }
+    .onb-track.drag { transition: none; }
+    .onb-c { flex: 0 0 100%; padding: 0 4px; display: flex; }
+    .onb-c > .glass { border-radius: 24px; background: linear-gradient(160deg, rgba(46,58,104,.62), rgba(16,22,48,.82) 75%); width: 100%; display: flex; flex-direction: column; justify-content: center; padding: 26px 22px; text-align: center; }
+    .onb-c h2 { margin-top: 14px; }
+    .onb-c p { margin-top: 10px; line-height: 1.6; }
+    .onb-c .fr-kick { margin-top: 18px; }
+    .onb-art { position: relative; height: 168px; display: grid; place-items: center; }
+    .onb-c [data-in] { opacity: 0; transform: translateY(14px) scale(.96); transition: opacity .5s var(--out), transform .6s var(--spring); }
+    .onb-c.on [data-in] { opacity: 1; transform: none; }
+    .onb-c.on [data-in="2"] { transition-delay: .08s } .onb-c.on [data-in="3"] { transition-delay: .16s } .onb-c.on [data-in="4"] { transition-delay: .24s } .onb-c.on [data-in="5"] { transition-delay: .32s } .onb-c.on [data-in="6"] { transition-delay: .4s } .onb-c.on [data-in="7"] { transition-delay: .48s }
+    /* card 1: the building */
+    .onb-doors { display: grid; grid-template-columns: repeat(4, 62px); gap: 8px; }
+    .onb-doors span { height: 66px; border-radius: 30px 30px 10px 10px; display: grid; place-items: center; font-size: 26px; background: linear-gradient(180deg, hsla(var(--h),70%,60%,.32), hsla(var(--h),60%,30%,.12)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px hsla(var(--h),80%,75%,.25), 0 8px 18px rgba(0,0,0,.3); }
+    .onb-doors span:first-child { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 2px var(--mint), 0 0 26px rgba(62,240,181,.45); }
+    /* card 2: the ring */
+    .onb-phone { width: 92px; height: 150px; border-radius: 22px; background: linear-gradient(180deg, #1c2650, #0b1028); box-shadow: inset 0 0 0 2px rgba(255,255,255,.18), 0 18px 40px rgba(0,0,0,.5); display: grid; place-items: center; font-size: 40px; position: relative; z-index: 1; }
+    .onb-c.on .onb-phone { animation: shake .5s 1s 2; }
+    .onb-wave { position: absolute; width: 150px; height: 150px; border-radius: 50%; border: 2px solid rgba(157,123,255,.65); animation: frwave 2s var(--out) infinite; }
+    .onb-wave + .onb-wave { animation-delay: 1s; }
+    .onb-notif { margin-top: 16px; display: grid; gap: 6px; justify-items: center; }
+    .onb-notif .ok { color: var(--mint); font-weight: 600; font-size: 14.5px; }
+    /* card 3: the arcade */
+    .onb-duel { display: flex; align-items: center; gap: 12px; }
+    .onb-duel .av { width: 58px; height: 58px; }
+    .onb-vs { font: 800 22px 'Inter', sans-serif; color: var(--mint); letter-spacing: -.02em; }
+    .onb-stake { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; }
+    .onb-stake span { padding: 6px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: rgba(62,240,181,.12); color: var(--mint); box-shadow: inset 0 0 0 1px rgba(62,240,181,.3); }
+    .onb-stake span + span { background: rgba(157,123,255,.16); color: #c9b8ff; box-shadow: inset 0 0 0 1px rgba(157,123,255,.35); }
+    /* card 4: first date */
+    .onb-cups { position: relative; width: 160px; height: 130px; }
+    .onb-cups i { position: absolute; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #ff9ac0 0 38%, #c2245e 40% 62%, #7a0f39 64%); box-shadow: 0 6px 14px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.35); }
+    .onb-ball { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fff7fb; box-shadow: 0 0 12px #fff; left: 50%; top: 100%; opacity: 0; }
+    .onb-c.on .onb-ball { animation: onbtoss 1.6s 0.5s var(--out) infinite; }
+    @keyframes onbtoss { 0% { opacity: 0; transform: translate(-50%, 40px) scale(1.6); } 15% { opacity: 1; } 70% { opacity: 1; transform: translate(-50%, -88px) scale(.8); } 85%,100% { opacity: 0; transform: translate(-50%, -78px) scale(.5); } }
+    #onbAlt { min-height: 44px; display: flex; justify-content: center; }
+    #onbDots i { cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) {
+      .onb-track, .onb-c [data-in] { transition: none !important; }
+      .onb-wave, .onb-c.on .onb-phone, .onb-c.on .onb-ball { animation: none !important; }
+      .onb-c.on .onb-ball { opacity: 1; transform: translate(-50%, -84px); }
+    }
+    </style>
+    <div class="onb-top"><span class="onb-count" id="onbCount" aria-live="polite">1 of 4</span><button class="link" id="onbSkip">Skip</button></div>
+    <div class="onb-view" id="onbView" aria-roledescription="carousel"><div class="onb-track" id="onbCard"></div></div>
+    <div class="dots" id="onbDots" role="tablist" aria-label="Intro progress"></div>
     <button class="btn wide" id="onbNext">Next</button>
-    <button class="link" id="onbSkip">Skip</button>
+    <div id="onbAlt"></div>
   </section>
 
   <section class="screen" id="scDone" hidden>
@@ -1314,9 +1491,11 @@ async function api(path, body) {
   try {
     const r = await fetch('/api' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-token': token || '', 'x-conn': CONN }, body: body ? JSON.stringify(body) : undefined });
     const pc = +r.headers.get('x-pace'); if (pc >= 0) pace = pc * 1000;
-    const d = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, ...d };
-  } catch (e) { return { ok: false, status: 0, error: 'offline' }; }
+    const d = await r.json().catch(() => ({})); netShow(false); return { ok: r.ok, status: r.status, ...d };
+  } catch (e) { netShow(true); return { ok: false, status: 0, error: 'offline' }; }
 }
+function netShow(off) { const o = $('offline'); if (o && o.hidden !== !off) o.hidden = !off; }   // #offline banner: request failed (status 0) or the browser says offline
+addEventListener('offline', () => netShow(true)); addEventListener('online', () => netShow(false)); if (navigator.onLine === false) netShow(true);
 let toastT;
 function toast(msg) {
   document.querySelectorAll('.toast').forEach(t => t.remove());
@@ -1434,6 +1613,15 @@ $('joinBtn').addEventListener('click', async () => {
 // home
 const setT = (el, v) => { v = String(v); if (el.textContent !== v) el.textContent = v; };
 const setH = (el, v) => { if (el.__h !== v) { el.__h = v; el.innerHTML = v; } };
+function drawHome26(s) {
+  const h = new Date().getHours(), g = h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  setT($('greetHi'), `${g}, ${s.me.name}`);
+  const P = s.points || { me: 0, them: 0 }, K = (s.games && s.games.streak) || { n: 0 }, G = goal(s);
+  setT($('st26Pts'), P.me); setT($('st26PtsSub'), G.next ? `${G.left} to next treat` : `${s.partner.name}: ${P.them}`);
+  $('st26Bar').style.width = (G.next ? G.pct : 100) + '%';
+  setT($('st26Streak'), K.n || 0); setT($('st26StreakSub'), K.n ? (K.atRisk && !K.today ? 'keep it alive!' : 'days in a row') : 'start one today');
+  setT($('st26Ses'), (s.stats && s.stats.sessions) || 0);
+}
 function render(s) {
   state = s;
   if (!s.partner) { $('walletPill').hidden = true; return showInvite(s.invite); }
@@ -1441,6 +1629,7 @@ function render(s) {
   const them = s.partner.name;
   setT($('avMe'), initial(s.me.name)); setT($('avThem'), initial(them));
   setT($('names'), `${s.me.name} & ${them}`);
+  try { drawHome26(s); } catch (e) {}
   setT($('ringTitle'), `Ring ${them}`);
   setH($('dropBtn'), `Drop now 💥<small>rings ${esc(them)} right away</small>`);
   if (s.onPartner) {
@@ -1454,6 +1643,7 @@ function render(s) {
   $('gear').hidden = false;
   drawSpark(s); drawPresence(s); drawToday(s); drawPartnerPush(s); lettersNotice(s); if (letOpen) drawLetters(); drawHomeGarden(s); if (gardenOpen) drawGarden(); if (window.drawHomeArcade) { drawHomeArcade(s); if (arcOpen) drawArcade(); }
   if (window.drawDaily) drawDaily(s);
+  if (window.drawDoors) drawDoors(s);
   for (const R of Object.values(ROOMS)) { try { if (R.home) R.home(s); if (R.isOpen && R.draw) R.draw(s); } catch (e) { console.error('room', R.key, e); } }
   if (misOpen) drawMissions(); if (mapOpen) drawMap();
   setT($('tally'), (s.stats && s.stats.sessions) || 0);
@@ -1508,7 +1698,8 @@ $('setBtn').addEventListener('click', async () => {
 $('ruleOff').addEventListener('click', async () => { const r = await api('/rule', { off: true }); if (!r.ok) return toast("Couldn't turn it off. Check your connection."); toast('Turned off.'); route(); });
 $('dropBtn').addEventListener('click', async () => {
   audio(); const b = $('dropBtn'); b.disabled = true;
-  let r = await api('/drop', {});
+  const g = window.skyGuard ? await skyGuard() : 1; if (!g) { b.disabled = false; return; }   // late for them? ask first (2 = already asked)
+  let r = await api('/drop', g === 2 ? { force: true } : {});
   if (r.error === 'quiet') {
     const go = await ask(`${state.partner.name} is in quiet hours 🌙`, `They asked not to be rung until ${esc(r.until)}. Ring anyway? If they miss it, it won't cost them points.`, 'Ring anyway', 'Leave them be');
     if (!go) { b.disabled = false; return; }
@@ -2582,23 +2773,77 @@ $('usBtn').addEventListener('click', openUs);
 $('usClose').addEventListener('click', () => { usOpen = false; $('over').classList.remove('show'); route(); });
 
 // ======================= ONBOARDING =======================
-let onbI = 0;
-const ONB = () => { const t = state && state.partner ? esc(state.partner.name) : 'your partner'; return [
-  ['📞', 'Ring each other', `Tap <b>Drop now</b> and ${t}'s phone rings like a call. Or set a secret schedule: they won't know when it's coming.`],
-  ['💗', 'When it rings, drop everything', 'Answer and a timer starts for you both. Finish it and you each earn +10. Miss a ring and it costs 5, but never during quiet hours.'],
-  ['🎮', 'Play, earn, spoil each other', 'Games and the daily spark earn love points. Spend them on rewards, including ones you write for each other.'],
-  ['🌙', 'Make it yours', 'Set your quiet hours and anniversary in ⚙️ Settings, and turn on notifications so it can actually ring you.']]; };
-function openOnboard() { onbI = 0; store.set('onb', '1'); show('scOnboard'); drawOnb(); }
-function drawOnb() {
-  const L = ONB(), [e, t, d] = L[onbI];
-  $('onbCard').innerHTML = `<span class="oe">${e}</span><h2 style="margin-top:10px">${t}</h2><p class="muted" style="margin-top:10px;line-height:1.6">${d}</p>`;
-  $('onbCard').classList.remove('onb'); void $('onbCard').offsetWidth; $('onbCard').classList.add('onb');
-  $('onbDots').innerHTML = L.map((_, i) => `<i class="${i === onbI ? 'on' : ''}"></i>`).join('');
-  $('onbNext').textContent = onbI === L.length - 1 ? "Let's go 💞" : 'Next →';
+// A four-card swipeable intro shown once after pairing (localStorage sdl-onb). Notifications are asked for on the ring card, after the reason.
+let onbI = 0, onbN = 4;
+const onbReduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const onbPushOn = () => !!(state && state.me.notify && window.Notification && Notification.permission === 'granted');
+function onbNotifyHtml() {
+  if (onbPushOn()) return '<span class="ok">🔔 Rings are on. You\'ll feel it even when the app is closed.</span>';
+  if (ios && !standalone) return '<span class="muted small">On iPhone, rings need the app on your Home Screen (Share, then Add to Home Screen). Open it from there and turn them on.</span>';
+  if (!('serviceWorker' in navigator && 'PushManager' in window && window.Notification)) return '<span class="muted small">This browser can\'t ring you when it\'s closed. Keep the app open, or try Chrome or Safari.</span>';
+  return '<button class="btn wide ghost" id="onbPush">Let it ring me 🔔</button><span class="muted small" style="font-size:12.5px">Only for rings, challenges and letters. Never spam.</span>';
 }
-$('onbNext').addEventListener('click', () => { audio(); if (onbI < ONB().length - 1) { onbI++; play('tap'); drawOnb(); } else { play('spark'); confetti(60); $('over').classList.remove('show'); route(); } });
-$('onbSkip').addEventListener('click', () => { $('over').classList.remove('show'); route(); });
-
+function onbCards() {
+  const them = state && state.partner ? esc(state.partner.name) : 'your partner', me = state && state.me ? state.me.name : '';
+  const ti = initial(state && state.partner && state.partner.name), mi = initial(me);
+  return [
+    `<div class="onb-art"><div class="onb-doors">${[['🕹️', 330], ['🎲', 280], ['🌷', 140], ['🎯', 30], ['🗺️', 200], ['💌', 350], ['📖', 45], ['💞', 310]].map(([e, h], i) => `<span data-in="${Math.min(7, i + 1)}" style="--h:${h}">${e}</span>`).join('')}</div></div>
+     <div class="fr-kick" data-in="2">You're in, together</div><h2 data-in="3">Welcome to your leisure centre</h2>
+     <p class="muted" data-in="4">A private building just for you and ${them}. Wander between rooms whenever you like: the Arcade, Games, a Garden you grow, Missions, a Love map, Letters and everything you've shared.</p>`,
+    `<div class="onb-art"><i class="onb-wave"></i><i class="onb-wave"></i><div class="onb-phone" data-in="1">📞</div></div>
+     <div class="fr-kick" data-in="2">The ring</div><h2 data-in="3">When it rings, drop everything</h2>
+     <p class="muted" data-in="4">Tap <b>Drop now</b> and ${them}'s phone rings like a call, or set a secret schedule they'll never see coming. Answer and a timer starts: that time is all yours. +10 each when you finish.</p>
+     <div class="onb-notif" id="onbNotif" data-in="5">${onbNotifyHtml()}</div>`,
+    `<div class="onb-art"><div class="onb-duel"><div class="av" data-in="1">${esc(mi)}</div><span class="onb-vs" data-in="2">vs</span><div class="av" data-in="3">${esc(ti)}</div></div><div class="onb-stake" data-in="4"><span>💞 10 points</span><span>🔥 + a forfeit</span></div></div>
+     <div class="fr-kick" data-in="2">The Arcade</div><h2 data-in="3">Play for stakes</h2>
+     <p class="muted" data-in="4">Darts, hoops, penalties, Cup Pong. You both play the same round, best score takes the points. Raise it with a forfeit: sweet, cheeky or one you write yourself. Loser pays up, happily.</p>`,
+    `<div class="onb-art"><div class="onb-cups">${[[60, 0], [37, 40], [83, 40], [14, 80], [60, 80], [106, 80]].map(([x, y], i) => `<i data-in="${Math.min(7, i + 1)}" style="left:${x}px;top:${y}px"></i>`).join('')}<b class="onb-ball"></b></div></div>
+     <div class="fr-kick" data-in="2">Your first date at the centre</div><h2 data-in="3">Challenge ${them} to Cup Pong</h2>
+     <p class="muted" data-in="4">Six cups each, take turns flicking. Clear theirs first and they owe you something sweet. Your move. 😏</p>`];
+}
+function openOnboard() { onbI = 0; store.set('onb', '1'); show('scOnboard'); const L = onbCards(); onbN = L.length; $('onbCard').innerHTML = L.map((h, i) => `<div class="onb-c" role="group" aria-label="${i + 1} of ${L.length}"><div class="glass">${h}</div></div>`).join(''); drawOnb(); }
+function drawOnb() {
+  const tr = $('onbCard'); tr.style.transform = `translateX(${-onbI * 100}%)`;
+  tr.querySelectorAll('.onb-c').forEach((c, i) => { c.classList.toggle('on', i === onbI); c.setAttribute('aria-hidden', i !== onbI); c.inert = i !== onbI; });
+  $('onbDots').innerHTML = Array.from({ length: onbN }, (_, i) => `<i data-i="${i}" class="${i === onbI ? 'on' : ''}" role="tab" aria-selected="${i === onbI}" aria-label="Card ${i + 1}"></i>`).join('');
+  $('onbCount').textContent = `${onbI + 1} of ${onbN}`;
+  const last = onbI === onbN - 1, them = state && state.partner ? state.partner.name : 'them';
+  $('onbNext').textContent = last ? `Challenge ${them} to Cup Pong 🥤` : onbI === 1 && !onbPushOn() ? 'Maybe later →' : 'Next →';
+  $('onbAlt').innerHTML = last ? '<button class="link" id="onbLook">Look around first</button>' : '';
+  $('onbSkip').hidden = last;
+  if ($('onbLook')) $('onbLook').onclick = () => onbClose(false);
+  if ($('onbPush')) $('onbPush').onclick = onbPush;
+}
+function onbGo(i) { i = Math.max(0, Math.min(onbN - 1, i)); if (i === onbI) return drawOnb(); onbI = i; play('tap', .5); haptic(8); drawOnb(); }
+async function onbPush() {
+  audio(); const b = $('onbPush'); if (b) b.disabled = true;
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted' && await syncPush(true)) { play('check'); haptic([20, 40, 20]); if (state) state.me.notify = true; }
+    else toast(perm === 'granted' ? "Couldn't turn them on here. Try again from Settings." : 'No problem. You can turn rings on later in ⚙️ Settings.');
+  } catch (e) { toast("Couldn't turn on notifications here."); }
+  if ($('onbNotif')) $('onbNotif').innerHTML = onbNotifyHtml(); drawOnb();
+}
+function onbClose(pong) {
+  play(pong ? 'spark' : 'tap'); if (pong) confetti(60); $('over').classList.remove('show'); route();
+  if (pong && window.openArcade) { openArcade(); arcPick = 'pong'; drawArcade(true); setTimeout(() => $('arcSheet') && $('arcSheet').scrollIntoView({ block: 'center', behavior: onbReduce() ? 'auto' : 'smooth' }), 450); }
+}
+$('onbNext').addEventListener('click', () => { audio(); onbI < onbN - 1 ? onbGo(onbI + 1) : onbClose(true); });
+$('onbSkip').addEventListener('click', () => onbClose(false));
+$('onbDots').addEventListener('click', e => { const d = e.target.closest('[data-i]'); if (d) onbGo(+d.dataset.i); });
+$('scOnboard').addEventListener('keydown', e => { if (e.key === 'ArrowRight') onbGo(onbI + 1); else if (e.key === 'ArrowLeft') onbGo(onbI - 1); });
+(() => {   // swipe between cards: follows the finger, snaps on release
+  const v = $('onbView'), tr = $('onbCard'); let x0 = null, y0 = 0, dx = 0, lockX = false, pid = null;
+  v.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; x0 = e.clientX; y0 = e.clientY; dx = 0; lockX = false; pid = e.pointerId; });
+  v.addEventListener('pointermove', e => {
+    if (x0 == null || e.pointerId !== pid) return; dx = e.clientX - x0;
+    if (!lockX) { if (Math.abs(dx) < 8) return; if (Math.abs(e.clientY - y0) > Math.abs(dx)) { x0 = null; return; } lockX = true; try { v.setPointerCapture(pid); } catch (er) {} tr.classList.add('drag'); }
+    const edge = (onbI === 0 && dx > 0) || (onbI === onbN - 1 && dx < 0) ? .3 : 1;
+    tr.style.transform = `translateX(calc(${-onbI * 100}% + ${dx * edge}px))`;
+  });
+  const end = () => { if (x0 == null) return; x0 = null; tr.classList.remove('drag'); if (!lockX) return; const w = v.clientWidth || 360; if (Math.abs(dx) > Math.min(70, w * .18)) onbGo(onbI + (dx < 0 ? 1 : -1)); else drawOnb(); };
+  v.addEventListener('pointerup', end); v.addEventListener('pointercancel', end);
+})();
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {}); } catch (e) {}
 route();
 </script>
@@ -2610,7 +2855,10 @@ route();
 <script src="/arc-hoops.js"></script>
 <script src="/arc-stack.js"></script>
 <script src="/arc-pens.js"></script>
+<script src="/arc-pop.js"></script>
 <script src="/daily.js"></script>
+<script src="/doors.js"></script>
+<script src="/sky.js"></script>
 <script src="/room-bar.js"></script>
 </body>
 </html>
