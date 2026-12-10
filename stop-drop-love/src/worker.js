@@ -188,7 +188,7 @@ async function api(req, env, url) {
     await putJ(env, 'user:' + token, { pair: id, side: 'b' });
     await env.KV.delete('invite:' + key);
     await addToIndex(env, id);
-    await push(env, pair.a.sub, { title: `${name} joined you 💞`, body: "You're officially Stop, Drop & Love partners." }, pair, 'a');
+    await push(env, pair.a.sub, { title: `${name} is in 💞`, body: "It's official. You can ring each other now. Try it." }, pair, 'a');
     return json({ token });
     } finally { await env.KV.unlock(id); }
   }
@@ -253,7 +253,7 @@ async function authed(req, env, url, body, path, pair, side) {
   }
   if (path === '/testring' && req.method === 'POST') {   // lets you hear (and set) the ring sound on your own phone
     if (!pair[side].sub) return json({ error: 'nosub' }, 409);
-    await push(env, pair[side].sub, { title: '📞 Test ring', body: 'This is how a ring arrives 💗 Hold this to change its sound.', ring: true }, pair, side);
+    await push(env, pair[side].sub, { title: '📞 Test ring', body: 'This is how a ring arrives 💗 Long-press it to pick a louder sound.', ring: true }, pair, side);
     return json({ ok: true });
   }
   if (path === '/sub' && req.method === 'POST') {
@@ -297,14 +297,14 @@ async function authed(req, env, url, body, path, pair, side) {
       pair.rules[target] = { mode, opt, len: LENS[len], seed: rand(6), setAt: Date.now() };
     }
     await putJ(env, 'pair:' + pair.id, pair);
-    if (!body.off && target === them) await push(env, pair[them].sub, { title: `${pair[side].name} set a Stop, Drop & Love on you 😏`, body: "You won't know when. Keep notifications on." }, pair, them);
+    if (!body.off && target === them) await push(env, pair[them].sub, { title: `${pair[side].name} has plans for you 😏`, body: "A secret ring is coming. You won't know when. That's the point." }, pair, them);
     return json({ ok: true, rule: pair.rules[target] });
   }
   if (path === '/thinking' && req.method === 'POST') {   // a gentle buzz: no ring, no obligation
     pair.thinks = pair.thinks || []; const last = pair.thinks.filter(x => x.by === side).slice(-1)[0];
     if (last && Date.now() - last.at < 60000) return json({ ok: true, soon: true });
     pair.thinks.push({ by: side, at: Date.now() }); pair.thinks = pair.thinks.slice(-20); stat(pair, 'thinks'); await save();
-    const lines = ['Just a little heartbeat from them 💓', 'No need to reply. They just love you.', 'You crossed their mind. Again. 💭', 'Sending you a soft squeeze 🤍'];
+    const lines = ['Just a little heartbeat from them 💓', 'No need to reply. They just love you.', 'You crossed their mind. Again. 💭', 'Sending you a soft squeeze 🤍', 'No reply needed. Just felt like you should know.', `Somewhere, ${pair[side].name} is smiling at their phone.`, "This one's a hug that couldn't wait."];
     await push(env, pair[them].sub, { title: `💗 ${pair[side].name} is thinking of you`, body: lines[Math.floor(Math.random() * lines.length)], think: true }, pair, them);
     return json({ ok: true });
   }
@@ -318,8 +318,8 @@ async function authed(req, env, url, body, path, pair, side) {
     if (pair.letters.filter(x => x.by === side && !x.openedAt).length >= 60) return json({ error: 'full' }, 409);
     const L = { id: crypto.randomUUID().slice(0, 8), by: side, when, text, at: Date.now(), unlockAt, openedAt: null };
     pair.letters.push(L); pair.letters = pair.letters.slice(-200); stat(pair, 'letters'); await save();
-    await push(env, pair[them].sub, { title: `💌 ${pair[side].name} left you a letter`,
-      body: unlockAt ? `It's sealed for now… you'll be told the moment it opens ⏳` : `Open when ${when}. Only when it's true 🤍` }, pair, them);
+    await push(env, pair[them].sub, { title: `💌 ${pair[side].name} sealed something for you`,
+      body: unlockAt ? `It's sealed for now… you'll be told the moment it opens ⏳` : `Open when ${when}. Not a second before 😌` }, pair, them);
     return json({ ok: true, id: L.id });
   }
   if (path === '/letters/open' && req.method === 'POST') {
@@ -328,7 +328,7 @@ async function authed(req, env, url, body, path, pair, side) {
     if (L.unlockAt && L.unlockAt > Date.now()) return json({ error: 'sealed', unlockAt: L.unlockAt }, 409);
     if (!L.openedAt) {
       L.openedAt = Date.now(); grow(pair, 3); await save();
-      await push(env, pair[them].sub, { title: `💌 ${pair[side].name} just opened your letter`, body: L.when ? `“Open when ${L.when}”` : 'The sealed one. It reached them 🤍' }, pair, them);
+      await push(env, pair[them].sub, { title: '💌 Your letter landed', body: L.when ? `${pair[side].name} just opened “Open when ${L.when}” 🤍` : `${pair[side].name} just read it. Expect a very soft text.` }, pair, them);
     }
     return json({ ok: true, text: L.text });
   }
@@ -415,8 +415,8 @@ async function authed(req, env, url, body, path, pair, side) {
     if (demo) { if (subject === them) pair.round.answer = pick(); else pair.round.guess = pick(); }
     await save();
     if (!demo) await push(env, pair[them].sub, subject === them
-      ? { title: `${pair[side].name} is guessing your answer 🎲`, body: `${QUESTIONS[q]} Answer it in the app.` }
-      : { title: `Your turn to guess 🔮`, body: `What will ${pair[side].name} say? Open the app to guess.` }, pair, them);
+      ? { title: `🔮 ${pair[side].name} thinks they know you`, body: `${QUESTIONS[q]} Answer it in the app.` }
+      : { title: `🔮 What would ${pair[side].name} say?`, body: `What will ${pair[side].name} say? Open the app to guess.` }, pair, them);
     return json({ ok: true });
   }
   if (path === '/round/answer' && req.method === 'POST') {
@@ -428,7 +428,7 @@ async function authed(req, env, url, body, path, pair, side) {
       else if (demo && R.subject === them) settle(R, Math.floor(Math.random() * 3));
       else R.status = 'judge';
       if (!demo) await push(env, pair[them].sub, R.status === 'done'
-        ? { title: 'Perfect match! 💞', body: `${pair[R.guesser].name} got it exactly right.` }
+        ? { title: 'Mind reader 💞', body: `${pair[R.guesser].name} got it exactly right.` }
         : { title: 'Both answers are in 👀', body: side === R.guesser ? `Did ${pair[side].name} get it right? You decide.` : `${pair[side].name} answered. See how you did.` }, pair, them);
     }
     await save(); return json({ ok: true });
@@ -480,14 +480,14 @@ async function authed(req, env, url, body, path, pair, side) {
     pair.points[side] -= rw[0]; pair.ledger.push({ s: side, n: -rw[0], why: `Redeemed: ${rw[1]}`, at: Date.now() });
     pair.redeemed.push({ by: side, i, text: rw[1], cost: rw[0], at: Date.now(), done: false, code: 'SDL-' + rand(3).toUpperCase().slice(0, 6) }); pair.redeemed = pair.redeemed.slice(-40);
     await save();
-    if (!demo) await push(env, pair[them].sub, { title: `${pair[side].name} redeemed a reward 🎁`, body: `${rw[1]}. Whenever you're ready 💌` }, pair, them);
+    if (!demo) await push(env, pair[them].sub, { title: `🎁 ${pair[side].name} cashed in a reward`, body: `${rw[1]}. Payment due, in kind 💌` }, pair, them);
     return json({ ok: true });
   }
   if (path === '/redeemed/done' && req.method === 'POST') {
     const x = pair.redeemed.find(x => x.at === +body.at && (x.by === them || demo));
     if (x && !x.done) {
       x.done = true; x.doneAt = Date.now(); stat(pair, 'honoured'); await save();
-      if (!demo) await push(env, pair[them].sub, { title: `${pair[side].name} honoured your coupon 💌`, body: `${x.text || REWARDS[x.i][1]}. Stamped and done.` }, pair, them);
+      if (!demo) await push(env, pair[them].sub, { title: '💌 Coupon stamped', body: `${pair[side].name} delivered: ${x.text || REWARDS[x.i][1]}. Leave a review 😉` }, pair, them);
     }
     return json({ ok: true });
   }
@@ -498,7 +498,7 @@ async function authed(req, env, url, body, path, pair, side) {
     pair.live = pair.live || {}; pair.live[side] = { at: now, len, end: now + len * 60000, done: false };
     if (pair.pending) delete pair.pending[side];
     await putJ(env, 'pair:' + pair.id, pair);
-    await push(env, pair[them].sub, { title: `💗 ${pair[side].name} answered`, body: `They dropped everything for you. ${len} minutes, all yours. Call them now 📞` }, pair, them);
+    await push(env, pair[them].sub, { title: `💗 ${pair[side].name} dropped everything`, body: `${len} minutes, just you two. Call them before they change their mind 📞` }, pair, them);
     return json({ ok: true });
   }
   if (path === '/done' && req.method === 'POST') {   // either of you can end it; both screens finish
@@ -524,7 +524,7 @@ async function authed(req, env, url, body, path, pair, side) {
       }
       await save();
     }
-    await push(env, pair[them].sub, { title: `Session complete 💞`, body: `${mins} minute${mins > 1 ? 's' : ''} of undivided attention.` }, pair, them);
+    await push(env, pair[them].sub, { title: `${mins} minute${mins > 1 ? 's' : ''} of only you 💞`, body: `Undivided attention. That one's going in the memory jar.` }, pair, them);
     return json({ ok: true, sess: pair.lastSess || null });
   }
   return json({ error: 'notfound' }, 404);
@@ -557,7 +557,7 @@ async function ringPush(env, pair, side) {
     })();
     env.ctx ? env.ctx.waitUntil(job) : await job;
   }
-  await push(env, pair[other(side)].sub, { title: `${pair[side].name} is being rung 💗`, body: 'Keep your phone close. They\'re all yours.' }, pair, other(side));
+  await push(env, pair[other(side)].sub, { title: `Ringing ${pair[side].name} now 💗`, body: 'Phone close. The second they answer, they\'re all yours.' }, pair, other(side));
 }
 
 // ---------- cron: ring whoever is due this minute ----------
@@ -591,7 +591,7 @@ async function cronPair(env, id, when) {
         if (!L.unlockAt || L.unlockAt > when || L.told || L.openedAt) continue;
         const to = other(L.by); if (inQuiet(P[to], when)) continue;
         L.told = true; ch = true;
-        await push(env, P[to].sub, { title: `💌 Your sealed letter from ${P[L.by].name} just opened`, body: 'It waited for exactly this moment. Go read it 🤍' }, P, to);
+        await push(env, P[to].sub, { title: '💌 It\'s time', body: `${P[L.by].name} wrote this for exactly now. Go read it 🤍` }, P, to);
       }
       if (ch) await putJ(env, 'pair:' + id, P);
     }
@@ -610,7 +610,7 @@ async function cronPair(env, id, when) {
         if (++M.n > 2) continue;   // at most two missed-ring penalties a day
         const lost = addPoints(fresh, side, -5, `Missed ${fresh[other(side)].name}'s ring 💔`);
         if (lost) await push(env, fresh[side].sub, { title: 'You missed a ring 💔', body: `${fresh[other(side)].name} was waiting. −${-lost} love points. Ring them back 💗` }, fresh, side);
-        await push(env, fresh[other(side)].sub, { title: `${fresh[side].name} missed your ring`, body: "They'll ring you back when they can 💗" }, fresh, other(side));
+        await push(env, fresh[other(side)].sub, { title: `${fresh[side].name} was busy being busy`, body: 'They owe you a rain check. Collect it 😏' }, fresh, other(side));
       }
     }
     if (changed) await putJ(env, 'pair:' + id, fresh);

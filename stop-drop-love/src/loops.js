@@ -128,7 +128,7 @@ export async function loopsApi(path, body, ctx) {
     G.water[side] = day; grow(pair, 1);
     let together = false;
     if (G.water[them] === day) { together = true; grow(pair, 2); bonus(side, 2, 'Watered the garden together 💧'); bonus(them, 2, 'Watered the garden together 💧'); }
-    else await notify(them, `💧 ${name} watered your garden`, 'It\'s waiting for you. Give it a drop too 🌱');
+    else await notify(them, `💧 ${name} watered our garden`, 'Your turn. Water it today too and it grows double 🌱');
     G.lastAt = Date.now(); save(); return { ok: true, together };
   }
   if (path === '/l/garden/name') {   // a new bloom: whoever names it gets to say what moment it's for
@@ -136,7 +136,7 @@ export async function loopsApi(path, body, ctx) {
     if (!G || !(G.pend > 0) || !text) return { ok: false };
     G.pend--; G.flowers = G.flowers || [];
     G.flowers.push({ id: rid(), e: FLOWERS[G.flowers.length % FLOWERS.length], name: text, by: side, at: Date.now() });
-    await notify(them, `${FLOWERS[(G.flowers.length - 1) % FLOWERS.length]} A new flower bloomed`, `${name} named it “${text}”`);
+    await notify(them, `${FLOWERS[(G.flowers.length - 1) % FLOWERS.length]} Something bloomed`, `${name} named it “${text}”. Go smell it.`);
     return ok();
   }
   // ----- missions -----
@@ -149,11 +149,11 @@ export async function loopsApi(path, body, ctx) {
       pair.stats = pair.stats || {}; pair.stats.missions = (pair.stats.missions || 0) + 1;
       pair.memories = pair.memories || []; pair.memories.push({ day, q: `${x.e} Mission: ${x.text}`, sk: 'mission', a: { [x.claim.by]: x.claim.note || 'We did it ✅', [side]: x.note && x.claim.note !== x.note ? x.note : 'Confirmed 💞' } }); pair.memories = pair.memories.slice(-400);
       if (M.list.every(y => y.done) && !M.allPaid) { M.allPaid = true; bonus(side, MISSION_ALL, 'All 3 missions this week 🏅'); bonus(them, MISSION_ALL, 'All 3 missions this week 🏅'); }
-      await notify(them, `✅ ${name} confirmed your mission`, `+${MISSION_PTS} love points each. Your garden grew too 🌱`);
+      await notify(them, '✅ Officially done together', `+${MISSION_PTS} love points each. The garden noticed too 🌱`);
       return ok();
     }
     x.claim = { by: side, at: Date.now(), note: String(body.note || '').trim().slice(0, 200) || null };
-    await notify(them, `${x.e} ${name} says you did a mission`, `“${x.text}” Tap to confirm it happened 💞`);
+    await notify(them, `${x.e} ${name} says you two did it`, `“${x.text}”: confirm and you both get +${MISSION_PTS} 💞`);
     return ok();
   }
   if (path === '/l/mission/undo') { const M = missionsFor(pair, day, true), x = M && M.list.find(y => y.id === body.id); if (x && !x.done && x.claim && x.claim.by === side) x.claim = null; return ok(); }
@@ -171,7 +171,7 @@ export async function loopsApi(path, body, ctx) {
     const L = pair.lovemap = pair.lovemap || { a: {}, b: {}, know: { a: {}, b: {} } };
     const was = L[side][qi]; L[side][qi] = { t: text, at: Date.now() };
     if (was && norm(was.t) !== norm(text)) delete (L.know[them] || {})[qi];   // it changed: they have to learn it again
-    if (!was) { const n = Object.keys(L[side]).length; if (n === 5 || n === 15 || n === 30) await notify(them, `🗺️ ${name}'s love map grew`, `${n} things to learn about them now. Test yourself 💭`); }
+    if (!was) { const n = Object.keys(L[side]).length; if (n === 5 || n === 15 || n === 30) await notify(them, `🗺️ ${name} told the app a secret`, `${n} things about them now. How many do you really know? 💭`); }
     return ok();
   }
   if (path === '/l/map/guess') {   // guess something about them, see the truth, score yourself honestly
@@ -189,7 +189,7 @@ export async function loopsApi(path, body, ctx) {
     const pts = [0, 1, 3][v], give = Math.max(0, Math.min(pts, QUIZ_DAY_CAP - qd.n)); qd.n += give; L.quizDay[side] = qd;
     if (give) bonus(side, give, v === 2 ? `Knew ${tname}'s ${MAPQ[P.qi][1].toLowerCase()}` : `Nearly knew ${tname}'s ${MAPQ[P.qi][1].toLowerCase()}`);
     if (v) grow(pair, 1);
-    if (v === 2) await notify(them, `🗺️ ${name} knows you`, `They got your ${MAPQ[P.qi][1].toLowerCase()} right 💗`);
+    if (v === 2) await notify(them, `🗺️ ${name} knows you scarily well`, `They got your ${MAPQ[P.qi][1].toLowerCase()} right. Show-off 💗`);
     return ok();
   }
   return null;

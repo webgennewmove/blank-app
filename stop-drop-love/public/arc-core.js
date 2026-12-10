@@ -174,7 +174,7 @@ function drawArcade(force) {
   if (document.activeElement && document.activeElement.id === 'arcCustom') return;
   arcKey = key; arcCelebrate(A);
   const X = A.meta || { trophies: [], streak: null, best: { me: 0, them: 0 } }, tot = A.record.me + A.record.them;
-  setT($('arcRec'), tot ? `${tot + (A.record.ties || 0)} matches played. Winner takes the points, loser pays up.` : 'Quick games, real stakes. Winner takes the points, loser pays up.');
+  setT($('arcRec'), tot ? `${tot + (A.record.ties || 0)} matches played. Winner takes the points, loser pays up.` : 'Quick games. Real stakes. Very real gloating. Winner takes the points, loser pays up.');
   const ini = n => esc((n || '?').trim().charAt(0).toUpperCase()), lead = A.record.me - A.record.them;
   let h = '';
   // --- rivalry banner
@@ -218,7 +218,7 @@ function drawArcade(force) {
   if (!M || M.state === 'done') {
     h += `<div class="al-card"><div class="al-h"><h3>${M ? 'Or pick another' : 'Pick a game'}</h3><small>Tap a machine</small></div><div class="arcg">${A.games.map(g => {
       const n = g.wins.me + g.wins.them, L = g.last;
-      return `<button data-g="${g.k}" class="${arcPick === g.k ? 'on' : ''}" aria-pressed="${arcPick === g.k}">${arcArt(g)}${n ? `<span class="al-h2h">${g.wins.me}–${g.wins.them}</span>` : ''}<b>${esc(g.name)}</b><small>${n ? `You ${g.wins.me} – ${g.wins.them} ${them}` : 'Not played yet'}</small>${L ? `<small class="al-last">Last: ${L.w === 'me' ? 'you won' : L.w === 'them' ? `${them} won` : 'tie'} · ${arcAgo(L.at)}</small>` : ''}</button>`;
+      return `<button data-g="${g.k}" class="${arcPick === g.k ? 'on' : ''}" aria-pressed="${arcPick === g.k}">${arcArt(g)}${n ? `<span class="al-h2h">${g.wins.me}–${g.wins.them}</span>` : ''}<b>${esc(g.name)}</b><small>${n ? `You ${g.wins.me} – ${g.wins.them} ${them}` : 'Unplayed. Who\'s brave?'}</small>${L ? `<small class="al-last">Last: ${L.w === 'me' ? 'you won' : L.w === 'them' ? `${them} won` : 'tie'} · ${arcAgo(L.at)}</small>` : ''}</button>`;
     }).join('')}</div>`;
     if (arcPick) {
       const g = A.games.find(x => x.k === arcPick) || A.games[0];

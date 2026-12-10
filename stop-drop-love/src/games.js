@@ -164,7 +164,7 @@ export async function gamesApi(path, body, ctx) {
   if (path === '/g/ws/new') {
     if (G.ws && !G.ws.done && !body.force) return { ok: true };
     G.ws = makeWordSearch();
-    await notify(them, `${name} started a word search race 🔎`, 'First to find the most words wins. Go!');
+    await notify(them, `🔎 ${name} hid words for you to find`, 'Race is on. They\'re already hunting.');
     return ok();
   }
   if (path === '/g/ws/find') {
@@ -195,7 +195,7 @@ export async function gamesApi(path, body, ctx) {
     const C = G.c4; if (C && !C.winner && !body.force) return { ok: true };
     const first = C ? (C.winner && C.winner !== 'draw' ? other(C.winner) : other(C.first)) : side;
     G.c4 = { id: rid(), board: '.'.repeat(C4_R * C4_C), turn: first, first, winner: null, line: null, last: null };
-    if (first === them) await notify(them, 'Four Hearts: your move 💗', `${name} wants a game. You go first.`);
+    if (first === them) await notify(them, `💗 ${name} wants Four Hearts`, 'You go first. Be gentle. Or don\'t.');
     return ok();
   }
   if (path === '/g/c4/move') {
@@ -205,9 +205,9 @@ export async function gamesApi(path, body, ctx) {
     const b = C.board.split(''); b[row * C4_C + col] = side; C.board = b.join(''); C.last = [row, col];
     const line = c4Line(C.board, row, col, side);
     pair.c4wins = pair.c4wins || { a: 0, b: 0 };
-    if (line) { C.winner = side; C.line = line; pair.c4wins[side]++; award(side, 15, 'Won Four Hearts 🏆'); award(them, -5, 'Lost Four Hearts 💔'); played(); await notify(them, `${name} won Four Hearts 😏`, 'Rematch?'); }
+    if (line) { C.winner = side; C.line = line; pair.c4wins[side]++; award(side, 15, 'Won Four Hearts 🏆'); award(them, -5, 'Lost Four Hearts 💔'); played(); await notify(them, `😏 ${name} got four in a row`, 'Rematch, or let them gloat all evening?'); }
     else if (!C.board.includes('.')) { C.winner = 'draw'; played(); award(side, 5, 'Four Hearts draw 🤝'); award(them, 5, 'Four Hearts draw 🤝'); }
-    else { C.turn = them; await notify(them, 'Your move 💗', `${name} played. Four Hearts is waiting.`); }
+    else { C.turn = them; await notify(them, '💗 Your move', `${name} dropped a heart. Block it or regret it.`); }
     return ok();
   }
 
@@ -226,7 +226,7 @@ export async function gamesApi(path, body, ctx) {
       if (Q.picks[them] === i) { pair.wyrStats.match++; award(side, 3, 'Same wavelength ✨'); award(them, 3, 'Same wavelength ✨'); }
       else { award(side, 1, 'Opposites attract 🧲'); award(them, 1, 'Opposites attract 🧲'); }
       played();
-    } else await notify(them, 'Would you rather… 🤔', `${name} picked. Your turn.`);
+    } else await notify(them, `🤔 ${name} has chosen`, 'Would you rather… pick yours to see if you match.');
     return ok();
   }
 
@@ -239,10 +239,10 @@ export async function gamesApi(path, body, ctx) {
     const T = G.td, road = body.road; if (!T || !ROADS[road] || T.status === 'doing') return { ok: false };
     if (T.prop && T.prop.by === them && T.prop.road === road) {   // they suggested it, you agreed: go
       Object.assign(T, { id: rid(), road, prop: null, xp: 0, status: 'choose', kind: null, card: null, result: null, at: Date.now() });
-      await notify(them, `${name} said yes 💗`, 'Truth or dare is on.');
+      await notify(them, `🔥 ${name} said yes`, `Truth or dare is on. Mood: ${ROADS[road].name}.`);
     } else {
       T.prop = { by: side, road }; T.at = Date.now();
-      await notify(them, `${name} suggested a mood 🎭`, 'Open truth or dare to say yes, or pick another.');
+      await notify(them, `🎭 ${name} suggested a ${ROADS[road].name.toLowerCase()} mood`, 'Say yes, or turn the heat down. No reason needed.');
     }
     return ok();
   }
@@ -266,7 +266,7 @@ export async function gamesApi(path, body, ctx) {
     if (theirs.length && Math.random() < .35) { const x = pick(theirs); x.used = true; card = x.text; custom = true; }
     else { const pool = list.filter(x => !pair.tdUsed.includes(x)); card = pick(pool.length ? pool : list); pair.tdUsed = [...pair.tdUsed, card].slice(-150); }
     Object.assign(T, { kind, card, custom, status: 'doing', result: null, delta: null });
-    await notify(them, `${name} picked ${kind === 'truth' ? 'Truth' : 'Dare'}`, 'Your turn to watch 👀');
+    await notify(them, `${kind === 'truth' ? '🫣' : '😈'} ${name} picked ${kind}`, kind === 'truth' ? 'Listen closely 👀' : 'Your turn to watch. Make sure they commit 👀');
     return ok();
   }
   if (path === '/g/td/judge') {
@@ -283,13 +283,13 @@ export async function gamesApi(path, body, ctx) {
   if (path === '/g/td/pass') {   // on the Horny road you can always say no, for free
     const T = G.td; if (!T || T.turn !== side || T.status !== 'doing' || T.road !== 'horny') return { ok: false };
     Object.assign(T, { result: 'pass', status: 'done', delta: 0, at: Date.now() });
-    await notify(them, `${name} passed 💛`, 'Thanks for being honest. Next turn.');
+    await notify(them, `💛 ${name} passed`, 'Fair. Next card, no questions asked.');
     return ok();
   }
   if (path === '/g/td/next') {
     const T = G.td; if (!T || T.status !== 'done') return { ok: true };
     Object.assign(T, { id: rid(), turn: other(T.turn), status: 'choose', kind: null, card: null, result: null, at: Date.now() });
-    if (T.turn !== side) await notify(T.turn, 'Truth or dare? 😏', 'Your turn to pick.');
+    if (T.turn !== side) await notify(T.turn, '😏 Truth or dare?', `Your turn. ${name} is waiting with a look.`);
     return ok();
   }
   // ----- who's more likely to -----
@@ -353,13 +353,13 @@ export async function gamesApi(path, body, ctx) {
         if (!E.done && E.n >= SEASON_GOAL) {
           E.done = true; const nm = (SEASONS.find(x => x.k === E.k) || {}).name || 'the season';
           bonus(side, 50, `Completed ${nm} 🏆`); bonus(them, 50, `Completed ${nm} 🏆`);
-          await notify(them, `🏆 You two completed ${nm}`, '+50 love points each. Open your season recap.');
+          await notify(them, `🏆 Season complete: ${nm}`, '+50 each. Your recap is ready, and it\'s very you two.');
         }
         for (const k of Object.keys(L).map(Number).sort((a, b) => a - b).slice(0, -30)) delete L[k];
       }
       pair.stats = pair.stats || {}; pair.stats.sparks = (pair.stats.sparks || 0) + 1; played('spark');
-      await notify(them, `${name} answered today's spark ✨`, 'Both in! Open the app to see their answer.');
-    } else await notify(them, `${name} answered today's spark ✨`, "Answer yours to see what they said.");
+      await notify(them, `✨ ${name} answered today's question`, 'Both in! Open the app to see their answer.');
+    } else await notify(them, `✨ ${name} answered today's question`, 'Their answer is sealed until you write yours.');
     return ok();
   }
   return null;

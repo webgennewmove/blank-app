@@ -159,8 +159,8 @@ async function finish(pair, A, M, ctx, winner) {   // points, forfeit, record
     award(winner, M.stake, `Won ${ARCADE[M.game].name} ${ARCADE[M.game].e}`);
     bonus(loser, -Math.ceil(M.stake / 2), `Lost ${ARCADE[M.game].name} 😤`);
     if (M.forfeit) { A.forfeits = A.forfeits || []; A.forfeits.unshift({ id: rid(), from: loser, to: winner, text: M.forfeit, game: M.game, heat: M.heat, at: Date.now(), paid: null }); A.forfeits = A.forfeits.slice(0, 40); }
-    await notify(loser, `${pair[winner].name} won ${ARCADE[M.game].name} ${ARCADE[M.game].e}`, M.forfeit ? `You owe them a forfeit: ${M.forfeit}` : 'Rematch?');
-    await notify(winner, `You won ${ARCADE[M.game].name} 🏆`, M.forfeit ? `${pair[loser].name} owes you: ${M.forfeit}` : `+${M.stake} points`);
+    await notify(loser, `😏 ${pair[winner].name} won ${ARCADE[M.game].name}`, M.forfeit ? `You owe them: ${M.forfeit}. Rematch?` : 'Rematch?');
+    await notify(winner, `You won ${ARCADE[M.game].name} 🏆`, M.forfeit ? `${pair[loser].name} owes you: ${M.forfeit}. Collect wisely.` : `+${M.stake} points`);
   }
   played('game');
 }
@@ -184,13 +184,13 @@ export async function arcadeApi(path, body, ctx) {
     if (g === 'pens') A.match.pens = pensStart(them);
     if (g === 'pong') A.match.pong = { cups: { a: [1, 1, 1, 1, 1, 1], b: [1, 1, 1, 1, 1, 1] }, turn: them, throws: 0, hits: 0, log: [] };
     const st = `${stake} points${forfeit ? ' + a forfeit' : ''}`;
-    await notify(them, `${nm} challenged you to ${ARCADE[g].name} ${ARCADE[g].e}`, g === 'pong' ? `For ${st}. You throw first.` : `For ${st}. Play your round!`);
+    await notify(them, `${ARCADE[g].e} ${nm} challenged you to ${ARCADE[g].name}`, g === 'pong' ? `Stakes: ${st}. You throw first.` : `Stakes: ${st}. Their score stays hidden until you play.`);
     return ok();
   }
   if (path.startsWith('/a/pens/')) return pensApi(path, body, { ...ctx, M, finish: w => finish(pair, A, M, ctx, w) });
   if (path === '/a/cancel') {
     if (!M || M.state === 'done') return { ok: true };
-    A.match = null; await notify(them, `${nm} called off the match`, 'No points, no forfeit.'); return ok();
+    A.match = null; await notify(them, `🏳️ ${nm} called it off`, 'No points, no forfeit. Suspiciously convenient.'); return ok();
   }
   if (path === '/a/score') {   // a duel round finished
     if (!M || M.state !== 'play' || ARCADE[M.game].turns || body.id !== M.id) return { error: 'none' };
@@ -198,7 +198,7 @@ export async function arcadeApi(path, body, ctx) {
     const [lo, hi] = LIMITS[M.game], sc = Math.round(+body.score);
     if (!(sc >= lo && sc <= hi)) return { error: 'score' };
     M.scores[side] = sc;
-    if (M.scores[them] == null) { await notify(them, `${nm} played their ${ARCADE[M.game].name} round`, 'Your turn. Can you beat it?'); return ok(); }
+    if (M.scores[them] == null) { await notify(them, `${ARCADE[M.game].e} ${nm} has set a score`, `${ARCADE[M.game].name}: it's hidden. Beat it blind.`); return ok(); }
     const low = ARCADE[M.game].low, a = M.scores[side], b = M.scores[them];
     await finish(pair, A, M, ctx, a === b ? 'tie' : (low ? a < b : a > b) ? side : them);
     return ok();
@@ -214,7 +214,7 @@ export async function arcadeApi(path, body, ctx) {
     let again = false;
     if (P.throws >= 2) {
       if (P.hits === 2) again = true;   // both balls in: balls back
-      else { P.turn = them; await notify(them, 'Your throw 🥤', `${nm} threw. Cup Pong is waiting.`); }
+      else { P.turn = them; await notify(them, '🥤 Your throw', `${nm} took their shots. Go see the damage.`); }
       P.throws = 0; P.hits = 0;
     }
     return ok({ hit, again });
@@ -224,12 +224,12 @@ export async function arcadeApi(path, body, ctx) {
     F.paid = Date.now(); const X = meta(A); X.paid[F.from]++;
     if (F.paid - F.at < 86400000) award1(X, F.from, 'prompt');
     if (X.paid[F.from] >= 5) award1(X, F.from, 'bond');
-    await notify(them, 'Forfeit paid ✅', `${nm} says you're square.`); return ok();
+    await notify(them, '✅ Debt settled', `${nm} says you're square. Was it worth it?`); return ok();
   }
   if (path === '/a/remind') {   // one nudge an hour per forfeit
     const F = (A.forfeits || []).find(x => x.id === body.id && x.to === side && !x.paid); if (!F) return { error: 'none' };
     if (F.rem && Date.now() - F.rem < 3600000) return { error: 'soon' };
-    F.rem = Date.now(); await ctx.push(them, 'Pay up 😏', `You still owe ${nm}: ${F.text}`); return ok();
+    F.rem = Date.now(); await ctx.push(them, `😏 A little reminder from ${nm}`, `You still owe them: ${F.text}. They're counting.`); return ok();
   }
   return null;
 }

@@ -685,7 +685,7 @@ label.lbl { font-size: var(--t-sm); }
   <section id="vStart" hidden>
     <div class="glass center">
       <h1>When it rings,<br>you're <em>all mine.</em></h1>
-      <p class="muted" style="margin-top:12px">Pair up with your partner once using a code. Then either of you can ring the other, and they drop everything.</p>
+      <p class="muted" style="margin-top:12px">Pair up once with a code. Then one button rings their phone, and they drop everything for you.</p>
     </div>
     <div class="glass stack" id="startForm">
       <div><label class="lbl" for="nameA">Your first name</label><input class="field" id="nameA" maxlength="20" autocomplete="given-name" placeholder="e.g. Alex"></div>
@@ -695,7 +695,7 @@ label.lbl { font-size: var(--t-sm); }
       <span class="chip"><i class="dot"></i>Waiting for your partner</span>
       <div class="muted small" style="margin-top:6px">Your partner code</div>
       <div class="pcode" id="myCode">——— ———</div>
-      <p class="muted small">Your partner opens the app and types this in. It works once.</p>
+      <p class="muted small">Send this to them. It works once, and only for them 💌</p>
       <button class="btn wide" id="shareBtn">Send my code 💌</button>
     </div>
     <div class="glass stack" id="codeCard">
@@ -769,7 +769,7 @@ label.lbl { font-size: var(--t-sm); }
     </div>
 
     <div class="glass stack" id="notifyCard">
-      <div class="status" style="background:none;border:0;padding:0"><span>🔔</span><span class="grow" id="notifyText">Turn on notifications so it rings you even when the app is closed.</span></div>
+      <div class="status" style="background:none;border:0;padding:0"><span>🔔</span><span class="grow" id="notifyText">Let your partner reach you. Turn on rings so it works with the app closed.</span></div>
       <button class="btn wide ghost" id="notifyBtn">Turn on notifications</button>
     </div>
 
@@ -1478,7 +1478,7 @@ function drawToday(s) {   // four small rituals a day; lighting them all up feel
   if (prev === key) return; $('today').dataset.k = key;
   $('today').innerHTML = items.map(([e, t, on]) => `<span class="tchip${on ? ' on' : ''}"><i>${on ? '✓' : e}</i>${t}</span>`).join('');
   const n = items.filter(x => x[2]).length;
-  $('tday').textContent = n === 4 ? 'All four today. You two are glowing ✨' : n ? `${n} of 4 little rituals today` : 'Four little rituals a day keep you close';
+  $('tday').textContent = n === 4 ? 'All four today. Disgustingly in love ✨' : n ? `${n} of 4 little rituals today` : 'Spark, session, game, thought. Four tiny ways to say “you”.';
   if (prev && n === 4 && prev !== '1111') { confetti(60); play('win', .7); }
 }
 const overlayBusy = () => $('over').classList.contains('show') && ['scIncoming', 'scCalling', 'scSession', 'scDone', 'scOnboard'].some(id => !$(id).hidden);
@@ -1490,7 +1490,7 @@ function tick() {
     if (r.mode === 'S') { setT($('bigTime'), '??:??'); setT($('bigState'), `${from} could ring you any moment…`); $('prog').style.strokeDashoffset = 0; }
     else { const step = EVERY[r.opt] * 60, left = (due - now) / 1000; setT($('bigTime'), fmt(left)); setT($('bigState'), `until ${from} rings you`); $('prog').style.strokeDashoffset = 565.5 * (left / step); }
     if (due <= now && !overlayBusy()) { store.set('lastRung', due); ring(from, r.len, r.seed + '|' + due); }
-  } else { setT($('bigTime'), '—'); setT($('bigState'), `${from} hasn't set a ring on you yet`); $('prog').style.strokeDashoffset = 565.5; }
+  } else { setT($('bigTime'), '—'); setT($('bigState'), `No secret ring from ${from}… yet 😌`); $('prog').style.strokeDashoffset = 565.5; }
   const i = state.instant;
   if (i && i.at > +store.get('lastRung', 0) && now - i.at < 30 * 60000 && !overlayBusy()) { store.set('lastRung', i.at); ring(from, i.len, 'i|' + i.at); }
 }
@@ -1503,7 +1503,7 @@ $('setBtn').addEventListener('click', async () => {
   audio(); const t = $('timing').value;
   const r = await api('/rule', { mode: t[0], opt: +t[1], len: +$('len').value });
   if (!r.ok) return toast("Couldn't save that. Check your connection.");
-  play('check'); toast(`Set 😏 ${state.partner.name} won't know when.`); route();
+  play('check'); toast(`😏 Done. ${state.partner.name} has no idea.`); route();
 });
 $('ruleOff').addEventListener('click', async () => { const r = await api('/rule', { off: true }); if (!r.ok) return toast("Couldn't turn it off. Check your connection."); toast('Turned off.'); route(); });
 $('dropBtn').addEventListener('click', async () => {
@@ -1523,7 +1523,7 @@ $('thinkBtn').addEventListener('click', async () => {
   haptic([90, 140, 90]); play('spark', .6); floater('💭💗', b);
   const r = await api('/thinking', {}); if (!r.ok) return toast("Couldn't send it. Check your connection.");
   store.set('thinkDay', today()); if (state) drawToday(state);
-  toast(r.soon ? 'Sent a moment ago 💗' : `${state.partner.name} just felt a little heartbeat 💓`);
+  toast(r.soon ? 'Easy, tiger. One heartbeat a minute 💓' : `${state.partner.name} just felt a little heartbeat 💓`);
 });
 $('leaveBtn').addEventListener('click', async () => {
   const who = state && state.partner ? state.partner.name : 'your partner';
@@ -1583,7 +1583,7 @@ $('notifyBtn').addEventListener('click', async () => {
 function drawPartnerPush(s) {
   const P = s.partner, off = !P.notify, n = esc(P.name);
   $('partnerPush').hidden = !off;
-  if (off) $('partnerPushTxt').innerHTML = `<b>${n}'s phone can't be rung while the app is closed.</b> Ask ${n} to open the app and tap <b>Turn on notifications</b>. On an iPhone it has to be opened from the Home Screen icon, not Safari.`;
+  if (off) $('partnerPushTxt').innerHTML = `<b>${n} can't hear your rings yet.</b> Ask ${n} to open the app and tap <b>Turn on notifications</b>. On an iPhone it has to be opened from the Home Screen icon, not Safari.`;
   if (!overlayBusy()) syncPush();
 }
 let lock = null;
@@ -1951,7 +1951,7 @@ let sparkKey = '';
 function drawSpark(s) {
   const G = s.games || {}, S = G.spark, K = G.streak || { n: 0 }; if (!S) { $('sparkCard').hidden = true; return; }
   $('sparkCard').hidden = false;
-  $('coupleStreak').textContent = K.n ? `🔥 ${K.n} day${K.n > 1 ? 's' : ''}${K.atRisk && !K.today ? ' · keep it alive!' : ''}` : '🔥 start a streak';
+  $('coupleStreak').textContent = K.n ? `🔥 ${K.n} day${K.n > 1 ? 's' : ''}${K.atRisk && !K.today ? ' · needs you both today' : ''}` : '🔥 Day one starts with your answer';
   $('coupleStreak').classList.toggle('risk', !!(K.atRisk && !K.today));
   const SN = G.season;
   if (SN) setH($('season'), `<span class="se">${SN.e}</span><span style="flex:1"><b>${esc(SN.name)} · day ${SN.dayIn} of 14</b><small>${SN.done ? `Season complete 🏆 ${SN.left <= 3 ? `Next: ${SN.next.e} ${esc(SN.next.name)} in ${SN.left} day${SN.left > 1 ? 's' : ''}` : esc(SN.blurb)}` : SN.left <= 3 ? `${SN.n}/${SN.goal} together · ends in ${SN.left} day${SN.left > 1 ? 's' : ''}. Next up: ${SN.next.e} ${esc(SN.next.name)} 👀` : `${esc(SN.blurb)} ${SN.n}/${SN.goal} together`}</small><div class="sbar"><i style="width:${Math.min(100, SN.n / SN.goal * 100)}%"></i></div></span>`);
@@ -1963,7 +1963,7 @@ function drawSpark(s) {
   $('sparkQ').textContent = S.q;
   if (!S.mine) {
     $('sparkBody').innerHTML = `<textarea class="field" id="sparkIn" rows="2" maxlength="300" placeholder="Your answer… ${S.theirsIn ? `(${them} has answered 👀)` : ''}"></textarea>
-      <button class="btn wide" id="sparkGo">Send my answer ✨</button>
+      <button class="btn wide" id="sparkGo">Seal my answer ✨</button>
       <p class="muted small center">Answer together every day to grow your streak. Longer streaks pay more.</p>`;
     $('sparkGo').onclick = async () => { const t = $('sparkIn').value.trim(); if (!t) return $('sparkIn').focus(); audio(); play('lock');
       await api('/g/spark/answer', { text: t, day: today() }); sparkKey = ''; await route(); };
@@ -2417,7 +2417,7 @@ function drawGarden(force) {
   if ($('gWater')) $('gWater').onclick = e => water(e.currentTarget);
   if ($('gNameGo')) $('gNameGo').onclick = async () => { const t = $('gName').value.trim(); if (!t) return $('gName').focus(); audio(); const r = await api('/l/garden/name', { text: t }); if (!r.ok) return toast("Couldn't plant it. Try again."); play('win'); confetti(60); haptic([30, 50, 30]); gKey = ''; await route(); drawGarden(true); };
   $('gFlowers').innerHTML = G.flowers.length ? G.flowers.slice().reverse().map(f => `<div class="flw"><i>${f.e}</i><span>${esc(f.name)}<small>Named by ${f.mine ? 'you' : them} · ${new Date(f.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</small></span></div>`).join('')
-    : `<p class="muted small">Your first flower blooms at 25. Water it, answer sparks, do a mission 🌱</p>`;
+    : `<p class="muted small">Your first flower blooms at 25, and you get to name it after a moment that's only yours. Water it, answer sparks, do a mission 🌱</p>`;
 }
 function openMissions() { audio(); misOpen = true; mKey = ''; show('scMissions'); drawMissions(true); route().then(() => misOpen && drawMissions()); }
 function drawMissions(force) {
@@ -2499,7 +2499,7 @@ function drawLetters(force) {
   if (letTab === 'write') { if (!force && $('letText')) return; return drawWrite(s); }
   const key = JSON.stringify([letTab, s.letters, Math.floor(Date.now() / 60000)]); if (!force && key === letKey) return; letKey = key;
   const them = esc(s.partner.name), mine = letTab === 'out', L = (s.letters || []).filter(x => x.mine === mine), now = Date.now();
-  if (!L.length) { $('letBody').innerHTML = `<div class="glass center"><p class="muted">${mine ? `You haven't written ${them} anything yet. Leave one for a moment they'll need it 🤍` : `No letters from ${them} yet. Maybe write one first, and they'll feel the pull to write back 😉`}</p><button class="btn wide" id="letGoW" style="margin-top:12px">Write a letter ✍️</button></div>`; $('letGoW').onclick = () => { letTab = 'write'; drawLetters(true); }; return; }
+  if (!L.length) { $('letBody').innerHTML = `<div class="glass center"><p class="muted">${mine ? `Leave ${them} one for a bad day, a long flight or a 2am wobble. They'll know when to open it 🤍` : `Nothing from ${them} yet. Write the first one; it's contagious 😉`}</p><button class="btn wide" id="letGoW" style="margin-top:12px">Write a letter ✍️</button></div>`; $('letGoW').onclick = () => { letTab = 'write'; drawLetters(true); }; return; }
   const title = x => x.when ? `Open when ${esc(x.when)}` : 'A sealed letter';
   $('letBody').innerHTML = `<div class="glass">${L.map(x => {
     if (mine) return `<div class="env read"><span class="ee">${x.openedAt ? '💌' : '✉️'}</span><span style="flex:1"><b>${title(x)}</b><small>${x.openedAt ? `Opened ${ago(x.openedAt)} 🤍` : x.unlockAt && x.unlockAt > now ? `Sealed · opens in ${until(x.unlockAt)}` : 'Waiting to be opened'}</small></span>${x.openedAt ? '' : `<button class="link" data-del="${x.id}" style="min-height:0">Take back</button>`}</div>`;
@@ -2562,7 +2562,7 @@ function drawUs() {
     const a = new Date(set.anniv + 'T00:00:00'), n = new Date(); let next = new Date(n.getFullYear(), a.getMonth(), a.getDate()); if (next < new Date(n.toDateString())) next.setFullYear(n.getFullYear() + 1);
     const left = Math.round((next - new Date(n.toDateString())) / DAY), yrs = next.getFullYear() - a.getFullYear();
     $('usNext').innerHTML = left === 0 ? `<b style="color:var(--gold)">Happy ${yrs}-year anniversary 🥂</b>` : `${left} day${left > 1 ? 's' : ''} until your ${yrs}-year anniversary 🥂`;
-  } else $('usNext').innerHTML = '<button class="link" id="usAnniv" style="min-height:0">Add your anniversary in Settings 💍</button>';
+  } else $('usNext').innerHTML = '<button class="link" id="usAnniv" style="min-height:0">When did this start? Add your date in ⚙️ 💍</button>';
   if ($('usAnniv')) $('usAnniv').onclick = openSettings;
   $('usStats').innerHTML = [[S.sessions || 0, 'sessions'], [Math.round((S.minutes || 0) / 6) / 10, 'hours together'], [S.sparks || 0, 'sparks shared'],
     [K.best || 0, 'best streak'], [S.honoured || 0, 'coupons honoured'], [S.thinks || 0, 'heartbeats sent']].map(([v, l], i) => `<div style="--i:${i}"><b>${v}</b>${l}</div>`).join('');
@@ -2576,7 +2576,7 @@ function drawUs() {
   const SE = { firsts: '🌱', unspoken: '🤫', senses: '🌹', future: '🌙', tease: '🔥', roots: '🌳', gratitude: '🕯️' };
   const M = s.memories || [], them = esc(s.partner.name);
   $('usMem').innerHTML = M.length ? M.slice(0, 60).map((m, i) => `<div class="mem" style="animation-delay:${Math.min(i, 8) * 50}ms"><div class="md">${new Date(m.day + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</div><div class="mq">${m.sk && SE[m.sk] ? SE[m.sk] + ' ' : ''}${esc(m.q)}</div><div class="ma"><b>You:</b> ${esc(m.me || '')}</div><div class="ma"><b>${them}:</b> ${esc(m.them || '')}</div></div>`).join('')
-    : '<p class="muted small">Answer today\'s spark together and your first memory lands here ✨</p>';
+    : '<p class="muted small">Every question you both answer gets kept here. In a year, this page will make you cry (nicely) ✨</p>';
 }
 $('usBtn').addEventListener('click', openUs);
 $('usClose').addEventListener('click', () => { usOpen = false; $('over').classList.remove('show'); route(); });
@@ -2584,10 +2584,10 @@ $('usClose').addEventListener('click', () => { usOpen = false; $('over').classLi
 // ======================= ONBOARDING =======================
 let onbI = 0;
 const ONB = () => { const t = state && state.partner ? esc(state.partner.name) : 'your partner'; return [
-  ['📞', 'Ring each other', `Tap <b>Drop now</b> and ${t}'s phone rings like a call. Or set a secret schedule: they won't know when it's coming.`],
-  ['💗', 'When it rings, drop everything', 'Answer and a timer starts for you both. Finish it and you each earn +10. Miss a ring and it costs 5, but never during quiet hours.'],
-  ['🎮', 'Play, earn, spoil each other', 'Games and the daily spark earn love points. Spend them on rewards, including ones you write for each other.'],
-  ['🌙', 'Make it yours', 'Set your quiet hours and anniversary in ⚙️ Settings, and turn on notifications so it can actually ring you.']]; };
+  ['📞', 'Ring each other', `Tap <b>Drop now</b> and ${t}'s phone rings like a call. Or set a secret ring. They'll never know when it's coming 😏`],
+  ['💗', 'When it rings, drop everything', 'Answer and a timer starts for you both. Stay till the end and you each get +10. Miss one and it costs 5, never during quiet hours.'],
+  ['🎮', 'Play, tease, spoil', 'Games, sparks and arcade duels earn love points. Spend them on rewards you invent for each other. Forfeits are binding 😌'],
+  ['🌙', 'Make it yours', `Set quiet hours and your anniversary in ⚙️. Then turn on rings so ${t} can actually reach you.`]]; };
 function openOnboard() { onbI = 0; store.set('onb', '1'); show('scOnboard'); drawOnb(); }
 function drawOnb() {
   const L = ONB(), [e, t, d] = L[onbI];
