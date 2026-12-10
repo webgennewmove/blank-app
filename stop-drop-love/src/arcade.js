@@ -3,6 +3,7 @@
 // you both play the same round on your own phone, and the scores are compared once you're both in.
 import { gameOfDay } from './daily.js';
 import { pensStart, pensApi, pensView } from './arcade-pens.js';
+import { chipStart, chipApi, chipView } from './arcade-chip.js';
 const rid = () => [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(36)).join('').slice(0, 6);
 const other = s => s === 'a' ? 'b' : 'a';
 
@@ -11,6 +12,7 @@ export const ARCADE = {
   darts: { name: 'Heart Darts', e: '🎯', d: 'The heart keeps moving. Five darts each, tap to throw. Highest score wins.' },
   draw: { name: 'Quick Draw', e: '⚡', d: 'Wait for it… tap the moment it flashes. Five rounds, fastest total wins. Jump early and it costs you.', low: true },
   hoops: { name: 'Hoops', e: '🏀', d: 'Flick the ball into a moving hoop. Most baskets in 20 seconds wins.' },
+  chip: { name: 'Spicy Chip', e: '🌶️', d: 'Each of you hides a chilli under one heart in secret. Take turns eating hearts. Bite their chilli and you lose.', turns: true },
   pens: { name: 'Penalty Shootout', e: '⚽', d: 'Five kicks each, taking turns. Pick your spot or your dive in secret. Same zone = saved. Level after five? Sudden death.', turns: true },
   stack: { name: 'Love Tower', e: '🏰', d: 'Blocks swing above your tower: tap to drop. Overhang gets sliced off, perfect drops keep it wide. Miss completely and it\'s over. Tallest tower wins.' },
   pop: { name: 'Pop the Hearts', e: '💥', d: '30 seconds of hearts floating up: tap to pop. Small fast ones score more, golden ones are a bonus, broken ones cost you. Chain pops for combos, and the last 5 seconds are a double-points frenzy.' },
@@ -184,11 +186,13 @@ export async function arcadeApi(path, body, ctx) {
     A.match = { id: rid(), game: g, by: side, stake, heat: body.custom ? 'custom' : (FORFEITS[body.heat] ? body.heat : null), forfeit,
       seed: Math.floor(Math.random() * 1e9), state: 'play', scores: {}, winner: null, at: Date.now() };
     if (g === 'pens') A.match.pens = pensStart(them);
+    if (g === 'chip') A.match.chip = chipStart(them);
     if (g === 'pong') A.match.pong = { cups: { a: [1, 1, 1, 1, 1, 1], b: [1, 1, 1, 1, 1, 1] }, turn: them, throws: 0, hits: 0, log: [] };
     const st = `${stake} points${forfeit ? ' + a forfeit' : ''}`;
-    await notify(them, `${ARCADE[g].e} ${nm} challenged you to ${ARCADE[g].name}`, g === 'pong' ? `Stakes: ${st}. You throw first.` : `Stakes: ${st}. Their score stays hidden until you play.`);
+    await notify(them, `${ARCADE[g].e} ${nm} challenged you to ${ARCADE[g].name}`, g === 'pong' ? `Stakes: ${st}. You throw first.` : g === 'chip' ? `Stakes: ${st}. Hide your chilli 🌶️` : `Stakes: ${st}. Their score stays hidden until you play.`);
     return ok();
   }
+  if (path.startsWith('/a/chip/')) return chipApi(path, body, { ...ctx, M, finish: w => finish(pair, A, M, ctx, w) });
   if (path.startsWith('/a/pens/')) return pensApi(path, body, { ...ctx, M, finish: w => finish(pair, A, M, ctx, w) });
   if (path === '/a/cancel') {
     if (!M || M.state === 'done') return { ok: true };
@@ -254,6 +258,7 @@ export function arcadeView(pair, side) {
     if (M.pong) match.pong = { mine: M.pong.cups[side], theirs: M.pong.cups[them], turn: rel(M.pong.turn), throws: M.pong.throws, hits: M.pong.hits,
       log: M.pong.log.map(x => ({ by: rel(x.by), cup: x.cup, at: x.at })) };
     if (M.pens) Object.assign(match, pensView(M, side));
+    if (M.chip) Object.assign(match, chipView(M, side));
   }
   const R = A.record || { a: 0, b: 0 }, X = A.meta || {}, T = X.tro || { a: {}, b: {} }, L = X.last || {};
   return {
