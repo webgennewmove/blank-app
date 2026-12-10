@@ -13,8 +13,9 @@ export const ARCADE = {
   hoops: { name: 'Hoops', e: '🏀', d: 'Flick the ball into a moving hoop. Most baskets in 20 seconds wins.' },
   pens: { name: 'Penalty Shootout', e: '⚽', d: 'Five kicks each, taking turns. Pick your spot or your dive in secret. Same zone = saved. Level after five? Sudden death.', turns: true },
   stack: { name: 'Love Tower', e: '🏰', d: 'Blocks swing above your tower: tap to drop. Overhang gets sliced off, perfect drops keep it wide. Miss completely and it\'s over. Tallest tower wins.' },
+  memory: { name: 'Love Match', e: '🃏', d: 'Same deck, flip two at a time, find all eight pairs. Fastest clear wins. Four free misses, then each one adds 1.5s.', low: true },
 };
-const LIMITS = { darts: [0, 250], draw: [250, 15000], hoops: [0, 60], stack: [0, 200] };   // plausible scores
+const LIMITS = { darts: [0, 250], draw: [250, 15000], hoops: [0, 60], stack: [0, 200], memory: [3000, 600000] };   // plausible scores
 const STAKES = [5, 10, 20];
 
 // Forfeit decks: { name, e, list }. Sweet = tender acts of service, Flirty = teasing and kisses,
