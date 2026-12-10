@@ -1684,7 +1684,7 @@ function render(s) {
   if (window.drawDaily) drawDaily(s);
   if (window.drawDoors) drawDoors(s);
   for (const R of Object.values(ROOMS)) { try { if (R.home) R.home(s); if (R.isOpen && R.draw) R.draw(s); } catch (e) { console.error('room', R.key, e); } }
-  if (misOpen) drawMissions(); if (mapOpen) drawMap(); usDoor(s); if (usOpen) drawUs();
+  if (misOpen) drawMissions(); if (mapOpen) drawMap(); if (usOpen) drawUs();
   setT($('tally'), (s.stats && s.stats.sessions) || 0);
   if (s.thinkFrom && s.thinkFrom > +store.get('thinkSeen', 0)) {
     store.set('thinkSeen', s.thinkFrom);
@@ -2786,10 +2786,9 @@ const US_DAY = 86400000;
 let usEdit = false, usTimer = null, usTlKey = '', usTlN = 30;
 const usDate = (t, o) => new Date(t).toLocaleDateString(undefined, o || { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 const usYmd = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-function usDoor(s) {   // the door's subtitle doubles as a tiny countdown
-  const ds = $('usBtn') && $('usBtn').querySelector('.ds'); if (!ds) return;
-  const N = s.next, now = Date.now();
-  setT(ds, !N ? 'Our story' : usYmd(N.at) === usYmd(now) ? 'Together today 🥂' : N.at > now ? `${Math.ceil((new Date(usYmd(N.at) + 'T00:00:00') - new Date(usYmd(now) + 'T00:00:00')) / US_DAY)}d till you meet` : 'Our story');
+function usDoorText(s) {   // the door's subtitle doubles as a tiny countdown (used by doors.js)
+  const N = s.next, now = Date.now(); if (!N) return null;
+  return usYmd(N.at) === usYmd(now) ? 'Together today 🥂' : N.at > now ? `${Math.ceil((new Date(usYmd(N.at) + 'T00:00:00') - new Date(usYmd(now) + 'T00:00:00')) / US_DAY)}d till you meet` : null;
 }
 function drawUs() {
   const s = state; if (!s || !s.partner) return; const S = s.stats || {}, K = (s.games && s.games.streak) || {}, set = s.settings || {};
