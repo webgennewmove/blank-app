@@ -11,25 +11,45 @@ const WS_WORDS = ['KISS', 'HUG', 'CUDDLE', 'ROMANCE', 'DARLING', 'HONEY', 'CRUSH
   'PIZZA', 'WINE', 'LAUGH', 'SMILE', 'TOGETHER', 'CALL', 'PROMISE', 'DEVOTED', 'SWEET', 'CUTIE', 'LOVER', 'FOREVER', 'TENDER',
   'MOON', 'BLOSSOM', 'COSY', 'SNUGGLE', 'GIGGLE', 'DIMPLES', 'GORGEOUS', 'HANDSOME', 'BEAUTY', 'ANGEL', 'TREASURE', 'VELVET',
   'CHOCOLATE', 'SERENADE', 'POETRY', 'LOCKET', 'VALENTINE', 'AMOUR', 'BELOVED', 'DESIRE', 'EMBRACE', 'FOND', 'GLOW', 'HONEYMOON'];
-const WS_N = 10, DIRS = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]];
-function makeWordSearch() {
-  const g = Array.from({ length: WS_N }, () => Array(WS_N).fill(''));
-  const pool = WS_WORDS.filter(w => w.length <= WS_N).sort(() => Math.random() - .5), words = [];
+const WS_THEMES = {
+  love: { name: 'Love', e: '💗', words: WS_WORDS },
+  dates: { name: 'Date night', e: '🍝', words: ['PASTA', 'CANDLELIT', 'DESSERT', 'TIRAMISU', 'COCKTAIL', 'BISTRO', 'RESERVATION', 'WAITER', 'MENU', 'STARTER', 'GELATO', 'SUSHI',
+    'RAMEN', 'TACOS', 'BRUNCH', 'PANCAKES', 'PROSECCO', 'CINEMA', 'POPCORN', 'BOWLING', 'KARAOKE', 'ARCADE', 'PICNIC', 'ROOFTOP', 'TABLE', 'NAPKIN', 'CHEERS', 'TOAST', 'DOUGHNUT', 'MOCKTAIL'] },
+  travel: { name: 'Travel', e: '✈️', words: ['PASSPORT', 'SUITCASE', 'AIRPORT', 'BOARDING', 'BEACH', 'SUNSCREEN', 'HOTEL', 'VILLA', 'ISLAND', 'LAGOON', 'POSTCARD', 'SOUVENIR',
+    'JOURNEY', 'ROADTRIP', 'CABIN', 'MOUNTAIN', 'SAFARI', 'CRUISE', 'PARIS', 'ROME', 'TOKYO', 'LISBON', 'HAVANA', 'COMPASS', 'MAP', 'TICKET', 'LUGGAGE', 'SNORKEL', 'SUNRISE', 'HAMMOCK'] },
+  cosy: { name: 'Cosy night', e: '🕯️', words: ['BLANKET', 'PYJAMAS', 'SLIPPERS', 'FIREPLACE', 'COCOA', 'MARSHMALLOW', 'CANDLE', 'PILLOW', 'DUVET', 'SOFA', 'NETFLIX', 'TAKEAWAY',
+    'BUBBLEBATH', 'FACEMASK', 'BOARDGAME', 'PUZZLE', 'TEAPOT', 'BISCUIT', 'RAIN', 'THUNDER', 'LAMP', 'SPOON', 'SNUGGLE', 'NAP', 'SOCKS', 'HOODIE', 'COOKIES', 'PLAYLIST', 'MOVIE', 'CUDDLE'] },
+  nature: { name: 'Nature', e: '🌸', words: ['BLOSSOM', 'TULIP', 'DAISY', 'LAVENDER', 'ORCHID', 'SUNFLOWER', 'MEADOW', 'FOREST', 'WILLOW', 'RIVER', 'WATERFALL', 'OCEAN',
+    'RAINBOW', 'BUTTERFLY', 'FIREFLY', 'HONEYBEE', 'SEASHELL', 'CORAL', 'PEBBLE', 'BREEZE', 'MOONLIGHT', 'STARLIGHT', 'COMET', 'GALAXY', 'PETAL', 'FERN', 'MOSS', 'DEW', 'ACORN', 'ROBIN'] },
+};
+const WS_N = 12, WS_COUNT = 10, DIRS = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]], DIAG = DIRS.filter(([a, b]) => a && b);
+function makeWordSearch(theme) {   // harder: 12x12, all eight directions, words cross, and the filler is made of the theme's own letters plus near-miss decoys
+  theme = WS_THEMES[theme] ? theme : 'love';
+  const N = WS_N, g = Array.from({ length: N }, () => Array(N).fill(''));
+  const pool = WS_THEMES[theme].words.filter(w => w.length <= N && /^[A-Z]+$/.test(w)).sort(() => Math.random() - .5), words = [];
+  const fits = (w, r, c, dr, dc) => { for (let i = 0; i < w.length; i++) { const rr = r + dr * i, cc = c + dc * i; if (rr < 0 || rr >= N || cc < 0 || cc >= N) return -1; const x = g[rr][cc]; if (x && x !== w[i]) return -1; } let cross = 0; for (let i = 0; i < w.length; i++) if (g[r + dr * i][c + dc * i]) cross++; return cross; };
   for (const w of pool) {
-    if (words.length >= 8) break;
-    for (let t = 0; t < 150; t++) {
-      const [dr, dc] = words.length < 3 ? pick(DIRS.slice(0, 3)) : pick(DIRS), r = Math.floor(Math.random() * WS_N), c = Math.floor(Math.random() * WS_N);
-      const er = r + dr * (w.length - 1), ec = c + dc * (w.length - 1);
-      if (er < 0 || er >= WS_N || ec < 0 || ec >= WS_N) continue;
-      let ok = true;
-      for (let i = 0; i < w.length; i++) { const x = g[r + dr * i][c + dc * i]; if (x && x !== w[i]) { ok = false; break; } }
-      if (!ok) continue;
-      for (let i = 0; i < w.length; i++) g[r + dr * i][c + dc * i] = w[i];
-      words.push({ w, r, c, dr, dc }); break;
+    if (words.length >= WS_COUNT) break;
+    let best = null;
+    for (let t = 0; t < 220; t++) {   // prefer placements that cross words already on the grid
+      const diag = words.filter(q => q.dr && q.dc).length < 4, [dr, dc] = pick(diag ? DIAG : DIRS), r = Math.floor(Math.random() * N), c = Math.floor(Math.random() * N), x = fits(w, r, c, dr, dc);
+      if (x < 0 || x === w.length) continue;
+      if (!best || x > best.x) best = { r, c, dr, dc, x };
+      if (best.x >= 2) break;
     }
+    if (!best) continue;
+    for (let i = 0; i < w.length; i++) g[best.r + best.dr * i][best.c + best.dc * i] = w[i];
+    words.push({ w, r: best.r, c: best.c, dr: best.dr, dc: best.dc });
   }
-  const AZ = 'ABCDEFGHIJKLMNOPRSTUVWY';
-  return { id: rid(), grid: g.map(row => row.map(x => x || pick(AZ)).join('')), words, found: {}, start: Date.now(), done: false, winner: null };
+  // decoys: the first few letters of other theme words, so the eye keeps catching false starts
+  const decoys = pool.filter(w => !words.some(x => x.w === w)).slice(0, 8);
+  for (const w of decoys) { const part = w.slice(0, Math.min(w.length - 1, 3 + Math.floor(Math.random() * 2)));
+    for (let t = 0; t < 40; t++) { const [dr, dc] = pick(DIRS), r = Math.floor(Math.random() * N), c = Math.floor(Math.random() * N);
+      let ok = true; for (let i = 0; i < part.length; i++) { const rr = r + dr * i, cc = c + dc * i; if (rr < 0 || rr >= N || cc < 0 || cc >= N || g[rr][cc]) { ok = false; break; } }
+      if (!ok) continue; for (let i = 0; i < part.length; i++) g[r + dr * i][c + dc * i] = part[i]; break; } }
+  const letters = words.map(x => x.w).join('');   // filler drawn from the same letters as the hidden words
+  const fill = () => Math.random() < .7 ? letters[Math.floor(Math.random() * letters.length)] : pick('ABCDEFGHIKLMNOPRSTUWY');
+  return { id: rid(), theme, grid: g.map(row => row.map(x => x || fill()).join('')), words, found: {}, start: Date.now(), done: false, winner: null };
 }
 
 // ---------------- four hearts (drop discs, four in a row wins) ----------------
@@ -163,14 +183,14 @@ export async function gamesApi(path, body, ctx) {
 
   if (path === '/g/ws/new') {
     if (G.ws && !G.ws.done && !body.force) return { ok: true };
-    G.ws = makeWordSearch();
+    G.ws = makeWordSearch(body.theme || (G.ws && G.ws.theme));
     await notify(them, `🔎 ${name} hid words for you to find`, 'Race is on. They\'re already hunting.');
     return ok();
   }
   if (path === '/g/ws/find') {
     const W = G.ws; if (!W || W.done) return { ok: false };
     const r1 = +body.r1, c1 = +body.c1, r2 = +body.r2, c2 = +body.c2, dr = Math.sign(r2 - r1), dc = Math.sign(c2 - c1), len = Math.max(Math.abs(r2 - r1), Math.abs(c2 - c1)) + 1;
-    if (![r1, c1, r2, c2].every(v => v >= 0 && v < WS_N) || !(r1 === r2 || c1 === c2 || Math.abs(r2 - r1) === Math.abs(c2 - c1))) return { ok: true, hit: null };
+    if (![r1, c1, r2, c2].every(v => v >= 0 && v < W.grid.length) || !(r1 === r2 || c1 === c2 || Math.abs(r2 - r1) === Math.abs(c2 - c1))) return { ok: true, hit: null };
     let txt = ''; for (let k = 0; k < len; k++) txt += W.grid[r1 + dr * k][c1 + dc * k];
     const back = [...txt].reverse().join(''), hit0 = W.words.find(x => !W.found[x.w] && (x.w === txt || x.w === back));
     let hit = null;
@@ -389,7 +409,8 @@ export function gamesView(pair, side, day) {
   }
   if (G.ws) {
     const W = G.ws;
-    out.ws = { id: W.id, grid: W.grid, done: W.done, winner: rel(W.winner), solo: !!W.solo,
+    out.ws = { id: W.id, grid: W.grid, done: W.done, winner: rel(W.winner), solo: !!W.solo, theme: W.theme || 'love',
+      themes: Object.entries(WS_THEMES).map(([k, t]) => ({ k, name: t.name, e: t.e })),
       words: W.words.map(x => W.found[x.w] ? { w: x.w, by: rel(W.found[x.w]), r: x.r, c: x.c, dr: x.dr, dc: x.dc } : { w: x.w, by: null }),
       score: { me: Object.values(W.found).filter(v => v === side).length, them: Object.values(W.found).filter(v => v === them).length } };
   }

@@ -160,6 +160,19 @@ button:focus-visible, select:focus-visible, .field:focus-visible { outline: 2px 
 #over { position: fixed; inset: 0; z-index: 20; display: none; overflow: hidden auto; background: linear-gradient(180deg, #07040e, #120820 60%, #1b0b25); overscroll-behavior: contain;
   padding: calc(18px + var(--safe-t)) 16px calc(18px + var(--safe-b)); }
 #over.show { display: block; }
+#glassWipe { position: fixed; inset: -2px 0; z-index: 70; pointer-events: none; display: none; overflow: hidden;
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,170,210,.10) 55%, rgba(199,125,255,.10)); }
+#glassWipe::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; bottom: 0;   /* the bright leading edge */
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.95) 30%, rgba(255,217,168,.95) 70%, transparent); box-shadow: 0 0 22px 6px rgba(255,190,225,.55); }
+#glassWipe.down::after { bottom: auto; top: 0; }
+#glassWipe i { position: absolute; inset: -40% -60%; background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,.22) 50%, transparent 58%); }   /* a sheen sliding across */
+#glassWipe.up, #glassWipe.down { display: block; }
+#glassWipe.up { animation: gwUp .72s cubic-bezier(.65,0,.25,1) both; } #glassWipe.down { animation: gwDown .62s cubic-bezier(.65,0,.25,1) both; }
+#glassWipe.up i, #glassWipe.down i { animation: gwSheen .72s ease-out both; }
+@keyframes gwUp { 0% { transform: translateY(0); opacity: 1; } 18% { transform: translateY(0); } 100% { transform: translateY(-104%); opacity: .9; } }
+@keyframes gwDown { 0% { transform: translateY(-104%); opacity: .9; } 55% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+@keyframes gwSheen { from { transform: translateX(-30%); } to { transform: translateX(30%); } }
 #over::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(60% 45% at 50% 38%, rgba(255,110,170,.38), transparent 70%); animation: breathe 4s ease-in-out infinite; }
 @keyframes breathe { 50% { opacity: .55; } }
@@ -336,14 +349,18 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
 .sc.me { background: rgba(255,143,184,.25); box-shadow: inset 0 0 0 1px rgba(255,143,184,.5); }
 .sc.them { background: rgba(170,140,255,.22); box-shadow: inset 0 0 0 1px rgba(170,140,255,.5); }
 /* word search */
-.wsg { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; touch-action: none; user-select: none; -webkit-user-select: none; }
-.wc { aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; font: 600 clamp(13px, 4vw, 17px) 'Inter', sans-serif; background: rgba(255,255,255,.07); transition: background .2s, transform .15s; }
+.wsg { display: grid; grid-template-columns: repeat(var(--n, 10), 1fr); gap: 2px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wc { aspect-ratio: 1; display: grid; place-items: center; border-radius: 7px; font: 600 clamp(11.5px, 3.5vw, 16px) 'Inter', sans-serif; background: rgba(255,255,255,.07); transition: background .2s, transform .15s; }
 .wc.me { background: linear-gradient(160deg, #ff9cc2, #ff6fa5); color: #3a0d24; }
 .wc.them { background: linear-gradient(160deg, #c3b0ff, #9b7dff); color: #1e1240; }
 .wc.sel { background: linear-gradient(160deg, #ffe2bd, #ffb98f); color: #3a1a08; transform: scale(1.08); }
 .wlist { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; }
 .wch { font: 500 12.5px 'Inter', sans-serif; letter-spacing: .06em; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.08); }
 .wch.me { background: rgba(255,143,184,.3); text-decoration: line-through; } .wch.them { background: rgba(170,140,255,.3); text-decoration: line-through; }
+.wthemes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
+.wthemes button { font: 600 13px 'Inter', sans-serif; color: var(--ink); padding: 8px 12px; min-height: 38px; border: 0; border-radius: 999px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); cursor: pointer; }
+.wthemes button.on { background: rgba(255,143,184,.28); box-shadow: inset 0 0 0 1.5px rgba(255,143,184,.7); }
+.wtheme { font: 600 12px 'Inter', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
 .wsg.bad { animation: wob .4s; } @keyframes wob { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 /* four hearts */
 .c4 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; padding: 8px; border-radius: 18px; background: rgba(0,0,0,.25); box-shadow: inset 0 2px 10px rgba(0,0,0,.4); }
@@ -1848,7 +1865,15 @@ function addRoom(R) {
   $(R.key + 'Close').addEventListener('click', () => { R.isOpen = false; R.onClose && R.onClose(); $('over').classList.remove('show'); route(); });
 }
 function roomDot(key, on) { const b = $(key + 'Btn'); if (!b) return; const d = b.querySelector('.dotn'); if (d && !on) d.remove(); else if (on && !d) b.insertAdjacentHTML('beforeend', '<i class="dotn"></i>'); }
-function show(id) { document.querySelectorAll('.screen[data-room]').forEach(x => x.hidden = x.id !== id); ['scIncoming', 'scCalling', 'scSession', 'scHub', 'scPlay', 'scGame', 'scWallet', 'scDone', 'scSettings', 'scUs', 'scLetters', 'scGarden', 'scMissions', 'scMap', 'scArcade', 'scOnboard'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
+// ---- the glass sweep: a frosted pane lifts away when a screen opens, and falls closed when it shuts ----
+function glassWipe(dir) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let w = $('glassWipe'); if (!w) { w = document.createElement('div'); w.id = 'glassWipe'; w.innerHTML = '<i></i>'; document.body.appendChild(w); }
+  w.className = ''; void w.offsetWidth; w.className = dir === 'down' ? 'down' : 'up';
+  clearTimeout(glassWipe.t); glassWipe.t = setTimeout(() => { w.className = ''; }, 820);
+}
+new MutationObserver(() => { const on = $('over').classList.contains('show'); if (glassWipe.was && !on) glassWipe('down'); glassWipe.was = on; }).observe($('over'), { attributes: true, attributeFilter: ['class'] });
+function show(id) { if (!(id === glassWipe.last && $('over').classList.contains('show'))) glassWipe('up'); glassWipe.last = id; document.querySelectorAll('.screen[data-room]').forEach(x => x.hidden = x.id !== id); ['scIncoming', 'scCalling', 'scSession', 'scHub', 'scPlay', 'scGame', 'scWallet', 'scDone', 'scSettings', 'scUs', 'scLetters', 'scGarden', 'scMissions', 'scMap', 'scArcade', 'scOnboard'].forEach(s => $(s).hidden = s !== id); $('over').classList.add('show'); $('over').scrollTop = 0; }
 function petals(n) {
   const bits = ['🌸', '💗', '🌹', '✨', '💕', '🤍'];
   for (let i = 0; i < n; i++) {
@@ -2293,16 +2318,22 @@ function drawPlay(force) {
 }
 
 // ---------- word search ----------
+let wsPickTheme = false;
+const wsThemes = W => `<div class="wthemes">${(W.themes || []).map(t => `<button data-th="${t.k}" class="${t.k === W.theme ? 'on' : ''}">${t.e} ${esc(t.name)}</button>`).join('')}</div>`;
+function wsThemeClicks(c) { c.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { play('tap', .5); wsPickTheme = false; gAct('/g/ws/new', { force: true, theme: b.dataset.th }); }); }
 function drawWS(W, c, them, prev) {
-  const N = 10, owner = {};
+  const N = W.grid.length, owner = {}, TH = (W.themes || []).find(t => t.k === W.theme);
   W.words.forEach(x => { if (x.by) for (let i = 0; i < x.w.length; i++) owner[(x.r + x.dr * i) * N + x.c + x.dc * i] = x.by; });
   if (prev) W.words.forEach(x => { const p = prev.words.find(y => y.w === x.w); if (x.by === 'them' && p && !p.by) { play('coin'); floater(`${state.partner.name} found ${x.w}`, c); } });
   const res = !W.done ? '' : W.solo ? 'Puzzle solved 🔎 Race bonuses need you both playing.' : (W.winner === 'me' ? 'You won the race 🏆 +10' : W.winner === 'them' ? `${them} won this one 😤 −3` : "It's a tie 🤝 +5 each");
-  c.innerHTML = `<div class="gtop"><span class="sc me">You ${W.score.me}</span><span class="muted small center">${W.done ? '' : 'Drag across a word'}</span><span class="sc them">${them} ${W.score.them}</span></div>
-    <div class="wsg" id="wsg">${[...W.grid.join('')].map((ch, i) => `<div class="wc ${owner[i] || ''}" data-i="${i}">${ch}</div>`).join('')}</div>
+  c.innerHTML = `<div class="gtop"><span class="sc me">You ${W.score.me}</span><span class="center"><span class="wtheme">${TH ? `${TH.e} ${esc(TH.name)}` : ''}</span><br><span class="muted small">${W.done ? '' : 'Any direction, even backwards'}</span></span><span class="sc them">${them} ${W.score.them}</span></div>
+    ${wsPickTheme && !W.done ? `<p class="small center" style="margin:-4px 0 4px">Pick a theme. This ends the current race.</p>${wsThemes(W)}<div style="height:10px"></div>` : ''}
+    <div class="wsg" id="wsg" style="--n:${N}">${[...W.grid.join('')].map((ch, i) => `<div class="wc ${owner[i] || ''}" data-i="${i}">${ch}</div>`).join('')}</div>
     <div class="wlist">${W.words.map(x => `<span class="wch ${x.by || ''}">${x.w}</span>`).join('')}</div>
-    ${W.done ? `<h3 class="center" style="margin-top:14px">${res}</h3><button class="btn wide" id="wsNew" style="margin-top:10px">New puzzle 🔎</button>` : ''}`;
-  if (W.done) { if (prev && !prev.done) { W.winner === 'me' ? (play('win'), confetti(90)) : play('reveal'); } $('wsNew').onclick = () => gAct('/g/ws/new', { force: true }); return; }
+    ${W.done ? `<h3 class="center" style="margin-top:14px">${res}</h3><p class="muted small center" style="margin-top:10px">Next puzzle: pick a theme</p>${wsThemes(W)}` : `<button class="link" id="wsTheme" style="display:block;margin:10px auto 0">${wsPickTheme ? 'Keep playing this one' : '🎨 Change theme'}</button>`}`;
+  wsThemeClicks(c);
+  if (W.done) { if (prev && !prev.done) { W.winner === 'me' ? (play('win'), confetti(90)) : play('reveal'); } return; }
+  $('wsTheme').onclick = () => { wsPickTheme = !wsPickTheme; play('tap', .4); drawPlay(true); };
   const grid = $('wsg'), cells = [...grid.children];
   const line = (a, b) => { const r1 = a / N | 0, c1 = a % N, r2 = b / N | 0, c2 = b % N, dr = Math.sign(r2 - r1), dc = Math.sign(c2 - c1), len = Math.max(Math.abs(r2 - r1), Math.abs(c2 - c1)) + 1;
     if (!(r1 === r2 || c1 === c2 || Math.abs(r2 - r1) === Math.abs(c2 - c1))) return null; return Array.from({ length: len }, (_, k) => (r1 + dr * k) * N + c1 + dc * k); };
