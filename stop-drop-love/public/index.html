@@ -597,9 +597,9 @@ textarea.field { min-height: 140px; padding: 14px 16px; line-height: 1.5; resize
   background: radial-gradient(120% 80% at 30% 0%, rgba(255,255,255,.17), rgba(255,255,255,0) 55%), linear-gradient(160deg, rgba(255,255,255,.11), rgba(255,170,210,.05) 60%, rgba(255,255,255,.08)); }
 /* perf: nothing behind the takeover animates (it would force the blur to recompute every frame) */
 body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: paused !important; }
-#vHome > * { animation: rise .7s cubic-bezier(.3,1.3,.5,1) both; }
-#vHome > :nth-child(2) { animation-delay: .06s; } #vHome > :nth-child(3) { animation-delay: .12s; } #vHome > :nth-child(4) { animation-delay: .18s; }
-#vHome > :nth-child(5) { animation-delay: .24s; } #vHome > :nth-child(6) { animation-delay: .3s; } #vHome > :nth-child(n+7) { animation-delay: .36s; }
+.hcol > * { animation: rise .7s cubic-bezier(.3,1.3,.5,1) both; }
+.hcol > :nth-child(2) { animation-delay: .06s; } .hcol > :nth-child(3) { animation-delay: .12s; } .hcol > :nth-child(4) { animation-delay: .18s; }
+.hcol > :nth-child(5) { animation-delay: .24s; } .hcol > :nth-child(6) { animation-delay: .3s; } .hcol > :nth-child(n+7) { animation-delay: .36s; }
 .ringwrap::before { content: ''; position: absolute; inset: 6%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(255,143,184,.2), rgba(255,143,184,0)); animation: aura 5s ease-in-out infinite; }
 @keyframes aura { 50% { transform: scale(1.08); opacity: .55; } }
@@ -624,8 +624,8 @@ body:has(#over.show) .app, body:has(#over.show) .app * { animation-play-state: p
               radial-gradient(120% 80% at 30% 0%, rgba(255,255,255,.16), rgba(255,255,255,0) 55%),
               linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,170,210,.035) 60%, rgba(255,255,255,.06)); }
 .hero .names { font-size: clamp(26px, 7.4vw, 30px); letter-spacing: -.005em; }
-#vHome > .glass, #vHome > .duo { margin-top: var(--s4); }
-#vHome > .hero { margin-top: 0; }
+.hcol > .glass, .hcol > .duo { margin-top: var(--s4); }
+.hcol > .hero { margin-top: 0; }
 .top { margin-bottom: var(--s4); min-height: var(--tap); }
 .top .btn.small, .pill { height: var(--tap); min-height: var(--tap); flex: none; }
 .pill { background: linear-gradient(180deg, rgba(86,46,98,.9), rgba(44,20,58,.92)); }
@@ -714,6 +714,23 @@ label.lbl { font-size: var(--t-sm); }
 .screen > .glass.center:first-child { padding: var(--s6) var(--s5) var(--s5); }
 .screen > .glass.center:first-child h2 { font-size: clamp(30px, 8.4vw, 38px); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .drop::after { display: none; } .door:active, .door:hover { transform: none; } }
+
+/* Wide landscape screens (laptop/desktop/tablet): two-column home, roomier screens */
+@media (min-width: 900px) and (orientation: landscape) {
+  .app { width: min(100%, 1180px); padding-left: 32px; padding-right: 32px; }
+  #vStart, #vJoin, #vInstall { max-width: 560px; margin-left: auto; margin-right: auto; }
+  #vHome:not([hidden]) { display: grid; grid-template-columns: minmax(360px, 440px) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .homeL { position: sticky; top: 16px; }
+  .homeR > .lobby-h:first-child { margin-top: 0; }
+  .homeR .rooms { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .homeR .door.feat { grid-column: 1 / 3; grid-row: span 2; }
+  .homeR .door.feat .dn { font-size: 32px; }
+  .homeR .door.feat .qi { width: 76px; height: 76px; font-size: 40px; }
+  .screen .arcg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .screen { width: min(100%, 720px); }
+  .screen canvas { max-height: calc(100dvh - 190px); width: auto; max-width: 100%; }
+}
+@media (min-width: 1300px) and (orientation: landscape) { .homeR .rooms { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 </style>
 <style id="v26">
 /* ===== 2026 refresh: deep-navy glass, mint + violet accents, bento layout ===== */
@@ -901,6 +918,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-event
 
   <!-- HOME (paired) -->
   <section id="vHome" hidden>
+   <div class="hcol homeL">
     <div class="greet"><span class="eyebrow">The love leisure centre</span><h1 id="greetHi">Hi there,</h1><p>Here's what's waiting for you.</p></div>
     <div class="glass center hero">
       <div class="couple"><div class="av" id="avMe">Y</div><span class="heart">💗</span><div class="av" id="avThem">P</div></div>
@@ -927,7 +945,8 @@ body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-event
       <button class="btn ghost think" id="thinkBtn" aria-label="Send a thinking of you heartbeat"><span class="te">💭</span><small>Thinking of you</small></button>
     </div>
     <p class="center" id="outChip" hidden style="margin-top:10px"><button class="chip" id="outChipBtn" style="border:0;cursor:pointer"><i class="dot"></i><span id="outChipTxt">Ringing…</span></button></p>
-
+   </div>
+   <div class="hcol homeR">
     <div class="lobby-h"><span class="eyebrow">Rooms</span><h3>Where to tonight?</h3></div>
     <nav class="qnav rooms" aria-label="Rooms">
       <button class="qn door feat" id="arcBtn" style="--i:0"><span class="qi">🕹️</span><span class="dn">Arcade</span><span class="ds">Quick duels, real stakes, cheeky forfeits</span><span class="dgo">Enter →</span></button>
@@ -982,6 +1001,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-event
     </div>
 
     <p class="center muted small" style="margin:18px 0 8px">Sessions together: <b style="color:var(--gold)" id="tally">0</b></p>
+   </div>
   </section>
 </div>
 
