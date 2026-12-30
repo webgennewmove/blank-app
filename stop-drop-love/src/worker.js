@@ -827,7 +827,12 @@ export default {
       return new Response(JSON.stringify({
         name: 'Stop, Drop & Love', short_name: 'Drop & Love',
         description: 'A love alarm: when it rings, drop everything and give your partner your whole heart.',
-        start_url: start && /^\/join\/[a-z0-9]{8}$/.test(start) ? start : '/', scope: '/', display: 'standalone', orientation: 'portrait',
+        start_url: start && /^\/join\/[a-z0-9]{8}$/.test(start) ? start : '/', id: '/', scope: '/', display: 'standalone', display_override: ['window-controls-overlay', 'standalone'], orientation: 'any',
+        launch_handler: { client_mode: ['focus-existing', 'auto'] }, categories: ['lifestyle', 'social', 'games'],
+        shortcuts: [{ name: 'Arcade', short_name: 'Arcade', url: '/?go=arcade', icons: [{ src: '/icon-192.png', sizes: '192x192' }] },
+                    { name: 'Games', short_name: 'Games', url: '/?go=games', icons: [{ src: '/icon-192.png', sizes: '192x192' }] },
+                    { name: 'Letters', short_name: 'Letters', url: '/?go=letters', icons: [{ src: '/icon-192.png', sizes: '192x192' }] },
+                    { name: 'Wallet', short_name: 'Wallet', url: '/?go=wallet', icons: [{ src: '/icon-192.png', sizes: '192x192' }] }],
         background_color: '#0b0614', theme_color: '#0b0614',
         icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
                 { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }]

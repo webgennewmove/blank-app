@@ -731,6 +731,18 @@ label.lbl { font-size: var(--t-sm); }
   .screen canvas { max-height: calc(100dvh - 190px); width: auto; max-width: 100%; }
 }
 @media (min-width: 1300px) and (orientation: landscape) { .homeR .rooms { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+/* Installed desktop app: our own title bar (window controls overlay) */
+#wco { display: none; }
+@media (display-mode: window-controls-overlay) {
+  #wco { display: flex; align-items: center; gap: 8px; position: fixed; z-index: 90; top: env(titlebar-area-y, 0); left: env(titlebar-area-x, 0);
+    width: env(titlebar-area-width, 100%); height: env(titlebar-area-height, 33px); padding: 0 12px; -webkit-app-region: drag; app-region: drag;
+    background: linear-gradient(90deg, rgba(255,143,184,.16), rgba(199,125,255,.10) 60%, rgba(11,6,20,.0)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    font: 600 12px/1 'Inter', system-ui, sans-serif; letter-spacing: .02em; color: rgba(255,247,251,.85); user-select: none; }
+  #wco b { color: var(--rose, #ff8fb8); font-weight: 600; }
+  .app { padding-top: calc(env(titlebar-area-height, 33px) + 14px); }
+  #over { top: env(titlebar-area-height, 33px); }
+}
 </style>
 <style id="v26">
 /* ===== 2026 refresh: deep-navy glass, mint + violet accents, bento layout ===== */
@@ -806,6 +818,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-event
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
+<div id="wco" aria-hidden="true">💗 Stop, Drop <b>&amp;</b> Love</div>
 
 <div class="app">
   <header class="top">
@@ -3079,5 +3092,19 @@ route();
 <script src="/daily.js"></script>
 <script src="/doors.js"></script>
 <script src="/sky.js"></script>
+<script>
+// App shortcuts (right-click the taskbar icon / long-press the home icon): ?go=arcade|games|letters|wallet
+function appGo(go) {
+  const btn = { arcade: 'arcBtn', games: 'playBtn', letters: 'letBtn', wallet: 'walletPill' }[go]; if (!btn) return;
+  let n = 0; const t = setInterval(() => {
+    const h = $('vHome'); if (!(h && !h.hidden && $(btn))) { if (++n > 40) clearInterval(t); return; }
+    clearInterval(t);
+    const busy = (typeof arcRun !== 'undefined' && arcRun) || ($('over').classList.contains('show') && ['scIncoming', 'scCalling', 'scSession'].some(x => !$(x).hidden));
+    if (!busy) $(btn).click();
+  }, 150);
+}
+{ const q = new URLSearchParams(location.search).get('go'); if (q) { history.replaceState(null, '', '/'); appGo(q); } }
+if ('launchQueue' in window) launchQueue.setConsumer(p => { try { const q = new URL(p.targetURL).searchParams.get('go'); if (q) appGo(q); } catch (e) {} });
+</script>
 </body>
 </html>
