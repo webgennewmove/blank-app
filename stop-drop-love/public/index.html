@@ -1137,6 +1137,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-event
       <label class="setrow"><span>Sound effects</span><input type="checkbox" class="switch" id="sfxOn"></label>
       <label class="setrow"><span>Background music</span><input type="checkbox" class="switch" id="musOn"></label>
       <div class="setrow"><span id="pushLine">Notifications</span><button class="btn small ghost" id="setPush">Turn on</button></div>
+      <button class="btn wide ghost" id="setUpd">Get the latest version ✨</button>
       <button class="btn wide ghost" id="setTest">Send me a test ring 📞</button>
       <p class="muted small" id="pushHelp" style="line-height:1.55"></p>
     </div>
@@ -2038,6 +2039,10 @@ function finish(fromServer, serverMins) {
 $('back').addEventListener('click', () => { fade(); $('over').classList.remove('show'); sess = null; route(); });
 
 // ======================= GAME FEEL =======================
+if (ios && !navigator.vibrate) {   // iPhones have no vibration for web apps; on some iOS versions flipping a hidden switch gives a light tap instead
+  const l = document.createElement('label'), i = document.createElement('input'); let at = 0; i.type = 'checkbox'; i.setAttribute('switch', ''); l.style.display = 'none'; l.setAttribute('aria-hidden', 'true'); l.appendChild(i); document.body.appendChild(l);
+  try { navigator.vibrate = () => { const t = Date.now(); if (t - at > 70) { at = t; l.click(); } return true; }; } catch (e) {}
+}
 const haptic = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 function confetti(n = 70, x = innerWidth / 2, y = innerHeight * .42) {
   const cols = ['#ffd9a8', '#ff8fb8', '#c77dff', '#fff', '#ff5c93', '#9ff0b8'];
@@ -2635,6 +2640,7 @@ $('gear').addEventListener('click', openSettings);
 $('sfxOn').addEventListener('change', () => { soundOn = $('sfxOn').checked; store.set('sound', soundOn ? '1' : '0'); muteLbl(); if (soundOn) { audio(); play('check'); } else fade(); ambUpdate(); });
 $('musOn').addEventListener('change', () => { musicOn = $('musOn').checked; store.set('music', musicOn ? '1' : '0'); audio(); ambUpdate(); });
 $('setPush').addEventListener('click', () => $('notifyBtn').click());
+$('setUpd').addEventListener('click', () => { location.href = '/update'; });
 $('setTest').addEventListener('click', () => $('testRing').click());
 $('recCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('recKey').dataset.k); toast('Copied 🔑 Keep it somewhere private.'); } catch (e) { toast('Press and hold the key to copy it.'); } });
 $('exportBtn').addEventListener('click', async () => {
@@ -3080,10 +3086,11 @@ $('scOnboard').addEventListener('keydown', e => { if (e.key === 'ArrowRight') on
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   // a new version takes over: reload into it straight away when idle, otherwise the next time the app comes back to the front
   const hadSW = !!navigator.serviceWorker.controller; let fresh = false;
-  const idle = () => !arcRun && !document.querySelector('#scIncoming:not([hidden]), #scCalling:not([hidden]), #scSession:not([hidden])');
+  const idle = () => !arcRun && !sess && !($('over').classList.contains('show') && document.querySelector('#scIncoming:not([hidden]), #scCalling:not([hidden])'));
   const swap = () => { if (fresh && document.visibilityState === 'visible' && idle()) { fresh = false; location.reload(); } };
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW) { fresh = true; swap(); } });
   navigator.serviceWorker.register('/sw.js').then(reg => {
+    setInterval(() => { if (document.visibilityState === 'visible') { reg.update().catch(() => {}); swap(); } }, 15 * 60000);   // left open for hours: still notice a new version
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { reg.update().catch(() => {}); swap(); } });
   }).catch(() => {});
 } } catch (e) {}

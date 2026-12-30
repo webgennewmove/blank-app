@@ -573,8 +573,8 @@ async function ringPush(env, pair, side) {
   const sub = pair[side].sub;
   if (sub && /push\.apple\.com/.test(sub.endpoint)) {
     const started = Date.now(), job = (async () => {
-      for (let n = 1; n <= 4; n++) {
-        await new Promise(r => setTimeout(r, 7000));
+      for (let n = 1; n <= 6; n++) {   // each alert is one buzz, so close together feels like a call
+        await new Promise(r => setTimeout(r, 4000));
         const p = await getJ(env, 'pair:' + pair.id), L = p && (p.live || {})[side];
         if (!p || !p[side] || !p[side].sub || (L && L.at >= started - 2000)) return;   // answered, or unpaired
         await push(env, p[side].sub, msg(n), p, side);
@@ -715,6 +715,10 @@ async function push(env, sub, msg, pair, side) {
 }
 
 // ---------- storage: one Durable Object, always consistent ----------
+// a link that always lands on the newest version: throws away this phone's saved copy of the app (never the login or notifications), then opens it
+const UPDATE_PAGE = `<!doctype html><meta name="viewport" content="width=device-width"><title>Updating…</title><body style="margin:0;height:100vh;display:grid;place-content:center;text-align:center;background:#120820;color:#fff;font:600 20px system-ui"><p>💗<br>Getting the latest version…</p><script>
+(async () => { try { for (const k of await caches.keys()) if (k !== 'sdl-keys') await caches.delete(k); const r = await navigator.serviceWorker.getRegistration('/'); if (r) await Promise.race([r.update(), new Promise(n => setTimeout(n, 6000))]); } catch (e) {} location.replace('/'); })();
+</script>`;
 const BUDGET = 95000;   // stay a little under the free plan's 100k a day
 export class Store extends DurableObject {
   async kget(k) { const v = await this.ctx.storage.get(k); return v === undefined ? null : v; }
@@ -832,6 +836,7 @@ export default {
       const html = new TextDecoder().decode(bin['/index.html'].body).replace('href="/manifest.webmanifest"', `href="/manifest.webmanifest?start=/join/${jm[1]}"`);
       return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
     }
+    if (url.pathname === '/update') return new Response(UPDATE_PAGE, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     if (url.pathname === '/manifest.webmanifest') {
       const start = url.searchParams.get('start');
       return new Response(JSON.stringify({
