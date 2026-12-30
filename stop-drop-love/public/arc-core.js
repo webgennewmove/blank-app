@@ -2,9 +2,9 @@
 const ARC_GAMES = {}, ARC_CARDS = {};   // ARC_CARDS.key = (match, themName, arcadeState) => html for an in-progress turn-based match card   // each game file registers itself: ARC_GAMES.key = (match, run) => {...}
 // ======================= ARCADE =======================
 // Quick competitive 2D games for points and forfeits. Cup Pong takes turns; the others are duels on the same seeded round.
-let arcOpen = false, arcKey = '', arcPick = null, arcStake = 10, arcHeat = '', arcCustom = '', arcRun = null, arcWal = '';
+let arcAll = false, arcOpen = false, arcKey = '', arcPick = null, arcStake = 10, arcHeat = '', arcCustom = '', arcRun = null, arcWal = '';
 const arcRng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const arcName = k => { const g = state && state.arcade && state.arcade.games.find(x => x.k === k); return g ? `${g.name} ${g.e}` : k; };
+const arcName = k => { const g = state && state.arcade && state.arcade.games.find(x => x.k === k); return g ? `${g.name} ${g.e}` : { darts: 'Heart Darts 🎯', draw: 'Quick Draw ⚡' }[k] || k; };   // old forfeits still name retired games
 const fmtScore = (g, v) => v == null ? '–' : g === 'draw' || g === 'memory' ? (v / 1000).toFixed(2) + 's' : g === 'hoops' ? v + (v === 1 ? ' basket' : ' baskets') : g === 'pens' ? v + (v === 1 ? ' goal' : ' goals') : g === 'stack' ? v + (v === 1 ? ' floor' : ' floors') : g === 'pop' ? v + (v === 1 ? ' pt 💥' : ' pts 💥') : v + ' pts';
 function arcNeeds(A) {   // is the Arcade waiting on me?
   const M = A && A.match; if (!M || M.state !== 'play') return false;
@@ -108,17 +108,17 @@ const ARC_ART = {
   pong: `<rect width="120" height="80" fill="url(#alg-pong)"/><path d="M8 66 L112 66 L102 50 L18 50Z" fill="#2b0f3d" stroke="#ff8fb8" stroke-opacity=".4"/>
     ${[[52, 44], [60, 44], [68, 44], [56, 38], [64, 38], [60, 32]].map(([x, y]) => `<path d="M${x - 4} ${y} h8 l-1.4 9 h-5.2z" fill="#ff4f7d"/><ellipse cx="${x}" cy="${y}" rx="4" ry="1.4" fill="#ffd0dc"/>`).join('')}
     <path d="M22 62 Q40 8 58 28" fill="none" stroke="#fff" stroke-opacity=".35" stroke-dasharray="2 3"/><circle class="al-ball" cx="30" cy="40" r="3.6" fill="#fff"/>`,
-  darts: `<rect width="120" height="80" fill="url(#alg-darts)"/>${[26, 19, 12, 5].map((r, i) => `<circle cx="60" cy="40" r="${r}" fill="${['#3a1450', '#ff8fb8', '#3a1450', '#ff4f7d'][i]}"/>`).join('')}
-    <g class="al-swing"><path d="M60 38 L86 16" stroke="#ffd9a8" stroke-width="2.4" stroke-linecap="round"/><path d="M84 14 l8 -2 -2 8z" fill="#ffd9a8"/></g>`,
-  draw: `<rect width="120" height="80" fill="url(#alg-draw)"/><circle cx="60" cy="58" r="26" fill="#ff9c5b" opacity=".35"/><path d="M0 62 h120 v18 H0z" fill="#1d0a26"/>
-    <path class="al-flash" d="M64 10 L48 42 H60 L54 70 L76 34 H63 L70 10Z" fill="#ffe27a" stroke="#fff" stroke-width="1.2"/>
-    <path d="M20 62 v-12 M100 62 v-12" stroke="#2b0f3d" stroke-width="5" stroke-linecap="round"/>`,
   hoops: `<rect width="120" height="80" fill="url(#alg-hoops)"/><rect x="40" y="8" width="40" height="28" rx="3" fill="#ffffff22" stroke="#fff" stroke-opacity=".5"/>
     <ellipse cx="60" cy="38" rx="14" ry="3.2" fill="none" stroke="#ff7a3d" stroke-width="2.4"/><path d="M47 39 L52 54 H68 L73 39 M52 40 L56 54 M60 41 V54 M68 40 L64 54" stroke="#fff" stroke-opacity=".6" fill="none"/>
     <g class="al-ball"><circle cx="86" cy="58" r="9" fill="#ff8a3d"/><path d="M77 58 h18 M86 49 v18 M80 51 q6 7 0 14 M92 51 q-6 7 0 14" stroke="#7a2e0a" fill="none" stroke-width="1"/></g>`,
 };
 ARC_ART.memory = `<rect width="120" height="80" fill="url(#alg-memory)"/>${[[14, -9], [48, 0], [82, 9]].map(([x, r], i) => `<g transform="rotate(${r} ${x + 12} 40)"><rect x="${x}" y="22" width="24" height="34" rx="4" fill="${i === 1 ? '#fff4ec' : '#6a1f5c'}" stroke="#ffd9a8" stroke-opacity=".6"/><path${i === 1 ? ' class="al-ball"' : ''} d="M${x + 12} 46 c-9 -6 -7 -13 0 -9 c7 -4 9 3 0 9z" fill="${i === 1 ? '#ff4f7d' : '#ffd9a8'}" opacity="${i === 1 ? 1 : .6}"/></g>`).join('')}`;
-const ARC_HUE = { pong: ['#5b1a4a', '#1a0826'], darts: ['#3b1d6b', '#140724'], draw: ['#7a2d3a', '#1d0a26'], hoops: ['#1d3b6b', '#0b0a24'], memory: ['#5a1a4a', '#160726'] };
+ARC_ART.hockey = `<rect width="120" height="80" fill="url(#alg-hockey)"/><rect x="8" y="10" width="104" height="60" rx="12" fill="none" stroke="#ff8fb8" stroke-width="2"/><path d="M60 10 V70" stroke="#ffd9a8" stroke-opacity=".5"/><circle cx="60" cy="40" r="13" fill="none" stroke="#ffd9a8" stroke-opacity=".5"/><circle cx="26" cy="46" r="10" fill="#ff5c93"/><circle cx="26" cy="46" r="5" fill="#ffc2d9"/><circle cx="95" cy="34" r="10" fill="#b56bff"/><circle cx="95" cy="34" r="5" fill="#e7ccff"/><path d="M40 43 L66 36" stroke="#ffd9a8" stroke-opacity=".35" stroke-width="7" stroke-linecap="round"/><g class="al-ball"><circle cx="70" cy="35" r="6" fill="#fff1dc"/></g>`;
+ARC_ART.trails = `<rect width="120" height="80" fill="url(#alg-trails)"/><path d="M16 80 V52 H48 V26 H66" fill="none" stroke="#ff5c93" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 0 V30 H84 V56 H64 V66" fill="none" stroke="#b56bff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path class="al-ball" d="M70 34 c-13 -9 -10 -20 0 -14 c10 -6 13 5 0 14z" fill="#fff"/><circle cx="64" cy="68" r="5" fill="#e7ccff"/>`;
+ARC_ART.boxes = `<rect width="120" height="80" fill="url(#alg-boxes)"/><rect x="36" y="16" width="22" height="22" rx="5" fill="#ff5c93"/><rect x="62" y="42" width="22" height="22" rx="5" fill="#b56bff"/><path class="al-flash" d="M60 14 H86" stroke="#ff8fb8" stroke-width="4" stroke-linecap="round"/><path d="M34 14 H60 V40 H34Z M60 40 H86 V66 H60Z" fill="none" stroke="#ffd9a8" stroke-opacity=".6" stroke-width="3"/>${[0, 1, 2].flatMap(y => [0, 1, 2].map(x => `<circle cx="${34 + x * 26}" cy="${14 + y * 26}" r="4" fill="#fff1dc"/>`)).join('')}`;
+ARC_ART.tug = `<rect width="120" height="80" fill="url(#alg-tug)"/><path d="M0 44 H120" stroke="#ffe9d2" stroke-width="5"/><path d="M22 28 V60 M98 28 V60" stroke="#ffd9a8" stroke-dasharray="4 4" stroke-width="2"/><path class="al-ball" d="M60 62 c-24 -16 -18 -36 0 -25 c18 -11 24 9 0 25z" fill="#ff5c93" stroke="#ffd1e3"/>`;
+ARC_ART.paint = `<rect width="120" height="80" fill="url(#alg-paint)"/>${[...'112200112210112220111220'].map((v, i) => `<rect x="${13 + i % 6 * 16}" y="${9 + (i / 6 | 0) * 16}" width="14" height="14" rx="4" fill="${['#ffffff18', '#ff5c93', '#b56bff'][v]}"/>`).join('')}<g class="al-swing"><path d="M82 60 L104 30" stroke="#ffd9a8" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="63" r="6" fill="#ff5c93"/></g>`;
+const ARC_HUE = { hockey: ['#3a1470', '#5a1238'], tug: ['#7a35c8', '#a02058'], paint: ['#2a1050', '#160726'], pong: ['#5b1a4a', '#1a0826'], trails: ['#2a1060', '#0d0418'], boxes: ['#5a1a5e', '#1a0826'], hoops: ['#1d3b6b', '#0b0a24'], memory: ['#5a1a4a', '#160726'] };
 function arcArt(g) {
   const [c1, c2] = ARC_HUE[g.k] || ['#4a1a5e', '#140724'];
   const body = ARC_ART[g.k] || `<rect width="120" height="80" fill="url(#alg-${g.k})"/><circle cx="60" cy="40" r="26" fill="#ff8fb8" opacity=".18"/><text class="al-ball" x="60" y="52" text-anchor="middle" font-size="34">${g.e}</text>`;
@@ -151,11 +151,12 @@ function arcCelebrate(A) {   // confetti once per finished match, toasts once pe
   seen.t = got; seen.init = 1; localStorage.setItem('sdl-arcSeen', JSON.stringify(seen));
 }
 
+const r2live = k => { const g = state.arcade.games.find(x => x.k === k); return !!(g && g.live); };   // live games: the challenger goes straight to the table
 function drawHomeArcade(s) {
   const A = s.arcade; if (!A) return; const them = esc(s.partner ? s.partner.name : ''), M = A.match;
   const owe = A.forfeits.filter(f => !f.paid && f.owes === 'me'), owed = A.forfeits.filter(f => !f.paid && f.owes === 'them');
   let h = '';
-  if (M && M.state === 'play' && arcNeeds(A)) h = `<span class="gp" style="animation:none">${esc(arcName(M.game).split(' ').pop())}</span><span style="flex:1"><b>${M.pong ? 'Your throw!' : M.by === 'them' ? `${them} challenged you` : 'Play your round'}</b><small>${esc(arcName(M.game))} · ${M.stake} pts${M.forfeit ? ' + a forfeit' : ''}${!M.pong && M.theirsIn ? ` · ${them} has played` : ''}</small></span>`;
+  if (M && M.state === 'play' && arcNeeds(A)) h = `<span class="gp" style="animation:none">${esc(arcName(M.game).split(' ').pop())}</span><span style="flex:1"><b>${M.pong ? 'Your throw!' : M.by === 'them' ? `${them} challenged you` : M.live ? 'The table is set. Go play' : 'Play your round'}</b><small>${esc(arcName(M.game))} · ${M.stake} pts${M.forfeit ? ' + a forfeit' : ''}${!M.pong && M.theirsIn ? ` · ${them} has played` : ''}</small></span>`;
   else if (owe.length) h = `<span class="gp" style="animation:none">🫣</span><span style="flex:1"><b>You owe ${them} ${owe.length > 1 ? owe.length + ' forfeits' : 'a forfeit'}</b><small>${esc(owe[0].text)}</small></span>`;
   else if (owed.length) h = `<span class="gp" style="animation:none">😏</span><span style="flex:1"><b>${them} owes you${owed.length > 1 ? ` ${owed.length} forfeits` : ''}</b><small>${esc(owed[0].text)}</small></span>`;
   else if (M && M.state === 'done' && M.winner !== 'tie') {
@@ -167,7 +168,7 @@ function drawHomeArcade(s) {
   if (dn && !hot) dn.remove(); else if (hot && !dn) $('arcBtn').insertAdjacentHTML('beforeend', '<i class="dotn"></i>');
 }
 function openArcade() { audio(); arcOpen = true; arcKey = ''; arcPick = null; show('scArcade'); drawArcade(true); route().then(() => arcOpen && drawArcade()); }
-function closeArcade() { arcStop(); arcOpen = false; $('over').classList.remove('show'); route(); }
+function closeArcade() { arcStop(); arcOpen = false; if (sess) { backToSess(); route(); return; } $('over').classList.remove('show'); route(); }
 function drawArcade(force) {
   const s = state; if (!s || !s.arcade || !arcOpen || arcRun) return; const A = s.arcade, M = A.match, them = esc(s.partner.name);
   const key = JSON.stringify([A, arcPick, arcStake, arcHeat, arcWal]);
@@ -175,7 +176,7 @@ function drawArcade(force) {
   if (document.activeElement && document.activeElement.id === 'arcCustom') return;
   arcKey = key; arcCelebrate(A);
   const X = A.meta || { trophies: [], streak: null, best: { me: 0, them: 0 } }, tot = A.record.me + A.record.them;
-  setT($('arcRec'), tot ? `${tot + (A.record.ties || 0)} matches played. Winner takes the points, loser pays up.` : 'Quick games. Real stakes. Very real gloating. Winner takes the points, loser pays up.');
+  setT($('arcRec'), tot ? `${tot + (A.record.ties || 0)} match${tot + (A.record.ties || 0) === 1 ? '' : 'es'} played. Winner takes the points, loser pays up.` : 'Quick games. Real stakes. Very real gloating. Winner takes the points, loser pays up.');
   const ini = n => esc((n || '?').trim().charAt(0).toUpperCase()), lead = A.record.me - A.record.them;
   let h = '';
   // --- rivalry banner
@@ -195,6 +196,7 @@ function drawArcade(force) {
       h += `<div class="al-res ${win ? 'win' : ''}"><span class="al-big">${tie ? '🤝' : win ? '🏆' : '🫠'}</span><h4>${tie ? "It's a tie" : win ? 'You won!' : `${them} won`}</h4>
         <p class="al-line">${esc(arcPickLine(tie ? ARC_TIE : win ? ARC_WIN : ARC_LOSE, M.id))}</p></div>
         <p class="muted small" style="margin:0 0 8px">${g.e} ${esc(g.name)} · ${tie ? '+2 pts each' : win ? `+${M.stake} pts to you` : `-${Math.ceil(M.stake / 2)} pts, +${M.stake} to ${them}`}</p>`;
+      if (M.liveScore) h += `<div class="rstat2"><div><b>${M.liveScore.me}</b>You</div><div><b>${M.liveScore.them}</b>${them}</div></div>`;
       if (!M.pong && M.mine != null) h += `<div class="rstat2"><div><b>${fmtScore(M.game, M.mine)}</b>You</div><div><b>${fmtScore(M.game, M.theirs)}</b>${them}</div></div>`;
       if (M.forfeit && !tie) h += `<div class="al-owe"><small>${win ? `${them} owes you` : `You owe ${them}`}</small>${esc(M.forfeit)}</div>`;
       h += `<div class="al-row"><button class="btn" id="arcAgain">Rematch 🔁</button></div>`;
@@ -217,10 +219,10 @@ function drawArcade(force) {
   }
   // --- pick a game + challenge sheet
   if (!M || M.state === 'done') {
-    h += `<div class="al-card"><div class="al-h"><h3>${M ? 'Or pick another' : 'Pick a game'}</h3><small>Tap a machine</small></div><div class="arcg">${A.games.map(g => {
+    h += `<div class="al-card"><div class="al-h"><h3>${M ? 'Or pick another' : 'Pick a game'}</h3><small>${arcAll ? 'The full cabinet' : 'New machines every day'}</small></div><div class="arcg">${A.games.filter(g => arcAll || g.on || g.k === arcPick).map(g => {
       const n = g.wins.me + g.wins.them, L = g.last;
-      return `<button data-g="${g.k}" class="${arcPick === g.k ? 'on' : ''}" aria-pressed="${arcPick === g.k}">${arcArt(g)}${n ? `<span class="al-h2h">${g.wins.me}–${g.wins.them}</span>` : ''}<b>${esc(g.name)}</b><small>${n ? `You ${g.wins.me} – ${g.wins.them} ${them}` : 'Unplayed. Who\'s brave?'}</small>${L ? `<small class="al-last">Last: ${L.w === 'me' ? 'you won' : L.w === 'them' ? `${them} won` : 'tie'} · ${arcAgo(L.at)}</small>` : ''}</button>`;
-    }).join('')}</div>`;
+      return `<button data-g="${g.k}" class="${arcPick === g.k ? 'on' : ''}" aria-pressed="${arcPick === g.k}">${arcArt(g)}${g.live ? '<span class="al-tag">LIVE</span>' : g.x2 ? '<span class="al-tag g">×2 TODAY</span>' : ''}${n ? `<span class="al-h2h">${g.wins.me}–${g.wins.them}</span>` : ''}<b>${esc(g.name)}</b><small>${n ? `You ${g.wins.me} – ${g.wins.them} ${them}` : 'Unplayed. Who\'s brave?'}</small>${L ? `<small class="al-last">Last: ${L.w === 'me' ? 'you won' : L.w === 'them' ? `${them} won` : 'tie'} · ${arcAgo(L.at)}</small>` : ''}</button>`;
+    }).join('')}</div><button class="link" id="arcAll" style="display:block;margin:8px auto 0;min-height:44px">${arcAll ? 'Just tonight\'s machines' : `Show all ${A.games.length} machines`}</button>`;
     if (arcPick) {
       const g = A.games.find(x => x.k === arcPick) || A.games[0];
       const hz = { sweet: 'Tender', flirty: 'Teasing', spicy: 'Sensual' };
@@ -252,6 +254,7 @@ function drawArcade(force) {
       `<div class="al-t ${t.me ? 'me' : t.them ? 'them' : ''}" title="${esc(t.d)}">${t.me ? '<i>YOU</i>' : ''}${t.them ? `<i class="th">${ini(s.partner.name)}</i>` : ''}<span>${t.e}</span><b>${esc(t.name)}</b><br>${esc(t.d)}</div>`).join('')}</div></div>`;
   }
   $('arcBody').innerHTML = h;
+  if ($('arcAll')) $('arcAll').onclick = () => { arcAll = !arcAll; play('tap', .5); drawArcade(true); };
   const call = async (path, b) => { const r = await api(path, b || {}); if (r.error) toast({ busy: 'Finish the current match first', solo: 'You need a partner to play', none: 'That match has ended', soon: 'Already nudged. Give them an hour 😇' }[r.error] || 'Try again'); arcKey = ''; await route(); drawArcade(true); return r; };
   $('arcBody').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { arcPick = arcPick === b.dataset.g ? null : b.dataset.g; play('tap'); haptic(8); drawArcade(true); if (arcPick && $('arcSheet')) $('arcSheet').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   $('arcBody').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { arcStake = +b.dataset.st; play('tap', .5); drawArcade(true); });
@@ -261,6 +264,7 @@ function drawArcade(force) {
   if ($('arcStart')) $('arcStart').onclick = async () => {
     const custom = arcHeat === 'custom' ? ($('arcCustom').value || '').trim() : ''; if (arcHeat === 'custom' && !custom) return $('arcCustom').focus();
     const pick = arcPick, r = await call('/a/start', { game: pick, stake: arcStake, heat: arcHeat === 'custom' ? '' : arcHeat, custom });
+    if (r.ok && r2live(pick)) { arcPick = null; arcCustom = ''; const m = state.arcade.match; if (m && m.live) return arcStart(m); }
     if (r.ok) { toast(`Challenge sent to ${s.partner.name} ${arcName(pick).split(' ').pop()}`); play('spark', .6); arcPick = null; arcCustom = ''; drawArcade(true); }
   };
   if ($('arcAgain')) $('arcAgain').onclick = () => call('/a/start', { game: M.game, stake: M.stake, heat: M.heat === 'custom' ? '' : M.heat || '', custom: M.heat === 'custom' ? M.forfeit : '' }).then(r => r.ok && toast(`Rematch sent to ${s.partner.name} 🔁`));

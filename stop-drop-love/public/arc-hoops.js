@@ -114,12 +114,21 @@ function arcHoops(M, R) {
     c.stroke();
   }
 
+  // the arena, drawn once: lights, a crowd, a polished floor
+  const still2 = FX.reduced(), DPc = Math.min(2, devicePixelRatio || 1), court = document.createElement('canvas'); court.width = AW * DPc; court.height = AH * DPc;
+  { const g = court.getContext('2d'), r = arcRng(5); g.scale(DPc, DPc); let q = g.createLinearGradient(0, 0, 0, 340); q.addColorStop(0, '#1b0b3a'); q.addColorStop(1, '#4a1848'); g.fillStyle = q; g.fillRect(0, 0, AW, AH);
+    for (const x of [50, 180, 310]) { q = g.createLinearGradient(x, 0, x, 330); q.addColorStop(0, 'rgba(255,226,190,.28)'); q.addColorStop(1, 'rgba(255,226,190,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(x - 8, 0); g.lineTo(x + 8, 0); g.lineTo(x + 78, 330); g.lineTo(x - 78, 330); g.fill(); }
+    for (let row = 0; row < 6; row++) for (let x = (row % 2) * 9 - 6; x < AW + 10; x += 18) { const y = 226 + row * 19, h = r(); g.fillStyle = `hsl(${h < .5 ? 335 : 275},${35 + r() * 30}%,${15 + row * 2.4 + r() * 9}%)`; g.beginPath(); g.arc(x + r() * 4, y, 7.5, 0, 7); g.fill(); g.beginPath(); g.ellipse(x + 2, y + 15, 10, 9, 0, 0, 7); g.fill(); }
+    g.fillStyle = '#ff5c93'; g.fillRect(0, 334, AW, 3); q = g.createLinearGradient(0, 336, 0, AH); q.addColorStop(0, '#8a4a3c'); q.addColorStop(1, '#d88a58'); g.fillStyle = q; g.fillRect(0, 337, AW, AH); g.strokeStyle = 'rgba(70,20,30,.28)'; g.lineWidth = 1; for (let i = -12; i <= 24; i++) { g.beginPath(); g.moveTo(180 + (i - 6) * 26, 337); g.lineTo(180 + (i - 6) * 62, AH); g.stroke(); }
+    g.strokeStyle = 'rgba(255,240,225,.55)'; g.lineWidth = 3; g.beginPath(); g.ellipse(180, 470, 140, 92, 0, Math.PI, 0); g.stroke(); q = g.createRadialGradient(180, 420, 10, 180, 420, 200); q.addColorStop(0, 'rgba(255,240,220,.25)'); q.addColorStop(1, 'rgba(255,240,220,0)'); g.fillStyle = q; g.fillRect(0, 337, AW, 143); }
   arcLoop(R, t => {
     const dt = Math.min(.05, (t - last) / 1000); last = t;
     const left = Math.max(0, DUR - el(t)); step(t, dt); stepGhost(t, dt);
     const hx = hoopX(t), hy = hoopY(t), fire = streak >= 3, tense = left <= 5 && !over;
     c.clearRect(0, 0, AW, AH);
     // arena: spotlight, floor, court lines
+    c.drawImage(court, 0, 0, AW, AH);
+    if (!still2) for (let i = 0; i < 9; i++) { const k = (t / 1000 * (.5 + i % 3 * .2) + i * .37) % 1; if (k < .12) { const x = (i * 83 + Math.floor(t / 1000 + i) * 47) % AW, y = 225 + (i * 31) % 80; c.globalAlpha = (1 - k / .12) * .8; c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 3.5, 0, 7); c.fill(); c.globalAlpha = 1; } }   // camera flashes in the crowd
     const sg = c.createRadialGradient(hx, 40, 10, hx, 120, 260); sg.addColorStop(0, fire ? 'rgba(255,140,60,.22)' : 'rgba(255,211,110,.14)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = sg; c.fillRect(0, 0, AW, AH);
     const fl = c.createLinearGradient(0, 330, 0, AH); fl.addColorStop(0, 'rgba(120,50,90,0)'); fl.addColorStop(1, 'rgba(160,70,60,.45)'); c.fillStyle = fl; c.fillRect(0, 330, AW, AH - 330);
     c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 2; c.beginPath(); c.ellipse(180, 480, 150, 70, 0, Math.PI, 2 * Math.PI); c.stroke(); c.beginPath(); c.moveTo(0, 372); c.lineTo(AW, 372); c.stroke();

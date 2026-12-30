@@ -3,14 +3,19 @@
 // you both play the same round on your own phone, and the scores are compared once you're both in.
 import { gameOfDay } from './daily.js';
 import { pensStart, pensApi, pensView } from './arcade-pens.js';
+import { boxesStart, boxesApi, boxesView } from './arcade-boxes.js';
 import { chipStart, chipApi, chipView } from './arcade-chip.js';
 const rid = () => [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(36)).join('').slice(0, 6);
 const other = s => s === 'a' ? 'b' : 'a';
 
+// live: both phones at the table at once, moves relayed over the open connection (public/arc-live.js)
 export const ARCADE = {
+  hockey: { name: 'Air Hockey', e: '🏒', d: 'Live, both at the table. Drag your paddle, smash the puck past theirs. First to seven.', turns: true, live: true },
+  trails: { name: 'Light Trails', e: '💫', d: 'Live. Your heart leaves a glowing wall behind it. Swipe to turn, box them in, don\'t crash. First to three.', turns: true, live: true },
+  tug: { name: 'Tug of Hearts', e: '💪', d: 'Live. Tap as fast as you can to drag the heart to your side. Surges count double.', turns: true, live: true },
+  paint: { name: 'Paint Battle', e: '🎨', d: 'Live. 40 seconds to cover the board in your colour, including over theirs. Grab the bombs.', turns: true, live: true },
   pong: { name: 'Cup Pong', e: '🥤', d: 'Take turns flicking balls into each other\'s cups. Clear all six to win.', turns: true },
-  darts: { name: 'Heart Darts', e: '🎯', d: 'The heart keeps moving. Five darts each, tap to throw. Highest score wins.' },
-  draw: { name: 'Quick Draw', e: '⚡', d: 'Wait for it… tap the moment it flashes. Five rounds, fastest total wins. Jump early and it costs you.', low: true },
+  boxes: { name: 'Sweet Squares', e: '🍬', d: 'Take turns drawing one line. Close a square to claim it and go again. Most squares wins.', turns: true },
   hoops: { name: 'Hoops', e: '🏀', d: 'Flick the ball into a moving hoop. Most baskets in 20 seconds wins.' },
   chip: { name: 'Spicy Chip', e: '🌶️', d: 'Each of you hides a chilli under one heart in secret. Take turns eating hearts. Bite their chilli and you lose.', turns: true },
   pens: { name: 'Penalty Shootout', e: '⚽', d: 'Five kicks each, taking turns. Pick your spot or your dive in secret. Same zone = saved. Level after five? Sudden death.', turns: true },
@@ -18,7 +23,7 @@ export const ARCADE = {
   pop: { name: 'Pop the Hearts', e: '💥', d: '30 seconds of hearts floating up: tap to pop. Small fast ones score more, golden ones are a bonus, broken ones cost you. Chain pops for combos, and the last 5 seconds are a double-points frenzy.' },
   memory: { name: 'Love Match', e: '🃏', d: 'Same deck, flip two at a time, find all eight pairs. Fastest clear wins. Four free misses, then each one adds 1.5s.', low: true },
 };
-const LIMITS = { darts: [0, 250], draw: [250, 15000], hoops: [0, 60], stack: [0, 200], pop: [0, 500], memory: [3000, 600000] };   // plausible scores
+const LIMITS = { hoops: [0, 60], stack: [0, 200], pop: [0, 500], memory: [3000, 600000] };   // plausible scores
 const STAKES = [5, 10, 20];
 
 // Forfeit decks: { name, e, list }. Sweet = tender acts of service, Flirty = teasing and kisses,
@@ -172,6 +177,7 @@ async function finish(pair, A, M, ctx, winner) {   // points, forfeit, record
 export async function arcadeApi(path, body, ctx) {
   const { pair, side, save, notify } = ctx, them = other(side), nm = pair[side].name;
   const A = pair.arcade = pair.arcade || { match: null, record: { a: 0, b: 0 }, forfeits: [] };
+  if (A.match && !ARCADE[A.match.game]) A.match = null;   // a match in a game that has since been retired
   const M = A.match;
   const ok = async (x) => { await save(); return { ok: true, ...(x || {}) }; };
 
@@ -186,14 +192,24 @@ export async function arcadeApi(path, body, ctx) {
     A.match = { id: rid(), game: g, by: side, stake, heat: body.custom ? 'custom' : (FORFEITS[body.heat] ? body.heat : null), forfeit,
       seed: Math.floor(Math.random() * 1e9), state: 'play', scores: {}, winner: null, at: Date.now() };
     if (g === 'pens') A.match.pens = pensStart(them);
+    if (g === 'boxes') A.match.boxes = boxesStart(them);
     if (g === 'chip') A.match.chip = chipStart(them);
     if (g === 'pong') A.match.pong = { cups: { a: [1, 1, 1, 1, 1, 1], b: [1, 1, 1, 1, 1, 1] }, turn: them, throws: 0, hits: 0, log: [] };
     const st = `${stake} points${forfeit ? ' + a forfeit' : ''}`;
-    await notify(them, `${ARCADE[g].e} ${nm} challenged you to ${ARCADE[g].name}`, g === 'pong' ? `Stakes: ${st}. You throw first.` : g === 'chip' ? `Stakes: ${st}. Hide your chilli 🌶️` : `Stakes: ${st}. Their score stays hidden until you play.`);
+    await notify(them, `${ARCADE[g].e} ${nm} challenged you to ${ARCADE[g].name}`, ARCADE[g].live ? `Live game! Come to the table. Stakes: ${st}.` : g === 'pong' ? `Stakes: ${st}. You throw first.` : g === 'boxes' ? `Stakes: ${st}. You draw the first line.` : g === 'chip' ? `Stakes: ${st}. Hide your chilli 🌶️` : `Stakes: ${st}. Their score stays hidden until you play.`);
     return ok();
   }
+  if (path.startsWith('/a/boxes/')) return boxesApi(path, body, { ...ctx, M, finish: w => finish(pair, A, M, ctx, w) });
   if (path.startsWith('/a/chip/')) return chipApi(path, body, { ...ctx, M, finish: w => finish(pair, A, M, ctx, w) });
   if (path.startsWith('/a/pens/')) return pensApi(path, body, { ...ctx, M, finish: w => finish(pair, A, M, ctx, w) });
+  if (path === '/a/live/end') {   // a live game finished: either phone may report it, the first report counts
+    if (!M || body.id !== M.id || !ARCADE[M.game].live) return { error: 'none' };
+    if (M.state === 'done') return { ok: true };
+    if (!['won', 'lost', 'tie'].includes(body.res)) return { error: 'score' };
+    const n = v => Math.max(0, Math.min(999, Math.round(+v) || 0));
+    M.liveScore = { [side]: n(body.mine), [them]: n(body.theirs) };
+    await finish(pair, A, M, ctx, body.res === 'tie' ? 'tie' : body.res === 'won' ? side : them); return ok();
+  }
   if (path === '/a/cancel') {
     if (!M || M.state === 'done') return { ok: true };
     A.match = null; await notify(them, `🏳️ ${nm} called it off`, 'No points, no forfeit. Suspiciously convenient.'); return ok();
@@ -247,8 +263,13 @@ export async function arcadeApi(path, body, ctx) {
   return null;
 }
 
+// tonight's machines: two live tables plus three others that move on every day , and the game of the day
+function lineup(pair) {
+  const n = Math.floor(Date.now() / 86400000), K = Object.keys(ARCADE), live = K.filter(k => ARCADE[k].live), rest = K.filter(k => !ARCADE[k].live);
+  return new Set([live[(n * 2) % live.length], live[(n * 2 + 1) % live.length], ...[0, 1, 2].map(i => rest[(n * 3 + i) % rest.length]), ...K.filter(k => gameOfDay(pair, k))]);
+}
 export function arcadeView(pair, side) {
-  const A = pair.arcade || { match: null, record: { a: 0, b: 0 }, forfeits: [] }, them = other(side), M = A.match;
+  const A = pair.arcade || { match: null, record: { a: 0, b: 0 }, forfeits: [] }, them = other(side), M = A.match && ARCADE[A.match.game] ? A.match : null;
   const rel = s => s === side ? 'me' : s === them ? 'them' : s;
   let match = null;
   if (M && !(M.state === 'done' && Date.now() - M.at > 12 * 3600000)) {
@@ -259,10 +280,13 @@ export function arcadeView(pair, side) {
       log: M.pong.log.map(x => ({ by: rel(x.by), cup: x.cup, at: x.at })) };
     if (M.pens) Object.assign(match, pensView(M, side));
     if (M.chip) Object.assign(match, chipView(M, side));
+    if (M.boxes) Object.assign(match, boxesView(M, side));
+    if (ARCADE[M.game].live) Object.assign(match, { live: true, needs: M.state === 'play', liveScore: M.liveScore ? { me: M.liveScore[side], them: M.liveScore[them] } : null });
   }
   const R = A.record || { a: 0, b: 0 }, X = A.meta || {}, T = X.tro || { a: {}, b: {} }, L = X.last || {};
+  const tonight = lineup(pair);
   return {
-    games: Object.entries(ARCADE).map(([k, g]) => ({ k, name: g.name, e: g.e, d: g.d, low: !!g.low, wins: { me: ((A.byGame || {})[k] || {})[side] || 0, them: ((A.byGame || {})[k] || {})[them] || 0 },
+    games: Object.entries(ARCADE).map(([k, g]) => ({ k, name: g.name, e: g.e, d: g.d, low: !!g.low, live: !!g.live, on: tonight.has(k), x2: gameOfDay(pair, k), wins: { me: ((A.byGame || {})[k] || {})[side] || 0, them: ((A.byGame || {})[k] || {})[them] || 0 },
       last: L[k] ? { w: rel(L[k].w), at: L[k].at } : null })),
     heats: Object.entries(FORFEITS).map(([k, f]) => ({ k, name: f.name, e: f.e, n: f.list.length })), stakes: STAKES,
     match, record: { me: R[side] || 0, them: R[them] || 0, ties: X.ties || 0 },

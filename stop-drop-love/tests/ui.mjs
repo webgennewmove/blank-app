@@ -105,9 +105,9 @@ export async function uiTests(base, filter) {
   });
 
   t('arcade: challenge, both play a duel, result on both phones', async check => {
-    const games = await A.evaluate(() => state.arcade.games.map(g => g.k));
-    const key = games.includes('darts') ? 'darts' : games.find(k => k !== 'pong');
+    const key = 'hoops';
     await A.click('#arcBtn'); await waitOpen(A, 'scArcade');
+    if (!(await A.$(`[data-g="${key}"]`))) await A.click('#arcAll');   // only tonight's machines show at first
     await A.click(`[data-g="${key}"]`); await A.click('[data-st="10"]').catch(() => {}); await A.click('[data-h="sweet"]').catch(() => {});
     await A.click('#arcStart'); const t0 = Date.now();
     check(await A.waitForSelector('#arcGo', { timeout: 6000 }).then(() => true, () => false), 'challenger gets a play button');
@@ -119,7 +119,7 @@ export async function uiTests(base, filter) {
       for (let i = 0; i < 8 && await P.isVisible('#arcPlay'); i++) { await P.mouse.click(box.x + box.width / 2, box.y + box.height * .6); await P.waitForTimeout(800); }
       // a redesigned game may need other gestures: finish the round through the shared arcDone hook instead of failing
       if (!(await P.waitForSelector('#arcBody:not([hidden])', { timeout: 8000 }).then(() => true, () => false)))
-        await P.evaluate(() => arcDone(state.arcade.match, state.arcade.match.game === 'draw' ? 2000 : 1));
+        await P.evaluate(() => arcDone(state.arcade.match, 1));
       await P.waitForSelector('#arcBody:not([hidden])', { timeout: 8000 });
     };
     await playRound(A);
@@ -132,7 +132,7 @@ export async function uiTests(base, filter) {
   });
 
   t('arcade: leaving a duel mid-round offers a forfeit, not a replay', async check => {   // BUGS.md #5
-    const r = await apiIn(A, '/a/start', { game: 'darts', stake: 5 }); check(r.ok, 'challenge sent');
+    const r = await apiIn(A, '/a/start', { game: 'hoops', stake: 5 }); check(r.ok, 'challenge sent');
     await A.evaluate(() => route()); await A.click('#arcBtn'); await waitOpen(A, 'scArcade');
     await A.click('#arcGo'); check(await A.waitForSelector('#arcPlay:not([hidden])', { timeout: 4000 }).then(() => true, () => false), 'stage opens');
     await A.reload(); await A.waitForSelector('#vHome:not([hidden])', { timeout: 10000 });

@@ -9,11 +9,11 @@ const chipSetSeen = (id, n) => { try { localStorage.setItem(chipSeenKey(id), Str
 ARC_CARDS.chip = (M, them) => {
   const C = M.chip; if (!C) return '';
   const left = 16 - C.n;
-  let h = `<p class="small">🌶️ ${C.n ? `${C.n} heart${C.n > 1 ? 's' : ''} eaten · ${left} left` : 'A plate of 16 hearts. Two of them bite.'}</p>`;
+  let h = `<p class="small">🌶️ ${C.n ? `${C.n} heart${C.n > 1 ? 's' : ''} eaten · ${left} left` : 'A box of 16 hearts. Two of them bite.'}</p>`;
   if (C.phase === 'hide') h += C.mine == null ? `<button class="btn wide" id="arcGo">Hide your chilli 🌶️</button>`
-    : `<p class="muted small">Your chilli is hidden 🤫 Waiting for ${them} to hide theirs…</p><button class="btn wide" id="arcGo" style="opacity:.85">Look at the plate 👀</button>`;
+    : `<p class="muted small">Your chilli is hidden 🤫 Waiting for ${them} to hide theirs…</p><button class="btn wide" id="arcGo" style="opacity:.85">Look in the box 👀</button>`;
   else if (C.phase === 'eat') h += C.turn === 'me' ? `<button class="btn wide" id="arcGo">${C.n > chipSeen(M.id) ? `See what ${them} ate, then your turn 😬` : 'Your turn. Eat a heart 😬'}</button>`
-    : `<p class="muted small">${them} is choosing a heart…</p><button class="btn wide" id="arcGo" style="opacity:.85">Watch the plate 👀</button>`;
+    : `<p class="muted small">${them} is choosing a heart…</p><button class="btn wide" id="arcGo" style="opacity:.85">Watch the box 👀</button>`;
   return h;
 };
 
@@ -65,7 +65,7 @@ function arcChip(M0, R) {
   const drawHeart = (x, y, r, fill, glow) => {
     c.save(); if (glow) { c.shadowColor = glow; c.shadowBlur = 16; }
     const gr = c.createLinearGradient(x, y - r, x, y + r); gr.addColorStop(0, fill[0]); gr.addColorStop(1, fill[1]);
-    c.fillStyle = gr; heartPath(c, x, y, r); c.fill(); c.restore();
+    c.fillStyle = 'rgba(0,0,0,.35)'; heartPath(c, x + 1, y + 5, r); c.fill(); c.fillStyle = gr; heartPath(c, x, y, r); c.fill(); c.restore(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1.2; heartPath(c, x, y, r - 1.5); c.stroke();
     c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(x - r * .45, y - r * .55, r * .22, r * .13, -.6, 0, 7); c.fill();   // shine
   };
   const crumbs = (x, y) => { c.fillStyle = 'rgba(255,170,205,.28)'; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(x - 12 + k * 6, y + 8 + (k % 2) * 4, 2.2, 0, 7); c.fill(); } };
@@ -81,13 +81,14 @@ function arcChip(M0, R) {
     if (!anim && queue.length) { const g = queue.shift(); anim = { ...g, t0: t, boom: false }; FX.sfx('drumroll', .35); }
     const C = M.chip;
     c.clearRect(0, 0, AW, AH);
-    // plate
-    const pg = c.createRadialGradient(180, 255, 30, 180, 255, 190); pg.addColorStop(0, 'rgba(255,255,255,.10)'); pg.addColorStop(1, 'rgba(255,255,255,.02)');
-    c.fillStyle = pg; c.beginPath(); c.ellipse(180, 255, 172, 170, 0, 0, 7); c.fill();
-    c.strokeStyle = 'rgba(255,217,168,.22)'; c.lineWidth = 2; c.stroke();
+    // a box of heart chocolates: gold rim, velvet inside, one dip per heart
+    { const g = c.createLinearGradient(0, 96, 0, 412); g.addColorStop(0, '#ffe7c2'); g.addColorStop(.5, '#d99a5b'); g.addColorStop(1, '#8f5230'); c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 22; c.shadowOffsetY = 10; c.fillStyle = g; c.beginPath(); c.roundRect(18, 100, 324, 308, 28); c.fill(); c.restore();
+      const v = c.createRadialGradient(180, 200, 20, 180, 250, 230); v.addColorStop(0, '#6d1c50'); v.addColorStop(1, '#2a0a2c'); c.fillStyle = v; c.beginPath(); c.roundRect(24, 106, 312, 296, 23); c.fill();
+      for (let i = 0; i < CHIP.n; i++) { const q = chipXY(i), w = c.createRadialGradient(q.x, q.y + 6, 4, q.x, q.y, 34); w.addColorStop(0, 'rgba(0,0,0,.5)'); w.addColorStop(1, 'rgba(0,0,0,.06)'); c.fillStyle = w; c.beginPath(); c.arc(q.x, q.y, 32, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,217,168,.22)'; c.lineWidth = 1; c.beginPath(); c.arc(q.x, q.y, 32, .3, 2.8); c.stroke(); }
+      if (!still) { const x = (t / 9) % 1100 - 160; c.save(); c.beginPath(); c.roundRect(18, 100, 324, 308, 28); c.clip(); c.globalAlpha = .1; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x, 90); c.lineTo(x + 46, 90); c.lineTo(x - 40, 420); c.lineTo(x - 86, 420); c.fill(); c.restore(); } }
     // title
     const title = endAt ? '' : C.phase === 'hide' ? (C.mine == null ? 'Hide your chilli 🌶️' : `Hidden 🤫 Waiting for ${them}`) : C.turn === 'me' && !anim && !queue.length ? 'Your turn. Eat a heart 😬' : anim ? (anim.by === 'me' ? 'You take a bite…' : `${them} takes a bite…`) : `${them} is choosing…`;
-    arcText(c, title, 180, 70, 18, C.phase === 'hide' ? '#ffd9a8' : '#fff');
+    arcText(c, title, 180, 66, 22, C.phase === 'hide' ? '#ffd9a8' : '#fff');
     // hearts
     const S = shown();
     for (let i = 0; i < CHIP.n; i++) {

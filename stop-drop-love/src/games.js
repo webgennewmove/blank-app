@@ -1,6 +1,7 @@
 // Stop, Drop & Love: two-player games played live between the two phones.
 // Every game lives on the pair record (pair.games) and is shown relative to the viewer ('me' / 'them').
 
+import { qgamesApi, qgamesView } from './qgames.js';
 import { DROP, SWAP, MORE, WYR_SWAP, WYR_MORE, NHIE_DROP, NHIE_MORE, SPARK_SWAP, SPARK_MORE, SEASONS, seasonFor } from './content.js';
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const rid = () => [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(36)).join('').slice(0, 6);
@@ -180,6 +181,7 @@ export async function gamesApi(path, body, ctx) {
   const G = pair.games = pair.games || {};
   const name = pair[side].name;
   const ok = async () => { await save(); return { ok: true }; };
+  if (/^\/g\/(tele|blitz|dial)\//.test(path)) return qgamesApi(path, body, ctx);
 
   if (path === '/g/ws/new') {
     if (G.ws && !G.ws.done && !body.force) return { ok: true };
@@ -389,6 +391,7 @@ const other = s => s === 'a' ? 'b' : 'a';
 export function gamesView(pair, side, day) {
   const G = pair.games || {}, them = other(side), rel = s => s === side ? 'me' : s === them ? 'them' : s;
   const out = {};
+  qgamesView(pair, side, out);
   if (G.mlt) { const Q = G.mlt, both = !!(Q.picks.a && Q.picks.b);
     out.mlt = { id: Q.id, q: Q.q, mine: rel(Q.picks[side]), theirsIn: !!Q.picks[them], theirs: both ? rel(Q.picks[them]) : null, both, stats: pair.mltStats || { match: 0, total: 0 } }; }
   if (G.nhie) { const Q = G.nhie, both = Q.ans.a != null && Q.ans.b != null;

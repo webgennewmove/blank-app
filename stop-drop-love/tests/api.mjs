@@ -125,6 +125,38 @@ export function apiTests(call) {
     }
   }));
 
+  t('arcade live games: result is scored once, line-up rotates', async check => withPair(call, async ({ a, b }) => {
+    let s = await S(a); const live = s.arcade.games.filter(g => g.live), on = s.arcade.games.filter(g => g.on);
+    check(live.length >= 3, 'three live games', live.length); check(on.length >= 5 && on.length < s.arcade.games.length && on.some(g => g.live), 'tonight shows some, not all', on.length);
+    for (const g of live) {
+      check((await call(a, '/a/start', { game: g.k, stake: 5 })).ok, `${g.k}: starts`); const id = (await S(b)).arcade.match.id;
+      check((await call(b, '/a/live/end', { id: 'nope', res: 'lost' })).error === 'none', 'wrong match refused'); check((await call(b, '/a/live/end', { id, res: 'x' })).error === 'score', 'bad result refused');
+      check((await call(b, '/a/live/end', { id, res: 'lost', mine: 2, theirs: 7 })).ok && (await call(a, '/a/live/end', { id, res: 'won', mine: 7, theirs: 2 })).ok, 'both phones may report');
+      s = await S(a); check(s.arcade.match.winner === 'me' && s.arcade.match.liveScore.me === 7, 'winner and score', s.arcade.match);
+    }
+    check(s.arcade.record.me === live.length, 'each match counted once', s.arcade.record);
+  }));
+  t('sweet squares: closing a square claims it and keeps the turn', async check => withPair(call, async ({ a, b }) => {
+    await call(a, '/a/start', { game: 'boxes', stake: 5 }); const M = async P => (await S(P)).arcade.match, id = (await M(a)).id, go = (P, i) => call(P, '/a/boxes/line', { id, i });
+    check((await go(a, 0)).error === 'turn', 'challenged player starts'); await go(b, 0); await go(a, 5); check((await go(b, 5)).error === 'gone', 'no drawing twice'); await go(b, 30); const r = await go(a, 31);
+    let m = await M(a); check(r.got === 1 && m.boxes.own[0] === 'm' && m.boxes.turn === 'me' && m.needs, 'claimed, goes again', m.boxes); check((await M(b)).boxes.own[0] === 't', 'partner sees it as theirs');
+    for (let k = 0; k < 80 && m.state === 'play'; k++) { const P = m.boxes.turn === 'me' ? a : b; await go(P, m.boxes.lines.indexOf('.')); m = await M(a); }
+    check(m.state === 'done' && m.liveScore.me + m.liveScore.them === 25 && (m.winner === 'me') === (m.liveScore.me > m.liveScore.them), 'full board decides the winner', m.liveScore);
+  }));
+  t('question games: same brain, speed match, mind dial', async check => withPair(call, async ({ a, b }) => {
+    await call(a, '/g/tele/next', {}); let q = (await S(a)).games.tele;
+    await call(a, '/g/tele/say', { id: q.id, text: 'The Beach' }); let v = (await S(b)).games.tele; check(v.theirsIn && v.theirs === null && !v.both, 'their word stays hidden', v);
+    await call(b, '/g/tele/say', { id: q.id, text: 'sofa' }); v = (await S(b)).games.tele; check(v.both && v.theirs === 'The Beach', 'words revealed'); check(v.hit === false && v.run === 0, 'different enough words miss', v);
+    await call(b, '/g/tele/count', { id: q.id }); check((await S(a)).games.tele.run === 1, 'generous match keeps the streak'); check((await call(a, '/g/tele/count', { id: q.id })).st === 409, 'only once');
+    await call(a, '/g/tele/next', {}); q = (await S(a)).games.tele; await call(a, '/g/tele/say', { id: q.id, text: 'Pizzas' }); await call(b, '/g/tele/say', { id: q.id, text: 'the pizza' }); check((await S(a)).games.tele.run === 2, 'same word matches');
+    await call(a, '/g/blitz/next', {}); q = (await S(a)).games.blitz; check(q.set.length === 10 && new Set(q.set.map(String)).size === 10, 'ten different pairs');
+    check((await call(a, '/g/blitz/done', { id: q.id, picks: [1] })).st === 409, 'short answer refused'); await call(a, '/g/blitz/done', { id: q.id, picks: [0, 0, 0, 0, 0, 1, 1, 1, 1, null] });
+    check((await S(b)).games.blitz.theirs === null, 'their picks stay hidden'); await call(b, '/g/blitz/done', { id: q.id, picks: [0, 0, 0, 0, 0, 0, 0, 0, 0, null] }); check((await S(a)).games.blitz.n === 5, 'five shared (a blank never counts)', (await S(a)).games.blitz.n);
+    await call(a, '/g/dial/next', {}); q = (await S(a)).games.dial; check(q.role === 'giver' && q.target != null && (await S(b)).games.dial.target === null, 'only the giver sees the target');
+    check((await call(b, '/g/dial/guess', { id: q.id, v: 50 })).st === 409, 'no guess before the clue'); await call(a, '/g/dial/clue', { id: q.id, text: 'QA' }); check((await call(a, '/g/dial/guess', { id: q.id, v: 50 })).st === 409, 'giver cannot guess');
+    await call(b, '/g/dial/guess', { id: q.id, v: q.target }); check((await S(b)).games.dial.pts === 4, 'bullseye'); await call(b, '/g/dial/next', {}); check((await S(b)).games.dial.role === 'giver', 'roles swap');
+  }));
+
   for (const k of Object.keys(LIMITS)) t(`arcade duel: ${k} (limits, hidden score, winner, points, forfeit)`, async check => withPair(call, async ({ a, b }) => {
     const [lo, hi] = LIMITS[k];
     check((await call(a, '/a/start', { game: k, stake: 20, heat: 'flirty' })).ok, 'A challenges');
@@ -169,14 +201,14 @@ export function apiTests(call) {
 
   t('arcade: cancel, unknown game, bad stake', async check => withPair(call, async ({ a, b }) => {
     check((await call(a, '/a/start', { game: 'nope' })).error === 'game', 'unknown game refused');
-    check((await call(a, '/a/start', { game: 'darts', stake: 999 })).ok && (await S(a)).arcade.match.stake === 10, 'bad stake falls back to 10');
+    check((await call(a, '/a/start', { game: 'hoops', stake: 999 })).ok && (await S(a)).arcade.match.stake === 10, 'bad stake falls back to 10');
     check((await call(b, '/a/cancel', {})).ok && !(await S(a)).arcade.match, 'either side can call it off');
     check((await call(b, '/a/cancel', {})).ok, 'cancel with no match is harmless');
   }));
 
   t('arcade: one attempt per duel round (/a/begin)', async check => withPair(call, async ({ a, b }) => {   // BUGS.md #5
-    await call(a, '/a/start', { game: 'darts', stake: 5 }); let M = (await S(a)).arcade.match;
-    check(M.begun === false && M.worst === LIMITS.darts[0], 'fresh round: not begun, worst score exposed', M);
+    await call(a, '/a/start', { game: 'hoops', stake: 5 }); let M = (await S(a)).arcade.match;
+    check(M.begun === false && M.worst === LIMITS.hoops[0], 'fresh round: not begun, worst score exposed', M);
     check((await call(a, '/a/begin', { id: 'nope' })).error === 'none', 'begin needs the current match id');
     check((await call(a, '/a/begin', { id: M.id })).ok, 'first begin ok');
     check((await call(a, '/a/begin', { id: M.id })).error === 'begun', 'second begin refused (no replay after a reload)');
@@ -185,8 +217,8 @@ export function apiTests(call) {
     check((await call(a, '/a/score', { id: M.id, score: M.worst })).ok && (await S(a)).arcade.match.mine === M.worst, 'score after begin (walk-out forfeit) works');
     check((await call(a, '/a/begin', { id: M.id })).error === 'played', 'no begin once scored');
     check((await call(b, '/a/score', { id: M.id, score: 50 })).ok && (await S(b)).arcade.match.winner === 'me', 'partner can still score without begin; forfeited round loses');
-    await call(a, '/a/start', { game: 'draw', stake: 5 }); M = (await S(a)).arcade.match;
-    check(M.worst === LIMITS.draw[1], 'low game: worst is the max limit', M.worst);
+    await call(a, '/a/start', { game: 'memory', stake: 5 }); M = (await S(a)).arcade.match;
+    check(M.worst === LIMITS.memory[1], 'low game: worst is the max limit', M.worst);
     await call(a, '/a/cancel', {});
     await call(a, '/a/start', { game: 'pong', stake: 5 }); M = (await S(a)).arcade.match;
     check(M.begun === undefined && (await call(a, '/a/begin', { id: M.id })).error === 'none', 'turn-based games have no begin');

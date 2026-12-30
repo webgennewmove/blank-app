@@ -793,7 +793,17 @@ export class Store extends DurableObject {
     r = new Response(r.body, r); r.headers.set('x-pace', String(B.pace)); r.headers.set('x-used', String(B.used));
     return r;
   }
-  async webSocketMessage(ws, m) { if (m !== 'ping') try { ws.send('pong'); } catch (e) {} }
+  async webSocketMessage(ws, m) {
+    if (typeof m === 'string' && m[0] === '{') {   // live games: pass the move straight to the partner's phone. Nothing is stored
+      if (m.length > 2000) return;
+      const p = this.ctx.getTags(ws).find(t => t.startsWith('p:')); if (!p) return;
+      const to = p.slice(0, -1) + (p.endsWith('a') ? 'b' : 'a');
+      for (const w of this.ctx.getWebSockets(to)) try { w.send(m); } catch (e) {}
+      this.rt = (this.rt || 0) + 1; if (this.rt % 20 === 0) await this.count();   // Cloudflare bills 20 incoming messages as one request
+      return;
+    }
+    if (m !== 'ping') try { ws.send('pong'); } catch (e) {}
+  }
   async webSocketClose(ws) {   // the partner sees them leave
     const tags = this.ctx.getTags(ws), tag = tags.find(t => t.startsWith('id:')), p = tags.find(t => t.startsWith('p:')); this.local();
     if (p) this.mem.set('seen:' + p.slice(2), String(Date.now()));

@@ -728,7 +728,7 @@ label.lbl { font-size: var(--t-sm); }
   .homeR .door.feat .qi { width: 76px; height: 76px; font-size: 40px; }
   .screen .arcg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .screen { width: min(100%, 720px); }
-  .screen canvas { max-height: calc(100dvh - 190px); width: auto; max-width: 100%; }
+  #scArcade #arcCv { width: min(100%, calc((100dvh - 170px) * .75)); margin: 0 auto; }
 }
 @media (min-width: 1300px) and (orientation: landscape) { .homeR .rooms { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
@@ -1055,12 +1055,13 @@ body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-event
         <div class="ringin"><div class="big" id="stime" style="font-size:40px">15:00</div><div class="muted" id="sstate">left together</div></div>
       </div>
     </div>
-    <button class="btn wide" id="sessPlay">Play a game while you talk 🎮</button>
+    <button class="btn wide" id="sessArc">Arcade duels 🕹️</button>
+    <button class="btn wide ghost" id="sessPlay">Question games 🎮</button>
     <button class="link" id="endEarly">End session</button>
   </section>
 
   <section class="screen" id="scHub" hidden>
-    <div class="glass center"><h2>Games 🎮</h2><p class="muted small" style="margin-top:6px">Play live together. Every game earns love points.</p><p class="capline" id="hubCap"></p></div>
+    <div class="glass center"><h2>Games 🎮</h2><p class="muted small" style="margin-top:6px">A fresh line-up every day. Every game earns love points.</p><p class="capline" id="hubCap"></p></div>
     <div class="hubg" id="hubList"></div>
     <button class="link" id="hubClose">Close</button>
   </section>
@@ -1572,6 +1573,7 @@ function softBus() {   // app sounds go through a warm lowpass and a little room
   soft = inp; return soft;
 }
 function play(name, vol = 1) {
+  if ((name === 'win' || name === 'nope' || name === 'reveal') && window.edgeGlow) edgeGlow(name);
   if (!soundOn || !audio() || !bufs[name]) return null;
   const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = bufs[name]; g.gain.value = vol * .85; s.connect(g); g.connect(softBus()); s.start();
   if (bufs[name].duration > 1.2) ambDuck(Math.min(bufs[name].duration, 4));   // only longer sounds step the music back, smoothly
@@ -1607,7 +1609,7 @@ function toast(msg) {
 }
 
 // ======================= VIEWS =======================
-const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true;
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const joinCode = (location.pathname.match(/^\/join\/([a-z0-9]{8})$/) || [])[1];
 let curView = null;
@@ -2001,7 +2003,7 @@ function callerSync(s) {
   }
 }
 function sessTick() {
-  if (!sess) return;
+  if (!sess) return; sessPill();
   const left = (sess.end - Date.now()) / 1000;
   $('stime').textContent = fmt(left); $('sstate').textContent = left > 0 ? 'left together' : 'time\'s up 💞';
   $('sprog').style.strokeDashoffset = 565.5 * (1 - Math.max(0, left) / sess.len);
@@ -2178,6 +2180,7 @@ function drawPoints(s) {
     const why = (s.ledger.find(x => x.n < 0) || {}).why; play('nope', .7); haptic([80, 40, 80]);
     floater(`−${from - s.points.me} 💔`, $('walletPill')); if (why) toast(`−${from - s.points.me} love points: ${why}`);
   }
+  if (from < s.points.me && window.gainPop) gainPop(s.points.me - from);
   $('walletPill').hidden = false; $('pillNum').textContent = s.points.me;
   if (from !== s.points.me) { $('walletPill').classList.remove('bump'); void $('walletPill').offsetWidth; $('walletPill').classList.add('bump'); }
   // a dot on the wallet when something needs you: a coupon to honour or a reward change to agree to
@@ -2280,6 +2283,9 @@ function drawSpark(s) {
 // ======================= GAMES HUB =======================
 let tdPicking = false, hubOpen = false, playing = null, hubFrom = null, playKey = '', wsDrag = false, wsPending = false, wsTap = null, prevG = {};
 const GAMES = [
+  { k: 'tele', e: '🧠', t: 'Same Brain', d: 'Say the same word. Keep the streak alive' },
+  { k: 'blitz', e: '⚡', t: 'Speed Match', d: 'Ten picks, four seconds each. How in sync?' },
+  { k: 'dial', e: '🎯', t: 'Mind Dial', d: 'One clue, one hidden spot. Read their mind' },
   { k: 'ws', e: '🔎', t: 'Love Word Search', d: 'Race to find the words first' },
   { k: 'c4', e: '💗', t: 'Four Hearts', d: 'Drop hearts. Four in a row wins' },
   { k: 'wyr', e: '🤔', t: 'Would You Rather', d: 'Pick, then see if you match' },
@@ -2291,6 +2297,8 @@ const GAMES = [
 ];
 function badge(k, s) {
   const G = (s && s.games) || {}, them = s.partner.name;
+  if (k === 'tele' || k === 'blitz') { const Q = G[k]; return !Q ? ['New'] : Q.both ? [k === 'tele' && Q.run ? `🔥 ${Q.run} streak` : 'Go again'] : !Q.mine ? ['Your turn!', true] : [`Waiting for ${them}`]; }
+  if (k === 'dial') { const Q = G.dial; return !Q ? ['New'] : Q.status === 'done' ? ['Go again'] : (Q.status === 'clue') === (Q.role === 'giver') ? [Q.status === 'clue' ? 'Give a clue!' : 'Your guess!', true] : [`Waiting for ${them}`]; }
   if (k === 'ws') { const W = G.ws; return !W ? ['New race'] : W.done ? ['Play again'] : [`${W.score.me}–${W.score.them} · live`, true]; }
   if (k === 'c4') { const C = G.c4; return !C ? ['Start'] : C.winner ? ['Rematch?'] : C.turn === 'me' ? ['Your move!', true] : [`${them}'s move`]; }
   if (k === 'wyr') { const Q = G.wyr; return !Q ? ['Start'] : Q.both ? ['Next one'] : Q.mine == null ? ['Your pick!', true] : [`Waiting for ${them}`]; }
@@ -2317,13 +2325,16 @@ function drawHub() {
   if (!state || !state.partner) return;
   const C = state.cap || { used: 0, max: 120 };
   $('hubCap').innerHTML = C.used >= C.max ? `Today's game points are maxed ✨ <b>${C.max}/${C.max}</b>. Play on for love.` : `Game points today <b>${C.used}/${C.max}</b>`;
-  const html = GAMES.map((g, gi) => { const [b, hot] = badge(g.k, state);
-    return `<button class="glass gcard${hot ? ' hotc' : ''}" style="--i:${gi}" data-k="${g.k}"><span class="ge">${g.e}</span><span><b>${g.t}</b><small>${g.d}</small></span><span class="gb${hot ? ' hot' : ''}">${esc(b)}</span></button>`; }).join('');
+  const on = hubLineup(), rank = g => { const i = on.indexOf(g.k); return (badge(g.k, state)[1] ? -100 : 0) + (i < 0 ? 50 : i); };   // anything waiting on you comes first
+  const all = [...GAMES].sort((a, b) => rank(a) - rank(b)), cards = hubAll ? all : all.filter(g => rank(g) < 50);
+  const html = cards.map((g, gi) => { const [b, hot] = badge(g.k, state), spot = g.k === on[0];
+    return `<button class="glass gcard${hot ? ' hotc' : ''}${spot ? ' spot' : ''}" style="--i:${gi}" data-k="${g.k}"><span class="ge">${g.e}</span><span>${spot ? "<em>Tonight's pick</em>" : ''}<b>${g.t}</b><small>${g.d}</small></span><span class="gb${hot ? ' hot' : ''}">${esc(b)}</span></button>`; }).join('') + `<button class="link" id="hubAll">${hubAll ? "Just tonight's games" : `Show all ${GAMES.length} games`}</button>`;
   if (html === hubHTML) return;   // nothing changed: leave the cards alone (no flicker, no re-animating)
   hubHTML = html; $('hubList').innerHTML = html;
+  $('hubAll').onclick = () => { hubAll = !hubAll; play('tap', .5); drawHub(); };
   $('hubList').querySelectorAll('[data-k]').forEach(el => el.onclick = () => { if (playing || !hubOpen) return; audio(); el.dataset.k === 'quiz' ? (hubOpen = false, openGame('hub')) : openPlay(el.dataset.k); });
 }
-const START = { ws: '/g/ws/new', c4: '/g/c4/new', wyr: '/g/wyr/next', td: '/g/td/start', mlt: '/g/mlt/next', nhie: '/g/nhie/next', ttl: '/g/ttl/start' };
+const START = { tele: '/g/tele/next', blitz: '/g/blitz/next', dial: '/g/dial/next', ws: '/g/ws/new', c4: '/g/c4/new', wyr: '/g/wyr/next', td: '/g/td/start', mlt: '/g/mlt/next', nhie: '/g/nhie/next', ttl: '/g/ttl/start' };
 async function openPlay(k) {
   playing = k; tdWriting = false; playKey = ''; hubOpen = false; show('scPlay'); $('playCard').innerHTML = '<p class="muted center">Setting up… ✨</p>';
   tdPicking = false;
@@ -2333,8 +2344,9 @@ async function openPlay(k) {
   if (playing === k) drawPlay(true);
 }
 $('playBtn').addEventListener('click', () => { audio(); openHub('home'); });
-$('sessPlay').addEventListener('click', () => openHub('scSession'));
-$('hubClose').addEventListener('click', () => { hubOpen = false; playing = null; if (hubFrom === 'scSession' && sess) show('scSession'); else { $('over').classList.remove('show'); route(); } });
+$('sessPlay').addEventListener('click', () => { openHub('scSession'); sessPill(); });
+$('sessArc').addEventListener('click', () => { openArcade(); sessPill(); });
+$('hubClose').addEventListener('click', () => { hubOpen = false; playing = null; if (sess) backToSess(); else { $('over').classList.remove('show'); route(); } });
 $('playBack').addEventListener('click', () => openHub());
 async function gAct(path, body) { const r = await api(path, body || {}); await route(); drawPlay(true); return r; }
 
@@ -2347,7 +2359,7 @@ function drawPlay(force) {
   if (playing === 'td' && tdWriting && document.activeElement && document.activeElement.id === 'tdTxt') return;
   playKey = key; const c = $('playCard'), them = esc(state.partner.name), prev = prevG[playing]; prevG[playing] = g;
   if (!g) { if (!c.innerHTML.includes('Setting up')) c.innerHTML = '<p class="muted center">Setting up… ✨</p>'; playKey = ''; return; }
-  ({ ws: drawWS, c4: drawC4, wyr: drawWYR, td: drawTD, mlt: drawMLT, nhie: drawNHIE, ttl: drawTTL })[playing](g, c, them, prev && prev.id === g.id ? prev : null);
+  ({ tele: drawTELE, blitz: drawBLITZ, dial: drawDIAL, ws: drawWS, c4: drawC4, wyr: drawWYR, td: drawTD, mlt: drawMLT, nhie: drawNHIE, ttl: drawTTL })[playing](g, c, them, prev && prev.id === g.id ? prev : null);
 }
 
 // ---------- word search ----------
@@ -2659,7 +2671,7 @@ function wsOpen() {
   if (!token || document.hidden || (sock && sock.readyState < 2)) return;
   try { sock = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/ws?t=' + encodeURIComponent(token) + '&c=' + CONN); } catch (e) { return; }
   sock.onopen = () => { wsOK = true; wsTry = 0; clearInterval(wsPing); wsPing = setInterval(() => { try { sock.send('ping'); } catch (e) {} }, 40000); if (Date.now() - lastState > 3000) refresh(); };   // just fetched: don't ask twice
-  sock.onmessage = e => { if (e.data === 'poke') refresh(); };
+  sock.onmessage = e => { if (e.data === 'poke') refresh(); else if (e.data[0] === '{') rtIn(e.data); };
   sock.onclose = () => { wsOK = false; clearInterval(wsPing); sock = null; wsNext = Date.now() + Math.min(60000, 2000 * 2 ** wsTry++); };   // back off: 2s, 4s, 8s… up to a minute
 }
 function pollEvery() {   // how often to ask the server
@@ -3017,7 +3029,7 @@ function onbCards() {
      <div class="onb-notif" id="onbNotif" data-in="5">${onbNotifyHtml()}</div>`,
     `<div class="onb-art"><div class="onb-duel"><div class="av" data-in="1">${esc(mi)}</div><span class="onb-vs" data-in="2">vs</span><div class="av" data-in="3">${esc(ti)}</div></div><div class="onb-stake" data-in="4"><span>💞 10 points</span><span>🔥 + a forfeit</span></div></div>
      <div class="fr-kick" data-in="2">The Arcade</div><h2 data-in="3">Play for stakes</h2>
-     <p class="muted" data-in="4">Darts, hoops, penalties, Cup Pong. You both play the same round, best score takes the points. Raise it with a forfeit: sweet, cheeky or one you write yourself. Loser pays up, happily.</p>`,
+     <p class="muted" data-in="4">Live air hockey, Light Trails, hoops, penalties, Cup Pong. The winner takes the points. Raise it with a forfeit: sweet, cheeky or one you write yourself. Loser pays up, happily.</p>`,
     `<div class="onb-art"><div class="onb-cups">${[[60, 0], [37, 40], [83, 40], [14, 80], [60, 80], [106, 80]].map(([x, y], i) => `<i data-in="${Math.min(7, i + 1)}" style="left:${x}px;top:${y}px"></i>`).join('')}<b class="onb-ball"></b></div></div>
      <div class="fr-kick" data-in="2">Your first date at the centre</div><h2 data-in="3">Challenge ${them} to Cup Pong</h2>
      <p class="muted" data-in="4">Six cups each, take turns flicking. Clear theirs first and they owe you something sweet. Your move. 😏</p>`];
@@ -3080,13 +3092,18 @@ route();
 <script src="/arc-fx.js"></script>
 <script src="/arc-core.js"></script>
 <script src="/arc-pong.js"></script>
-<script src="/arc-darts.js"></script>
-<script src="/arc-draw.js"></script>
 <script src="/arc-hoops.js"></script>
 <script src="/arc-stack.js"></script>
 <script src="/arc-pens.js"></script>
 <script src="/arc-pop.js"></script>
 <script src="/arc-chip.js"></script>
+<script src="/arc-live.js"></script>
+<script src="/arc-hockey.js"></script>
+<script src="/arc-trails.js"></script>
+<script src="/arc-tug.js"></script>
+<script src="/arc-boxes.js"></script>
+<script src="/arc-paint.js"></script>
+<script src="/qgames.js"></script>
 <script src="/c4.js"></script>
 <script src="/arc-memory.js"></script>
 <script src="/daily.js"></script>
