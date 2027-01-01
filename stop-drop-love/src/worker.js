@@ -840,7 +840,7 @@ export default {
     if (url.pathname === '/manifest.webmanifest') {
       const start = url.searchParams.get('start');
       return new Response(JSON.stringify({
-        name: 'Stop, Drop & Love', short_name: 'Drop & Love',
+        name: env.TEST_COPY ? 'Drop & Love TEST' : 'Stop, Drop & Love', short_name: env.TEST_COPY ? 'Love TEST' : 'Drop & Love',
         description: 'A love alarm: when it rings, drop everything and give your partner your whole heart.',
         start_url: start && /^\/join\/[a-z0-9]{8}$/.test(start) ? start : '/', id: '/', scope: '/', display: 'standalone', display_override: ['window-controls-overlay', 'standalone'], orientation: 'any',
         launch_handler: { client_mode: ['focus-existing', 'auto'] }, categories: ['lifestyle', 'social', 'games'],
